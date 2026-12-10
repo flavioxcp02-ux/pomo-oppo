@@ -55,6 +55,7 @@ struct Theme: Equatable, Identifiable {
         Theme(id: "ocean", name: "OCEAN", paper: RGB(0x10233a), mid: RGB(0x4fb0bd), ink: RGB(0xe6f4f1), isDark: true),
         Theme(id: "cocoa", name: "COCOA", paper: RGB(0x2b1d16), mid: RGB(0xc98b5e), ink: RGB(0xf3e3cf), isDark: true),
         Theme(id: "sunset", name: "SUNSET", paper: RGB(0x2a1b3d), mid: RGB(0xf2a65a), ink: RGB(0xffe8d6), isDark: true),
+        Theme(id: "coal", name: "COAL", paper: RGB(0x1e1e1e), mid: RGB(0x8c8c8c), ink: RGB(0xf2f2f2), isDark: true),
     ]
 
     func rgb(_ tone: Tone) -> RGB {

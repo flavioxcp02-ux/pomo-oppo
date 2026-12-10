@@ -18,7 +18,7 @@ Set a daily focus goal. If you haven't reached it by your check time, something 
 - **The drama.** Miss your daily goal by check time and Oppo plays dead, turns into a ghost or gets buried under books. Then the reveal: all fine!
 - **Weekly stats.** Bar chart with your goal line, totals, daily average and best streak.
 - **Unlockable pals.** Progress shows in PALS (e.g. 7/10): Rocco the Raccoon (10 pomodoros), Fenn the Fox (goal hit on 3 days) and Nibbles the Mouse (5-day streak).
-- **Fully 8-bit.** A hand-made pixel font, chiptune sound effects and strict 3-color palettes: OPPO, NIGHT, MINT, LAVENDER, CANDY, MATCHA, POCKET, STONE, OCEAN, COCOA and SUNSET. AUTO follows your Mac's light or dark mode.
+- **Fully 8-bit.** A hand-made pixel font, chiptune sound effects and strict 3-color palettes: OPPO, NIGHT, MINT, LAVENDER, CANDY, MATCHA, POCKET, STONE, OCEAN, COCOA, SUNSET and COAL. AUTO follows your Mac's light or dark mode.
 - **Private.** No accounts, no network, no tracking. Your history stays on your Mac.
 
 <p>
