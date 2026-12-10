@@ -89,9 +89,11 @@ final class TimerEngine: ObservableObject {
             "dailyGoalMinutes": 120, "deadlineMinutes": 21 * 60, "autoStartNext": false, "soundsOn": true,
             "animal": "opossum", "devMode": false,
         ])
-        focusMinutes = defaults.integer(forKey: "focusMinutes")
-        shortBreakMinutes = defaults.integer(forKey: "shortBreakMinutes")
-        longBreakMinutes = defaults.integer(forKey: "longBreakMinutes")
+        // Durations move in steps of 5 minutes; older settings (e.g. 23) are rounded to fit.
+        func five(_ key: String) -> Int { max(5, Int((Double(defaults.integer(forKey: key)) / 5).rounded()) * 5) }
+        focusMinutes = five("focusMinutes")
+        shortBreakMinutes = five("shortBreakMinutes")
+        longBreakMinutes = five("longBreakMinutes")
         longBreakEvery = defaults.integer(forKey: "longBreakEvery")
         dailyGoalMinutes = defaults.integer(forKey: "dailyGoalMinutes")
         deadlineMinutes = defaults.integer(forKey: "deadlineMinutes")

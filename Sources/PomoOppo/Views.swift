@@ -305,9 +305,9 @@ struct SetupTab: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            PixelStepper("FOCUS", value: $engine.focusMinutes, range: 1...120) { "\($0)M" }
-            PixelStepper("SHORT BREAK", value: $engine.shortBreakMinutes, range: 1...60) { "\($0)M" }
-            PixelStepper("LONG BREAK", value: $engine.longBreakMinutes, range: 1...90) { "\($0)M" }
+            PixelStepper("FOCUS", value: $engine.focusMinutes, range: 5...120, step: 5) { "\($0)M" }
+            PixelStepper("SHORT BREAK", value: $engine.shortBreakMinutes, range: 5...60, step: 5) { "\($0)M" }
+            PixelStepper("LONG BREAK", value: $engine.longBreakMinutes, range: 5...90, step: 5) { "\($0)M" }
             PixelStepper("LONG EVERY", value: $engine.longBreakEvery, range: 2...12) { "\($0)" }
             PixelStepper("DAILY GOAL", value: $engine.dailyGoalMinutes, range: 15...960, step: 15) {
                 formatMinutes(Double($0 * 60))
