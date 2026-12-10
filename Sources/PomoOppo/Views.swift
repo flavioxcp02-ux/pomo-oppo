@@ -318,8 +318,42 @@ struct PalsTab: View {
 
 // MARK: - Settings
 
+/// The settings SETUP edits. Changes stay here until APPLY copies them to the engine.
+struct SettingsDraft: Equatable {
+    var focusMinutes, shortBreakMinutes, longBreakMinutes, longBreakEvery: Int
+    var dailyGoalMinutes, deadlineMinutes: Int
+    var paletteID: String
+    var autoStartNext, soundsOn: Bool
+
+    init(_ e: TimerEngine) {
+        focusMinutes = e.focusMinutes; shortBreakMinutes = e.shortBreakMinutes
+        longBreakMinutes = e.longBreakMinutes; longBreakEvery = e.longBreakEvery
+        dailyGoalMinutes = e.dailyGoalMinutes; deadlineMinutes = e.deadlineMinutes
+        paletteID = e.paletteID; autoStartNext = e.autoStartNext; soundsOn = e.soundsOn
+    }
+
+    func apply(to e: TimerEngine) {
+        e.focusMinutes = focusMinutes; e.shortBreakMinutes = shortBreakMinutes
+        e.longBreakMinutes = longBreakMinutes; e.longBreakEvery = longBreakEvery
+        e.dailyGoalMinutes = dailyGoalMinutes; e.deadlineMinutes = deadlineMinutes
+        e.paletteID = paletteID; e.autoStartNext = autoStartNext; e.soundsOn = soundsOn
+    }
+}
+
 struct SetupTab: View {
     @ObservedObject var engine: TimerEngine
+    @State private var draft: SettingsDraft
+    @State private var justApplied = false
+
+    /// `preview` edits the draft up front (used by `--snapshot` to show unsaved changes).
+    init(engine: TimerEngine, preview: ((inout SettingsDraft) -> Void)? = nil) {
+        self.engine = engine
+        var d = SettingsDraft(engine)
+        preview?(&d)
+        _draft = State(initialValue: d)
+    }
+
+    private var hasChanges: Bool { draft != SettingsDraft(engine) }
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     /// Developer mode is hidden in release builds: hold Option while opening SETUP to reveal it.
     @State private var showDevOption: Bool = {
@@ -332,20 +366,42 @@ struct SetupTab: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            PixelStepper("FOCUS", value: $engine.focusMinutes, range: 5...120, step: 5) { "\($0)M" }
-            PixelStepper("SHORT BREAK", value: $engine.shortBreakMinutes, range: 5...60, step: 5) { "\($0)M" }
-            PixelStepper("LONG BREAK", value: $engine.longBreakMinutes, range: 5...90, step: 5) { "\($0)M" }
-            PixelStepper("LONG EVERY", value: $engine.longBreakEvery, range: 2...12) { "\($0)" }
-            PixelStepper("DAILY GOAL", value: $engine.dailyGoalMinutes, range: 15...960, step: 15) {
+            PixelStepper("FOCUS", value: $draft.focusMinutes, range: 5...120, step: 5) { "\($0)M" }
+            PixelStepper("SHORT BREAK", value: $draft.shortBreakMinutes, range: 5...60, step: 5) { "\($0)M" }
+            PixelStepper("LONG BREAK", value: $draft.longBreakMinutes, range: 5...90, step: 5) { "\($0)M" }
+            PixelStepper("LONG EVERY", value: $draft.longBreakEvery, range: 2...12) { "\($0)" }
+            PixelStepper("DAILY GOAL", value: $draft.dailyGoalMinutes, range: 15...960, step: 15) {
                 formatMinutes(Double($0 * 60))
             }
-            PixelStepper("CHECK AT", value: $engine.deadlineMinutes, range: 0...(24 * 60 - 15), step: 15) {
+            PixelStepper("CHECK AT", value: $draft.deadlineMinutes, range: 0...(24 * 60 - 15), step: 15) {
                 String(format: "%02d:%02d", $0 / 60, $0 % 60)
             }
-            PaletteRow(engine: engine)
+            PaletteRow(paletteID: $draft.paletteID)
                 .padding(.bottom, 6)
-            PixelCheckbox(label: "AUTO-START NEXT", isOn: $engine.autoStartNext)
-            PixelCheckbox(label: "8-BIT SOUNDS", isOn: $engine.soundsOn)
+            PixelCheckbox(label: "AUTO-START NEXT", isOn: $draft.autoStartNext)
+            PixelCheckbox(label: "8-BIT SOUNDS", isOn: $draft.soundsOn)
+            HStack(spacing: 14) {
+                if hasChanges {
+                    PixelText("UNSAVED CHANGES", scale: 1, tone: .mid)
+                } else if justApplied {
+                    PixelText("APPLIED!", scale: 1, tone: .mid)
+                }
+                Spacer()
+                Button { draft = SettingsDraft(engine) } label: { PixelText("UNDO", scale: 1.5) }
+                    .buttonStyle(PixelLinkStyle(dimmed: true))
+                    .disabled(!hasChanges)
+                    .opacity(hasChanges ? 1 : 0)
+                Button {
+                    draft.apply(to: engine)
+                    justApplied = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { justApplied = false }
+                } label: { PixelText("APPLY", scale: 1.5) }
+                    .buttonStyle(PixelPrimaryStyle())
+                    .disabled(!hasChanges)
+                    .opacity(hasChanges ? 1 : 0.5)
+                    .keyboardShortcut(.return, modifiers: [])
+            }
+            .padding(.vertical, 6)
             PixelCheckbox(label: "LAUNCH AT LOGIN", isOn: $launchAtLogin)
                 .disabled(!Notifier.isBundledApp)
                 .onChange(of: launchAtLogin) { on in
@@ -407,22 +463,22 @@ struct WelcomeView: View {
 
 /// "PALETTE   < NAME >" with a swatch of its three colors.
 struct PaletteRow: View {
-    @ObservedObject var engine: TimerEngine
+    @Binding var paletteID: String
 
     private var ids: [String] { ["auto"] + Theme.all.map(\.id) }
 
     var body: some View {
-        let i = ids.firstIndex(of: engine.paletteID) ?? 0
-        let current = Theme.all.first { $0.id == engine.paletteID }
+        let i = ids.firstIndex(of: paletteID) ?? 0
+        let current = Theme.all.first { $0.id == paletteID }
         VStack(spacing: 6) {
             HStack(spacing: 0) {
                 PixelText("PALETTE", scale: 1.5)
                 Spacer(minLength: 4)
-                Button { engine.paletteID = ids[(i - 1 + ids.count) % ids.count] } label: { PixelText("<", scale: 1.5) }
+                Button { paletteID = ids[(i - 1 + ids.count) % ids.count] } label: { PixelText("<", scale: 1.5) }
                     .buttonStyle(PixelLinkStyle(dimmed: true))
                     .accessibilityLabel("Previous palette")
                 PixelText(current?.name ?? "AUTO", scale: 1.5).frame(width: 86)
-                Button { engine.paletteID = ids[(i + 1) % ids.count] } label: { PixelText(">", scale: 1.5) }
+                Button { paletteID = ids[(i + 1) % ids.count] } label: { PixelText(">", scale: 1.5) }
                     .buttonStyle(PixelLinkStyle(dimmed: true))
                     .accessibilityLabel("Next palette")
             }

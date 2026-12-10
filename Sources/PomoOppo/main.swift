@@ -194,6 +194,7 @@ if let i = args.firstIndex(of: "--snapshot") {
             let views: [(String, AnyView)] = [
                 ("timer", AnyView(TimerTab(engine: engine))), ("stats", AnyView(StatsTab(engine: engine))),
                 ("pals", AnyView(PalsTab(engine: engine))), ("setup", AnyView(SetupTab(engine: engine))),
+                ("setup-edited", AnyView(SetupTab(engine: engine) { $0.focusMinutes += 5 })),
                 ("confirm", AnyView(TimerTab(engine: engine, confirmingReset: true))),
                 ("welcome", AnyView(WelcomeView(engine: engine))),
             ]

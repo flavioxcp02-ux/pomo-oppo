@@ -56,6 +56,7 @@ cd <repository folder>
 
 ## Tips
 
+- **Settings** in SETUP take effect when you press **APPLY** (or Return); UNDO drops your edits. LAUNCH AT LOGIN and DEVELOPER MODE switch right away.
 - **Daily goal and check time** are in SETUP. The drama only happens at check time, and only if the goal isn't met.
 - **Reset today's time** with RESET next to TODAY (it asks first). Today's pomodoros, past days and unlocked pals are kept.
 - **Developer mode:** hold **Option (⌥)** while opening SETUP to reveal it. It unlocks every pal for previewing (your real progress is untouched) and adds a bar on TIMER to play each animation.
