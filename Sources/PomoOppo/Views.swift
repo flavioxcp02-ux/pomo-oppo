@@ -135,6 +135,12 @@ struct PopoverView: View {
 
 struct TimerTab: View {
     @ObservedObject var engine: TimerEngine
+    @State private var confirmingReset: Bool
+
+    init(engine: TimerEngine, confirmingReset: Bool = false) {
+        self.engine = engine
+        _confirmingReset = State(initialValue: confirmingReset)
+    }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -173,21 +179,31 @@ struct TimerTab: View {
             }
 
             VStack(spacing: 6) {
-                HStack(spacing: 0) {
-                    PixelText("TODAY", scale: 1.5)
-                    Spacer(minLength: 4)
-                    // Fix today's time by hand: 5 minutes per click.
-                    Button { engine.adjustToday(minutes: -5) } label: { PixelText("<", scale: 1.5) }
-                        .buttonStyle(PixelLinkStyle(dimmed: true))
-                        .disabled(engine.today.focusSeconds <= 0)
-                        .help("Remove 5 minutes from today")
-                        .accessibilityLabel("Remove 5 minutes from today")
-                    PixelText("\(formatMinutes(engine.today.focusSeconds)) / \(formatMinutes(engine.goalSeconds))", scale: 1.5)
-                        .padding(.horizontal, 6)
-                    Button { engine.adjustToday(minutes: 5) } label: { PixelText(">", scale: 1.5) }
-                        .buttonStyle(PixelLinkStyle(dimmed: true))
-                        .help("Add 5 minutes to today")
-                        .accessibilityLabel("Add 5 minutes to today")
+                if confirmingReset {
+                    HStack(spacing: 10) {
+                        PixelText("RESET TODAY'S TIME?", scale: 1.5)
+                        Spacer(minLength: 0)
+                        Button { confirmingReset = false } label: { PixelText("NO", scale: 1.5) }
+                            .buttonStyle(PixelLinkStyle(dimmed: true))
+                            .keyboardShortcut(.cancelAction)
+                        Button {
+                            engine.resetToday()
+                            confirmingReset = false
+                        } label: { PixelText("YES", scale: 1.5) }
+                            .buttonStyle(PixelLinkStyle())
+                    }
+                } else {
+                    HStack(spacing: 0) {
+                        PixelText("TODAY", scale: 1.5)
+                        Button { confirmingReset = true } label: { PixelText("RESET", scale: 1.5) }
+                            .buttonStyle(PixelLinkStyle(dimmed: true))
+                            .padding(.leading, 10)
+                            .disabled(engine.today.focusSeconds <= 0)
+                            .opacity(engine.today.focusSeconds <= 0 ? 0 : 1)
+                            .help("Set today's focus time back to 0")
+                        Spacer(minLength: 4)
+                        PixelText("\(formatMinutes(engine.today.focusSeconds)) / \(formatMinutes(engine.goalSeconds))", scale: 1.5)
+                    }
                 }
                 PixelProgress(value: engine.goalProgress)
                 HStack {

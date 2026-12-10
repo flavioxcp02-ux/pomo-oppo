@@ -262,13 +262,13 @@ final class TimerEngine: ObservableObject {
 
     func previewDrama() { triggerDrama() }
 
-    /// Adds or removes focus time by hand (e.g. studying away from the Mac, or a session left running).
-    /// Taking the day back under the goal un-celebrates it, so the goal can be celebrated again.
-    func adjustToday(minutes: Int) {
-        today.focusSeconds = max(0, today.focusSeconds + Double(minutes * 60))
-        if !goalReached { today.celebrated = false }
+    /// Sets today's focus time back to zero (after the user confirms). Today's pomodoro count,
+    /// past days and pals already unlocked are kept.
+    func resetToday() {
+        today.focusSeconds = 0
+        today.celebrated = false
+        celebrating = false
         saveToday()
-        checkGoal()
     }
 
     #if DEBUG

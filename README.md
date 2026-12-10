@@ -57,7 +57,7 @@ cd <repository folder>
 ## Tips
 
 - **Daily goal and check time** are in SETUP. The drama only happens at check time, and only if the goal isn't met.
-- **Fix today's time** with the `<` `>` arrows next to TODAY (5 minutes per click), e.g. for studying away from your Mac.
+- **Reset today's time** with RESET next to TODAY (it asks first). Today's pomodoros, past days and unlocked pals are kept.
 - **Developer mode:** hold **Option (⌥)** while opening SETUP to reveal it. It unlocks every pal for previewing (your real progress is untouched) and adds a bar on TIMER to play each animation.
 
 ## For developers
