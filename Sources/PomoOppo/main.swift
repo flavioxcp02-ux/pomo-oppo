@@ -216,6 +216,7 @@ if let i = args.firstIndex(of: "--snapshot") {
                 ("timer", AnyView(TimerTab(engine: engine))), ("stats", AnyView(StatsTab(engine: engine))),
                 ("pals", AnyView(PalsTab(engine: engine))), ("setup", AnyView(SetupTab(engine: engine))),
                 ("setup-edited", AnyView(SetupTab(engine: engine) { $0.focusMinutes += 5 })),
+                ("popup", AnyView(SessionEndView(engine: engine))),
                 ("welcome", AnyView(WelcomeView(engine: engine))),
             ]
             for (vname, v) in views {

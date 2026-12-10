@@ -14,6 +14,7 @@ Set a daily focus goal. If you haven't reached it by your check time, something 
 
 - **Lives in the menu bar.** No Dock icon, no windows in your way. Click the opossum to open it; press Space to start or pause.
 - **Pomodoro timer.** Focus, short breaks and long breaks, all adjustable.
+- **Hard to miss.** When a session ends you get a loud chime and a little pop-up in the corner that floats above every app (without stealing your keyboard). The chime repeats twice if you don't react. Turn the pop-up off with POP-UP WHEN DONE in SETUP.
 - **Oppo works with you.** Types at a retro computer while you focus, naps with a cup of tea on breaks, and throws a party when you hit your goal.
 - **The drama.** Miss your daily goal by check time and Oppo plays dead, turns into a ghost or gets buried under books. Then the reveal: all fine!
 - **Weekly stats.** Bar chart with your goal line, totals, daily average and best streak.

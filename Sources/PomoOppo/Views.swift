@@ -295,20 +295,20 @@ struct PalsTab: View {
 struct SettingsDraft: Equatable {
     var focusMinutes, shortBreakMinutes, longBreakMinutes, longBreakEvery: Int
     var dailyGoalMinutes, deadlineMinutes: Int
-    var autoStartNext, soundsOn: Bool
+    var autoStartNext, soundsOn, endPopup: Bool
 
     init(_ e: TimerEngine) {
         focusMinutes = e.focusMinutes; shortBreakMinutes = e.shortBreakMinutes
         longBreakMinutes = e.longBreakMinutes; longBreakEvery = e.longBreakEvery
         dailyGoalMinutes = e.dailyGoalMinutes; deadlineMinutes = e.deadlineMinutes
-        autoStartNext = e.autoStartNext; soundsOn = e.soundsOn
+        autoStartNext = e.autoStartNext; soundsOn = e.soundsOn; endPopup = e.endPopup
     }
 
     func apply(to e: TimerEngine) {
         e.focusMinutes = focusMinutes; e.shortBreakMinutes = shortBreakMinutes
         e.longBreakMinutes = longBreakMinutes; e.longBreakEvery = longBreakEvery
         e.dailyGoalMinutes = dailyGoalMinutes; e.deadlineMinutes = deadlineMinutes
-        e.autoStartNext = autoStartNext; e.soundsOn = soundsOn
+        e.autoStartNext = autoStartNext; e.soundsOn = soundsOn; e.endPopup = endPopup
     }
 }
 
@@ -351,6 +351,7 @@ struct SetupTab: View {
                 .padding(.bottom, 6)
             PixelCheckbox(label: "AUTO-START NEXT", isOn: $draft.autoStartNext)
             PixelCheckbox(label: "8-BIT SOUNDS", isOn: $draft.soundsOn)
+            PixelCheckbox(label: "POP-UP WHEN DONE", isOn: $draft.endPopup)
             HStack {
                 Spacer()
                 Button { draft.apply(to: engine) } label: { PixelText("APPLY", scale: 1.5) }
@@ -478,6 +479,10 @@ struct DevBar: View {
                 mood("PARTY", .celebrate)
                 Button { engine.previewDrama() } label: { PixelText("DRAMA", scale: 1) }
                     .buttonStyle(PixelLinkStyle(dimmed: true))
+                    .frame(maxWidth: .infinity)
+                Button { engine.previewEndPopup() } label: { PixelText("DONE", scale: 1) }
+                    .buttonStyle(PixelLinkStyle(dimmed: true))
+                    .frame(maxWidth: .infinity)
             }
         }
     }
@@ -514,6 +519,72 @@ struct DramaView: View {
         .padding(.top, 34)
         .padding(.bottom, 20)
     }
+}
+
+/// The little always-on-top "session done" window.
+struct SessionEndView: View {
+    @ObservedObject var engine: TimerEngine
+
+    private var focusDone: Bool { engine.justFinished == .focus }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            SceneView(mood: focusDone ? .rest : .focus, animal: engine.animal, scale: 3)
+            PixelText(focusDone ? (engine.phase == .longBreak ? "CYCLE COMPLETE!" : "POMODORO DONE!") : "BREAK'S OVER!")
+            PixelText(focusDone
+                      ? "NICE WORK. TIME FOR A \(formatMinutes(engine.duration(for: engine.phase))) \(engine.phase.title)."
+                      : "\(engine.animal.name) IS BACK AT THE DESK. READY?",
+                      scale: 1.5, width: 230, tone: .mid)
+            HStack(spacing: 16) {
+                Button { engine.dismissEndPopup(startNext: false) } label: { PixelText("LATER", scale: 1.5) }
+                    .buttonStyle(PixelLinkStyle(dimmed: true))
+                if engine.runState == .running {
+                    Button { engine.dismissEndPopup(startNext: false) } label: { PixelText("OK", scale: 1.5) }
+                        .buttonStyle(PixelPrimaryStyle())
+                } else {
+                    Button { engine.dismissEndPopup(startNext: true) } label: {
+                        PixelText(focusDone ? "START BREAK" : "START FOCUS", scale: 1.5)
+                    }
+                    .buttonStyle(PixelPrimaryStyle())
+                }
+            }
+            .padding(.top, 2)
+        }
+        .padding(16)
+        .frame(width: 270)
+    }
+}
+
+final class SessionEndWindowController {
+    static let shared = SessionEndWindowController()
+    private var window: NSPanel?
+
+    /// Floats above every app and Space, without stealing keyboard focus.
+    func show(engine: TimerEngine) {
+        if window == nil {
+            let w = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 270, height: 200),
+                            styleMask: [.nonactivatingPanel, .titled, .fullSizeContentView],
+                            backing: .buffered, defer: false)
+            w.titlebarAppearsTransparent = true
+            w.titleVisibility = .hidden
+            w.isReleasedWhenClosed = false
+            w.level = .statusBar
+            w.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+            w.isMovableByWindowBackground = true
+            w.hidesOnDeactivate = false
+            let host = NSHostingView(rootView: ThemedRoot(engine: engine) { SessionEndView(engine: engine) }.ignoresSafeArea())
+            w.contentView = host
+            w.setContentSize(host.fittingSize)
+            window = w
+        }
+        if let w = window, let screen = NSScreen.main {
+            let f = screen.visibleFrame
+            w.setFrameOrigin(NSPoint(x: f.maxX - w.frame.width - 16, y: f.maxY - w.frame.height - 12))
+            w.orderFrontRegardless()
+        }
+    }
+
+    func close() { window?.orderOut(nil) }
 }
 
 final class DramaWindowController {

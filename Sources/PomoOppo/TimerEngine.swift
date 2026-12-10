@@ -33,6 +33,7 @@ final class TimerEngine: ObservableObject {
     static let shared = TimerEngine()
 
     private let defaults: UserDefaults
+    private let runsTimer: Bool
 
     // MARK: Settings (saved automatically)
 
@@ -44,6 +45,8 @@ final class TimerEngine: ObservableObject {
     /// Minutes after midnight when the goal is checked.
     @Published var deadlineMinutes: Int { didSet { save(deadlineMinutes, "deadlineMinutes") } }
     @Published var autoStartNext: Bool { didSet { save(autoStartNext, "autoStartNext") } }
+    /// Shows a small always-on-top window (and repeats the sound) when a session ends.
+    @Published var endPopup: Bool { didSet { save(endPopup, "endPopup") } }
     @Published var soundsOn: Bool { didSet { save(soundsOn, "soundsOn") } }
     /// "auto" (OPPO by day, NIGHT when macOS is dark) or a palette id from `Theme.all`.
     @Published var paletteID: String { didSet { save(paletteID, "paletteID") } }
@@ -73,6 +76,8 @@ final class TimerEngine: ObservableObject {
     @Published private(set) var celebrating = false
     @Published private(set) var unlocked: Set<Animal> = [.opossum]
     @Published var hasNewPal = false
+    /// The session that just ended, while its pop-up is showing.
+    @Published private(set) var justFinished: Phase?
 
     private var dayKey = ""
     /// Focus time counted today by the current, unfinished focus session.
@@ -86,9 +91,10 @@ final class TimerEngine: ObservableObject {
     /// `defaults` and `runsTimer` exist so the self-test can drive a throwaway engine.
     init(defaults: UserDefaults = .standard, runsTimer: Bool = true) {
         self.defaults = defaults
+        self.runsTimer = runsTimer
         defaults.register(defaults: [
             "focusMinutes": 25, "shortBreakMinutes": 5, "longBreakMinutes": 15, "longBreakEvery": 4,
-            "dailyGoalMinutes": 120, "deadlineMinutes": 21 * 60, "autoStartNext": false, "soundsOn": true,
+            "dailyGoalMinutes": 120, "deadlineMinutes": 21 * 60, "autoStartNext": false, "soundsOn": true, "endPopup": true,
             "animal": "opossum", "devMode": false,
         ])
         // Durations move in steps of 5 minutes; older settings (e.g. 23) are rounded to fit.
@@ -100,6 +106,7 @@ final class TimerEngine: ObservableObject {
         dailyGoalMinutes = defaults.integer(forKey: "dailyGoalMinutes")
         deadlineMinutes = defaults.integer(forKey: "deadlineMinutes")
         autoStartNext = defaults.bool(forKey: "autoStartNext")
+        endPopup = defaults.bool(forKey: "endPopup")
         soundsOn = defaults.bool(forKey: "soundsOn")
         let legacy = ["light": "oppo", "dark": "night"][defaults.string(forKey: "themeMode") ?? ""]
         paletteID = defaults.string(forKey: "paletteID") ?? legacy ?? "auto"
@@ -219,6 +226,10 @@ final class TimerEngine: ObservableObject {
 
     func start() {
         guard runState != .running else { return }
+        if justFinished != nil, !autoStartNext {  // started from the menu bar: the pop-up has done its job
+            justFinished = nil
+            SessionEndWindowController.shared.close()
+        }
         if remaining <= 0 { remaining = duration(for: phase) }
         endDate = Date().addingTimeInterval(remaining)
         lastTick = Date()
@@ -274,6 +285,13 @@ final class TimerEngine: ObservableObject {
 
     func previewDrama() { triggerDrama() }
 
+    /// Shows the end-of-focus pop-up and plays its sound once, without touching the timer.
+    func previewEndPopup() {
+        justFinished = .focus
+        Chiptune.shared.play(.complete, loud: true)
+        SessionEndWindowController.shared.show(engine: self)
+    }
+
     #if DEBUG
     /// Self-test hooks: pretend `seconds` of focus passed, or that the current session ran out.
     func testAddFocus(_ seconds: Double) { today.focusSeconds += seconds; checkGoal() }
@@ -320,22 +338,44 @@ final class TimerEngine: ObservableObject {
     private func completePhase() {
         sessionFocusSeconds = 0
         endDate = nil
+        let finished = phase
         if phase == .focus {
             today.pomodoros += 1
             cycleCount += 1
             phase = cycleCount % max(longBreakEvery, 1) == 0 ? .longBreak : .shortBreak
             Notifier.send(title: "Pomodoro done!", body: "Nice work. Time for a \(phase.title.lowercased()). \(animal.name.capitalized) needs a nap.")
-            Chiptune.shared.play(phase == .longBreak ? .cycle : .complete)
+            Chiptune.shared.play(phase == .longBreak ? .cycle : .complete, loud: true)
         } else {
             phase = .focus
             Notifier.send(title: "Break's over", body: "\(animal.name.capitalized) is back at the desk. Ready for another round?")
-            Chiptune.shared.play(.breakOver)
+            Chiptune.shared.play(.breakOver, loud: true)
         }
         saveToday()
         remaining = duration(for: phase)
         runState = .idle
         checkUnlocks(announce: true)
         if autoStartNext { start() }
+        if endPopup && runsTimer { announceEnd(of: finished) }
+    }
+
+    /// Pops up the "session done" window and repeats the sound a couple of times until it's dismissed.
+    private func announceEnd(of finished: Phase) {
+        justFinished = finished
+        SessionEndWindowController.shared.show(engine: self)
+        let sound: Sfx = finished == .focus ? (phase == .longBreak ? .cycle : .complete) : .breakOver
+        for delay in [15.0, 35.0] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                guard let self, self.justFinished == finished, self.runState != .running || self.autoStartNext else { return }
+                Chiptune.shared.play(sound, loud: true)
+            }
+        }
+    }
+
+    /// Closes the pop-up. `startNext` starts the session that comes next (break or focus).
+    func dismissEndPopup(startNext: Bool) {
+        justFinished = nil
+        SessionEndWindowController.shared.close()
+        if startNext && runState != .running { start() }
     }
 
     private func checkGoal() {

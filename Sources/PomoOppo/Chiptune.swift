@@ -28,8 +28,7 @@ final class Chiptune {
         case .click: [(1760, 0.02)]
         case .start: [(523, 0.05), (659, 0.05), (784, 0.05), (1047, 0.1)]
         case .pause: [(784, 0.06), (523, 0.09)]
-        case .complete, .cycle: []  // rendered as chimes, see `chime(_:)`
-        case .breakOver: [(392, 0.07), (523, 0.07), (659, 0.07), (784, 0.07), (1047, 0.18)]
+        case .complete, .cycle, .breakOver: []  // rendered as chimes, see `render(_:)`
         case .goal: [(523, 0.09), (659, 0.09), (784, 0.09), (1047, 0.16), (0, 0.05), (784, 0.08), (1047, 0.35)]
         case .drama: [(392, 0.28), (370, 0.28), (349, 0.28), (330, 0.7)]
         case .reveal: [(784, 0.06), (988, 0.06), (1175, 0.06), (1568, 0.2)]
@@ -37,13 +36,14 @@ final class Chiptune {
         }
     }
 
-    func play(_ sfx: Sfx) {
+    /// `loud` is for the end-of-session alerts, so they're heard over whatever you're doing.
+    func play(_ sfx: Sfx, loud: Bool = false) {
         guard !Self.muted, TimerEngine.shared.soundsOn else { return }
         let data = cache[sfx] ?? render(sfx)
         cache[sfx] = data
         playing.removeAll { !$0.isPlaying }
         guard let player = try? AVAudioPlayer(data: data) else { return }
-        player.volume = sfx == .click ? 0.15 : 0.35
+        player.volume = loud ? 1.0 : (sfx == .click ? 0.15 : 0.35)
         player.play()
         playing.append(player)
     }
@@ -57,6 +57,15 @@ final class Chiptune {
                 Ring(freq: 1319, at: 0.07, ring: 0.18, level: 0.75),  // E6
                 Ring(freq: 1568, at: 0.14, ring: 0.22, level: 0.8),   // G6
                 Ring(freq: 2093, at: 0.21, ring: 0.95),               // C7, left ringing
+            ])
+        case .breakOver:
+            // Break's over: a bright "let's go" call.
+            return chime([
+                Ring(freq: 784, at: 0.00, ring: 0.14, level: 0.7),
+                Ring(freq: 1047, at: 0.08, ring: 0.14, level: 0.75),
+                Ring(freq: 784, at: 0.16, ring: 0.14, level: 0.7),
+                Ring(freq: 1047, at: 0.24, ring: 0.14, level: 0.75),
+                Ring(freq: 1568, at: 0.32, ring: 0.8),
             ])
         case .cycle:
             // The whole cycle is done (time for the long break): a little victory jingle.
@@ -97,7 +106,7 @@ final class Chiptune {
         let delay = Int(0.11 * sr)                                           // a quick, quiet echo
         for i in stride(from: buf.count - 1, through: delay, by: -1) { buf[i] += 0.3 * buf[i - delay] }
         let peak = buf.map(abs).max() ?? 1
-        let samples = buf.map { UInt8(clamping: Int(128 + 64 * $0 / max(peak, 1e-9))) }
+        let samples = buf.map { UInt8(clamping: Int(128 + 96 * $0 / max(peak, 1e-9))) }
         return wavFile(samples)
     }
 
