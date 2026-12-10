@@ -1,0 +1,274 @@
+import Foundation
+
+/// Hand-drawn sprites. One character = one pixel:
+/// K = ink (outlines), M = mid, L = paper (fills), "." = transparent.
+enum Sprites {
+    // MARK: Logo
+
+    /// Opossum side-view silhouette: long snout, round ear, naked curly tail.
+    static let silhouette = PixelBuffer(sprite: [
+        "................KKK........",
+        "...............KKKKK.......",
+        ".......KKKKKK..KKKKK.......",
+        ".....KKKKKKKKKK.KKKK.......",
+        "....KKKKKKKKKKKKKKKKKK.....",
+        "...KKKKKKKKKKKKKKKKKK.KK...",
+        "...KKKKKKKKKKKKKKKKKKKKKKKK",
+        "...KKKKKKKKKKKKKKKKKKKKKK..",
+        "...KKKKKKKKKKKKKKKKKKK.....",
+        "..KKKKKKKKKKKKKKKKKK.......",
+        ".K..KK...KK...KK..KK.......",
+        "K...KK...KK...KK..KK.......",
+        "K..........................",
+        "K...K......................",
+        ".KKK.......................",
+    ])
+
+    // MARK: Pals, side view facing left (no legs or tail; those are drawn separately).
+    // All share one template. Eyes sit at columns 6-7 and 10-11, rows 6-7. The nose is at the far left.
+
+    static let opossumSide = PixelBuffer(sprite: [
+        ".....KKK....KKK",
+        "....KMMMK..KMMMKKKKKKKKK",
+        "....KMMMK..KMMMKMMMMMMMMMKK",
+        ".....KMMKKKKMMKMMMMMMMMMMMMK",
+        "......KMMMMMMMMMMMMMMMMMMMMMK",
+        "....KKLLLLMMMMMMMMMMMMMMMMMMK",
+        "...KLLLLLLLLMMMMMMMMMMMMMMMMK",
+        "..KLLLLLLLLLLMMMMMMMMMMMMMMMK",
+        "..KLLLLLLLLLLMMMMMMMMMMMMMMMK",
+        ".KLLLLLLLLLLLMMMMMMMMMMMMMMMK",
+        "KMMLLLLLLLLLMMMMMMMMMMMMMMMK",
+        ".KKKLLLLLLLMMMMMMMMMMMMMMMK",
+        "....KKKKKKKKMMMMMMMMMMMMMKK",
+        "...........KKKKKKKKKKKKKK",
+    ])
+
+    /// Same shape as Oppo, with cool sunglasses and pale ear tips.
+    static let raccoonSide = PixelBuffer(sprite: [
+        ".....KK.....KK",
+        "....KLMK...KLMKKKKKKKKK",
+        "....KMMMK..KMMMKMMMMMMMMMKK",
+        ".....KMMKKKKMMKMMMMMMMMMMMMK",
+        "......KMMMMMMMMMMMMMMMMMMMMMK",
+        "....KKLLLLMMMMMMMMMMMMMMMMMMK",
+        "...KLKKKKKKKKKKKMMMMMMMMMMMMK",
+        "..KLLKKKKLKKKKMMMMMMMMMMMMMMK",
+        "..KLLLKKLLLKKMMMMMMMMMMMMMMMK",
+        ".KLLLLLLLLLLLMMMMMMMMMMMMMMMK",
+        "KKKLLLLLLLLLMMMMMMMMMMMMMMMK",
+        ".KKKLLLLLLLMMMMMMMMMMMMMMMK",
+        "....KKKKKKKKMMMMMMMMMMMMMKK",
+        "...........KKKKKKKKKKKKKK",
+    ])
+
+    /// Same shape as Oppo: pointy ears, orange face, white muzzle.
+    static let foxSide = PixelBuffer(sprite: [
+        "....K....K",
+        "....KK...KK...KKKKKKKKK",
+        "....KMK..KMK..KMMMMMMMMMKK",
+        "....KMMKKKMMKKMMMMMMMMMMMMK",
+        "......KMMMMMMMMMMMMMMMMMMMMMK",
+        "....KKMMMMMMMMMMMMMMMMMMMMMMK",
+        "...KMMMMMMMMMMMMMMMMMMMMMMMMK",
+        "..KMMMMMMMMMMMMMMMMMMMMMMMMMK",
+        "..KLLLLLLLLLMMMMMMMMMMMMMMMMK",
+        ".KLLLLLLLLLLLMMMMMMMMMMMMMMMK",
+        "KKKLLLLLLLLLMMMMMMMMMMMMMMMK",
+        ".KKKLLLLLLLMMMMMMMMMMMMMMMK",
+        "....KKKKKKKKMMMMMMMMMMMMMKK",
+        "...........KKKKKKKKKKKKKK",
+    ])
+
+    /// Same shape as Oppo: a mouse with big round ears.
+    static let mouseSide = PixelBuffer(sprite: [
+        "....KKKK...KKKK",
+        "...KMMMMK.KMMMMKKKKKKKK",
+        "...KMLLMK.KMLLMKMMMMMMMMKK",
+        "...KMLLMKKKMLLMKMMMMMMMMMMMK",
+        "....KMMKMMMKMMKMMMMMMMMMMMMMK",
+        "....KKLLLLMMMMMMMMMMMMMMMMMMK",
+        "...KLLLLLLLLMMMMMMMMMMMMMMMMK",
+        "..KLLLLLLLLLLMMMMMMMMMMMMMMMK",
+        "..KLLLLLLLLLLMMMMMMMMMMMMMMMK",
+        ".KLLLLLLLLLLLMMMMMMMMMMMMMMMK",
+        "KMMLLLLLLLLLMMMMMMMMMMMMMMMK",
+        ".KKKLLLLLLLMMMMMMMMMMMMMMMK",
+        "....KKKKKKKKMMMMMMMMMMMMMKK",
+        "...........KKKKKKKKKKKKKK",
+    ])
+
+    // MARK: Tails (drawn behind the body, curving up)
+
+    static let opossumTail = PixelBuffer(sprite: [
+        "........MM.",
+        ".........MM",
+        ".........MM",
+        "........MM.",
+        "......MMM..",
+        "MMMMMMMM...",
+        "MMMMMM.....",
+    ])
+
+    static let thinTail = PixelBuffer(sprite: [
+        "..........M.",
+        "...........M",
+        "...........M",
+        "..........M.",
+        ".........M..",
+        "MMMMMMMMM...",
+    ])
+
+    static let bushyTail = PixelBuffer(sprite: [
+        ".......KKK..",
+        "......KLLLK.",
+        "......KMMMMK",
+        ".....KMMMMMK",
+        "KKKKKMMMMMK.",
+        "KMMMMMMMMK..",
+        "KKKKKKKKK...",
+    ])
+
+    // MARK: Props
+
+    static let paw = PixelBuffer(sprite: [
+        ".KK.",
+        "KLLK",
+        ".KK.",
+    ])
+
+    /// Retro computer with a chunky CRT (15 x 13). The screen is rows 3-6, columns 3-11.
+    static let computer = PixelBuffer(sprite: [
+        ".KKKKKKKKKKKKK.",
+        "KLLLLLLLLLLLLLK",
+        "KLKKKKKKKKKKKLK",
+        "KLKKKKKKKKKKKLK",
+        "KLKKKKKKKKKKKLK",
+        "KLKKKKKKKKKKKLK",
+        "KLKKKKKKKKKKKLK",
+        "KLKKKKKKKKKKKLK",
+        "KLLLLLLLLLLMLLK",
+        ".KKKKKKKKKKKKK.",
+        "....KLLLLLK....",
+        "...KLLLLLLLK...",
+        "...KKKKKKKKK...",
+    ])
+
+    static let keyboard = PixelBuffer(sprite: [
+        ".KMKMKMKMKMK.",
+        "KKKKKKKKKKKKK",
+    ])
+
+    static let bookClosed = PixelBuffer(sprite: [
+        "KKKKKKKKKKKK",
+        "KLLLLLLLLLMK",
+        "KMMMMMMMMMMK",
+        "KKKKKKKKKKKK",
+    ])
+
+    static let mug = PixelBuffer(sprite: [
+        "KKKK..",
+        "KMMKK.",
+        "KMMK.K",
+        "KMMKK.",
+        ".KK...",
+    ])
+
+    static let heart = PixelBuffer(sprite: [
+        "MM.MM",
+        "MMMMM",
+        ".MMM.",
+        "..M..",
+    ])
+
+    static let zee = PixelBuffer(sprite: [
+        "MMM",
+        ".M.",
+        "MMM",
+    ])
+
+    static let sparkle = PixelBuffer(sprite: [
+        ".M.",
+        "MMM",
+        ".M.",
+    ])
+
+    static let partyHat = PixelBuffer(sprite: [
+        "..M..",
+        "..K..",
+        ".KMK.",
+        ".KLK.",
+        "KMMMK",
+    ])
+
+    static let ghost = PixelBuffer(sprite: [
+        "....KKKKKK....",
+        "..KKLLLLLLKK..",
+        ".KLLLLLLLLLLK.",
+        "KLLLLLLLLLLLLK",
+        "KLLLKLLLLKLLLK",
+        "KLLLKLLLLKLLLK",
+        "KLLLLLLLLLLLLK",
+        "KLLMLLKKLLMLLK",
+        "KLLLLLLLLLLLLK",
+        "KLLLLLLLLLLLLK",
+        "KLLLLLLLLLLLLK",
+        "KLKLLLKKLLLKLK",
+        ".K.KLK..KLK.K.",
+        "....K....K....",
+    ])
+
+    static let halo = PixelBuffer(sprite: [
+        ".MMMM.",
+        "M....M",
+        ".MMMM.",
+    ])
+
+    static let flower = PixelBuffer(sprite: [
+        ".M.",
+        "MKM",
+        ".M.",
+    ])
+
+
+
+    // MARK: UI
+
+    static let star = PixelBuffer(sprite: [
+        "..K..",
+        ".KKK.",
+        "KKKKK",
+        ".KKK.",
+        ".K.K.",
+    ])
+
+    static let dotFull = PixelBuffer(sprite: [
+        ".KK.",
+        "KKKK",
+        "KKKK",
+        ".KK.",
+    ])
+
+    static let dotEmpty = PixelBuffer(sprite: [
+        ".MM.",
+        "M..M",
+        "M..M",
+        ".MM.",
+    ])
+
+    static let checkOn = PixelBuffer(sprite: [
+        "KKKKK",
+        "KKKKK",
+        "KKKKK",
+        "KKKKK",
+        "KKKKK",
+    ])
+
+    static let checkOff = PixelBuffer(sprite: [
+        "KKKKK",
+        "K...K",
+        "K...K",
+        "K...K",
+        "KKKKK",
+    ])
+}

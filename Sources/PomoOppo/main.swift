@@ -1,0 +1,199 @@
+import AppKit
+import SwiftUI
+
+/// Builds the app icon: the opossum silhouette on a pixel-rounded tile (32 x 32).
+func appIconBuffer() -> PixelBuffer {
+    var b = PixelBuffer(width: 32, height: 32)
+    let insets = [3, 2, 1]  // pixel-rounded corners
+    for y in 1...30 {
+        let fromEdge = min(y - 1, 30 - y)
+        let inset = fromEdge < insets.count ? insets[fromEdge] : 0
+        b.fill(1 + inset, y, 30 - 2 * inset, 1, .ink)
+        if fromEdge >= 1 {
+            let inner = fromEdge - 1 < insets.count ? max(insets[fromEdge - 1], inset) : inset
+            b.fill(2 + inner, y, 28 - 2 * inner, 1, .paper)
+        }
+    }
+    b.fill(3, 24, 26, 1, .mid)  // ground
+    b.draw(Sprites.silhouette, at: 3, 9)
+    return b
+}
+
+let args = CommandLine.arguments
+
+// `PomoOppo --icon <dir.iconset>` writes the app icon images (used by build.sh).
+#if DEBUG
+/// `--selftest`: simulates progress in throwaway storage and checks that every pal unlocks on time.
+if args.contains("--selftest") {
+    Chiptune.muted = true
+    var failures = 0
+    func check(_ ok: Bool, _ what: String) {
+        print(ok ? "  ok   \(what)" : "  FAIL \(what)")
+        if !ok { failures += 1 }
+    }
+    /// One reused scratch domain, wiped before each scenario (and at the end).
+    let suite = "PomoOppo.selftest"
+    func freshDefaults() -> UserDefaults {
+        let d = UserDefaults(suiteName: suite)!
+        d.removePersistentDomain(forName: suite)
+        return d
+    }
+    func put(_ d: UserDefaults, daysAgo: Int, focusMinutes: Double, pomodoros: Int = 0) {
+        let date = Calendar.current.date(byAdding: .day, value: -daysAgo, to: Date())!
+        let rec = DayRecord(focusSeconds: focusMinutes * 60, pomodoros: pomodoros)
+        d.set(try! JSONEncoder().encode(rec), forKey: "day." + TimerEngine.key(for: date))
+    }
+    func finishFocus(_ e: TimerEngine) {
+        e.start(); e.testFinishPhase()
+        if e.phase != .focus { e.skip() }  // straight back to focus
+    }
+
+    print("Fresh install")
+    var d = freshDefaults()
+    var e = TimerEngine(defaults: d, runsTimer: false)
+    check(e.unlocked == [.opossum], "only Oppo at the start")
+    e.choose(.fox)
+    check(e.animal == .opossum, "a locked pal can't be picked")
+
+    print("Rocco: 10 pomodoros")
+    for i in 1...10 {
+        finishFocus(e)
+        if i == 9 { check(!e.unlocked.contains(.raccoon), "still locked after 9") }
+    }
+    check(e.today.pomodoros == 10, "10 pomodoros counted today")
+    check(e.unlocked.contains(.raccoon), "unlocked after the 10th")
+    check(e.hasNewPal, "PALS tab flags the new pal")
+    e.choose(.raccoon)
+    check(e.animal == .raccoon, "an unlocked pal can be picked")
+
+    print("Pomodoros add up across days")
+    d = freshDefaults()
+    put(d, daysAgo: 3, focusMinutes: 50, pomodoros: 4)
+    put(d, daysAgo: 1, focusMinutes: 75, pomodoros: 5)
+    e = TimerEngine(defaults: d, runsTimer: false)
+    check(!e.unlocked.contains(.raccoon), "locked at 9 over two days")
+    finishFocus(e)
+    check(e.unlocked.contains(.raccoon), "unlocked with the 10th, today")
+
+    print("Skipping doesn't count")
+    d = freshDefaults(); e = TimerEngine(defaults: d, runsTimer: false)
+    for _ in 1...12 { e.start(); e.skip() }
+    check(e.today.pomodoros == 0 && !e.unlocked.contains(.raccoon), "skipped sessions earn nothing")
+
+    print("Fenn: goal hit on 3 days (not in a row)")
+    d = freshDefaults()
+    put(d, daysAgo: 9, focusMinutes: 130)
+    put(d, daysAgo: 5, focusMinutes: 30)   // missed
+    put(d, daysAgo: 4, focusMinutes: 125)
+    e = TimerEngine(defaults: d, runsTimer: false)
+    check(!e.unlocked.contains(.fox), "locked with 2 goal days")
+    e.testAddFocus(119 * 60)
+    check(!e.unlocked.contains(.fox), "still locked 1 minute short today")
+    e.testAddFocus(60)
+    check(e.unlocked.contains(.fox), "unlocked the moment today's goal is hit")
+    check(e.today.celebrated, "today counts as celebrated")
+
+    print("Nibbles: 5-day streak")
+    d = freshDefaults()
+    for ago in 1...4 { put(d, daysAgo: ago, focusMinutes: 120) }
+    e = TimerEngine(defaults: d, runsTimer: false)
+    check(e.streak == 4, "streak is 4 coming into today (got \(e.streak))")
+    check(!e.unlocked.contains(.mouse), "locked at 4")
+    e.testAddFocus(120 * 60)
+    check(e.streak == 5, "streak is 5 after today (got \(e.streak))")
+    check(e.unlocked.contains(.mouse), "unlocked on day 5")
+
+    print("A broken streak doesn't unlock")
+    d = freshDefaults()
+    for ago in [1, 2, 4, 5, 6] { put(d, daysAgo: ago, focusMinutes: 120) }   // gap 3 days ago
+    e = TimerEngine(defaults: d, runsTimer: false)
+    check(e.lifetimeStats().bestStreak == 3, "best streak 3 (got \(e.lifetimeStats().bestStreak))")
+    check(!e.unlocked.contains(.mouse), "Nibbles stays locked")
+    check(e.unlocked.contains(.fox), "but 5 goal days unlock Fenn")
+
+    print("Unlocks are kept")
+    d = freshDefaults(); e = TimerEngine(defaults: d, runsTimer: false)
+    for _ in 1...10 { finishFocus(e) }
+    e.saveToday()
+    let again = TimerEngine(defaults: d, runsTimer: false)
+    check(again.unlocked.contains(.raccoon), "Rocco is still there after a relaunch")
+    check(again.today.pomodoros == 10, "today's pomodoros are still there")
+
+    print("Developer mode")
+    d = freshDefaults(); e = TimerEngine(defaults: d, runsTimer: false)
+    e.devMode = true; e.choose(.mouse)
+    check(e.animal == .mouse, "can preview a locked pal")
+    e.devMode = false
+    check(e.animal == .opossum && e.unlocked == [.opossum], "turning it off restores real progress")
+
+    UserDefaults.standard.removePersistentDomain(forName: suite)
+    print(failures == 0 ? "\nAll checks passed." : "\n\(failures) check(s) FAILED.")
+    exit(failures == 0 ? 0 : 1)
+}
+#endif
+
+if let i = args.firstIndex(of: "--icon"), args.count > i + 1 {
+    let dir = URL(fileURLWithPath: args[i + 1])
+    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    let icon = appIconBuffer()
+    for size in [16, 32, 128, 256, 512] {
+        for mult in [1, 2] {
+            let px = size * mult
+            let name = mult == 1 ? "icon_\(size)x\(size).png" : "icon_\(size)x\(size)@2x.png"
+            try? icon.pngData(width: px, height: px, theme: .light)?.write(to: dir.appendingPathComponent(name))
+        }
+    }
+    exit(0)
+}
+
+// `PomoOppo --snapshot <dir>` renders scenes and screens to PNGs (handy when drawing sprites).
+if let i = args.firstIndex(of: "--snapshot") {
+    let dir = URL(fileURLWithPath: args.count > i + 1 ? args[i + 1] : ".")
+    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    func write(_ data: Data?, _ name: String) { try? data?.write(to: dir.appendingPathComponent(name)) }
+
+    let moods: [(String, Mood)] = [("idle", .idle), ("focus", .focus), ("rest", .rest), ("celebrate", .celebrate)]
+        + DramaKind.allCases.flatMap { k in
+            [("\(k.rawValue)-tragedy", Mood.drama(k, revealed: false)), ("\(k.rawValue)-reveal", Mood.drama(k, revealed: true))]
+        }
+    for (tname, theme) in [("light", Theme.light), ("dark", Theme.dark)] {
+        for (name, mood) in moods {
+            write(SceneBuilder.build(mood: mood, animal: .opossum, frame: 5, hour: 22, dark: theme.isDark).pngData(scale: 6, theme: theme), "\(tname)-\(name).png")
+        }
+        for f in [12, 28, 36, 52] {  // focus animation over time
+            write(SceneBuilder.build(mood: .focus, animal: .opossum, frame: f, hour: 22, dark: theme.isDark).pngData(scale: 6, theme: theme), "\(tname)-focus-f\(f).png")
+        }
+        for a in Animal.allCases {
+            write(SceneBuilder.build(mood: .focus, animal: a, frame: 5, hour: 12, dark: theme.isDark).pngData(scale: 6, theme: theme), "\(tname)-pal-\(a.rawValue).png")
+        }
+    }
+    write(Sprites.silhouette.pngData(scale: 10, theme: .light), "silhouette.png")
+    write(appIconBuffer().pngData(scale: 16, theme: .light), "app-icon.png")
+
+    // Whole screens, rendered through SwiftUI.
+    MainActor.assumeIsolated {
+        let engine = TimerEngine.shared
+        for (tname, mode) in [("light", "oppo"), ("dark", "night"), ("stone", "stone")] {
+            engine.paletteID = mode
+            engine.devMode = false
+            let views: [(String, AnyView)] = [
+                ("timer", AnyView(TimerTab(engine: engine))), ("stats", AnyView(StatsTab(engine: engine))),
+                ("pals", AnyView(PalsTab(engine: engine))), ("setup", AnyView(SetupTab(engine: engine))),
+                ("welcome", AnyView(WelcomeView(engine: engine))),
+            ]
+            for (vname, v) in views {
+                let r = ImageRenderer(content: ThemedRoot(engine: engine) { v.padding(.horizontal, 20).padding(.vertical, 16).frame(width: contentWidth + 40) })
+                r.scale = 2
+                if let cg = r.cgImage {
+                    write(NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:]), "ui-\(tname)-\(vname).png")
+                }
+            }
+        }
+        engine.paletteID = "auto"
+        engine.devMode = false
+    }
+    print("Wrote snapshots to \(dir.path)")
+    exit(0)
+}
+
+PomoOppoApp.main()

@@ -1,0 +1,70 @@
+# Pomo Oppo 🍅🐾
+
+A free, tiny 8-bit Pomodoro timer for your Mac's menu bar, with a pixel-art opossum named **Oppo** who works right next to you.
+
+Set a daily focus goal. If you haven't reached it by your check time, something *terrible* happens to Oppo… and then it turns out Oppo is fine. Opossums play dead, after all.
+
+<p>
+  <img src="docs/screenshots/ui-light-timer.png" width="250" alt="Timer in the light OPPO palette">
+  <img src="docs/screenshots/ui-dark-timer.png" width="250" alt="Timer in the dark NIGHT palette">
+  <img src="docs/screenshots/ui-stone-timer.png" width="250" alt="Timer in the grayscale STONE palette">
+</p>
+
+## Features
+
+- **Lives in the menu bar.** No Dock icon, no windows in your way. Click the opossum to open it; press Space to start or pause.
+- **Pomodoro timer.** Focus, short breaks and long breaks, all adjustable.
+- **Oppo works with you.** Types at a retro computer while you focus, naps with a cup of tea on breaks, and throws a party when you hit your goal.
+- **The drama.** Miss your daily goal by check time and Oppo plays dead, turns into a ghost or gets buried under books. Then the reveal: all fine!
+- **Weekly stats.** Bar chart with your goal line, totals, daily average and best streak.
+- **Unlockable pals.** Progress shows in PALS (e.g. 7/10): Rocco the Raccoon (10 pomodoros), Fenn the Fox (goal hit on 3 days) and Nibbles the Mouse (5-day streak).
+- **Fully 8-bit.** A hand-made pixel font, chiptune sound effects and strict 3-color palettes: OPPO, NIGHT, MINT, LAVENDER, CANDY, MATCHA, POCKET, STONE, OCEAN, COCOA and SUNSET. AUTO follows your Mac's light or dark mode.
+- **Private.** No accounts, no network, no tracking. Your history stays on your Mac.
+
+<p>
+  <img src="docs/screenshots/light-focus-f28.png" width="250" alt="Oppo typing at a retro computer">
+  <img src="docs/screenshots/dark-rest.png" width="250" alt="Oppo napping on a break">
+  <img src="docs/screenshots/light-celebrate.png" width="250" alt="Oppo celebrating a reached goal">
+</p>
+<p>
+  <img src="docs/screenshots/light-playDead-tragedy.png" width="250" alt="Oppo playing dead">
+  <img src="docs/screenshots/light-playDead-reveal.png" width="250" alt="Oppo winking: it was fine all along">
+  <img src="docs/screenshots/ui-dark-pals.png" width="250" alt="Pals: Oppo, Rocco, Fenn and Nibbles">
+</p>
+
+## Install
+
+Requires macOS 13 Ventura or later. Works on Apple Silicon and Intel Macs.
+
+1. Download `PomoOppo-<version>.zip` from the [Releases](../../releases) page and unzip it.
+2. Drag **Pomo Oppo.app** into your **Applications** folder.
+3. Open it. macOS will warn you, because Pomo Oppo is a free app that isn't signed with a paid Apple developer account. To allow it, once:
+   - Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the message about Pomo Oppo. Confirm with your password.
+   - Or, in Terminal: `xattr -dr com.apple.quarantine "/Applications/Pomo Oppo.app"`
+4. Look for the opossum in your menu bar. In **SETUP** you can turn on **LAUNCH AT LOGIN**.
+
+### Build it yourself
+
+If you'd rather not trust a downloaded app, build it from source. Apps you build yourself open without any warning.
+
+```sh
+xcode-select --install          # once, if you don't have the command line tools
+git clone <this repository>
+cd <repository folder>
+./build.sh --install            # builds and copies it to /Applications
+```
+
+## Tips
+
+- **Daily goal and check time** are in SETUP. The drama only happens at check time, and only if the goal isn't met.
+- **Developer mode:** hold **Option (⌥)** while opening SETUP to reveal it. It unlocks every pal for previewing (your real progress is untouched) and adds a bar on TIMER to play each animation.
+
+## For developers
+
+- `./build.sh` builds a universal `build/Pomo Oppo.app`; `./build.sh --zip` also makes the release archive.
+- All the art is code: sprites are text in `Sources/PomoOppo/Sprites.swift` (one character = one pixel), scenes are put together in `Scene.swift`.
+- `swift build && .build/debug/PomoOppo --selftest` simulates days of progress in throwaway storage and checks every unlock, streak and skip rule.
+- `.build/debug/PomoOppo --snapshot <folder>` renders every scene and screen to PNGs, handy when drawing.
+- Code map: `TimerEngine.swift` (timer, goals, unlocks), `Views.swift` + `PixelControls.swift` (UI), `PixelFont.swift` (the font), `Chiptune.swift` (sounds, synthesized as square waves), `Animals.swift` (pals).
+
+Pomo Oppo isn't affiliated with the Pomodoro Technique® or its owners.

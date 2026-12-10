@@ -1,0 +1,95 @@
+import Foundation
+
+/// Totals across every day ever recorded.
+struct LifetimeStats {
+    var pomodoros = 0
+    var focusSeconds: Double = 0
+    var goalDays = 0
+    var bestStreak = 0
+}
+
+enum Unlock {
+    case free, pomodoros(Int), goalDays(Int), streak(Int)
+
+    var text: String {
+        switch self {
+        case .free: "YOUR FIRST PAL"
+        case .pomodoros(let n): "FINISH \(n) POMODOROS"
+        case .goalDays(let n): "HIT YOUR GOAL ON \(n) DAYS"
+        case .streak(let n): "REACH A \(n) DAY STREAK"
+        }
+    }
+
+    func progress(_ s: LifetimeStats) -> (done: Int, needed: Int) {
+        switch self {
+        case .free: (1, 1)
+        case .pomodoros(let n): (min(s.pomodoros, n), n)
+        case .goalDays(let n): (min(s.goalDays, n), n)
+        case .streak(let n): (min(s.bestStreak, n), n)
+        }
+    }
+
+    func isMet(_ s: LifetimeStats) -> Bool {
+        let p = progress(s)
+        return p.done >= p.needed
+    }
+}
+
+/// Study buddies. Oppo is there from the start; the others are earned.
+enum Animal: String, CaseIterable, Identifiable {
+    case opossum, raccoon, fox, mouse
+
+    var id: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .opossum: "OPPO"
+        case .raccoon: "ROCCO"
+        case .fox: "FENN"
+        case .mouse: "NIBBLES"
+        }
+    }
+
+    var species: String { rawValue.uppercased() }
+
+    var unlock: Unlock {
+        switch self {
+        case .opossum: .free
+        case .raccoon: .pomodoros(10)
+        case .fox: .goalDays(3)
+        case .mouse: .streak(5)
+        }
+    }
+
+    /// Side view facing left, without legs or tail.
+    var side: PixelBuffer {
+        switch self {
+        case .opossum: return Sprites.opossumSide
+        case .raccoon: return Sprites.raccoonSide
+        case .fox: return Sprites.foxSide
+        case .mouse: return Sprites.mouseSide
+        }
+    }
+
+    /// Eyes are dark, except the glints on the raccoon's sunglasses.
+    var eyeTone: Tone { self == .raccoon ? .paper : .ink }
+
+    var tail: PixelBuffer? {
+        switch self {
+        case .opossum: return Sprites.opossumTail
+        case .fox: return Sprites.bushyTail
+        case .raccoon:  // rings
+            var t = Sprites.bushyTail
+            for y in 0..<t.height {
+                for x in 0..<t.width where t[x, y] != nil && t[x, y] != .ink && (x - y + 40) % 3 == 0 { t[x, y] = .ink }
+            }
+            return t
+        case .mouse: return Sprites.thinTail
+        }
+    }
+
+    /// Where the legs start (columns of the side sprite).
+    var legsX: [Int] { [11, 15, 20, 24] }
+
+    var hasTongue: Bool { true }
+}
