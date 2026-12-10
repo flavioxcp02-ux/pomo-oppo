@@ -67,4 +67,10 @@ cd <repository folder>
 - `.build/debug/PomoOppo --snapshot <folder>` renders every scene and screen to PNGs, handy when drawing.
 - Code map: `TimerEngine.swift` (timer, goals, unlocks), `Views.swift` + `PixelControls.swift` (UI), `PixelFont.swift` (the font), `Chiptune.swift` (sounds, synthesized as square waves), `Animals.swift` (pals).
 
+## Credits & license
+
+Pomo Oppo, its characters and all its pixel art were designed by **Flavio Castillo Pereira**.
+
+Released under the [MIT License](LICENSE): you're welcome to use, study and remix the code, as long as you keep the credit.
+
 Pomo Oppo isn't affiliated with the Pomodoro Technique® or its owners.
