@@ -56,9 +56,9 @@ cd <repository folder>
 
 ## Tips
 
-- **Settings** in SETUP take effect when you press **APPLY** (or Return); UNDO drops your edits. LAUNCH AT LOGIN and DEVELOPER MODE switch right away.
+- **Settings** in SETUP take effect when you press **APPLY** (or Return). PALETTE, LAUNCH AT LOGIN and DEVELOPER MODE change right away.
 - **Daily goal and check time** are in SETUP. The drama only happens at check time, and only if the goal isn't met.
-- **Reset today's time** with RESET next to TODAY (it asks first). Today's pomodoros, past days and unlocked pals are kept.
+- **RESET** restarts the current session. During a focus session it also takes that session's minutes back out of TODAY and STATS; finished pomodoros are never touched.
 - **Developer mode:** hold **Option (⌥)** while opening SETUP to reveal it. It unlocks every pal for previewing (your real progress is untouched) and adds a bar on TIMER to play each animation.
 
 ## For developers

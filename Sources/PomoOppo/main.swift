@@ -119,20 +119,29 @@ if args.contains("--selftest") {
     check(again.unlocked.contains(.raccoon), "Rocco is still there after a relaunch")
     check(again.today.pomodoros == 10, "today's pomodoros are still there")
 
-    print("Resetting today")
-    d = freshDefaults()
-    for ago in 1...3 { put(d, daysAgo: ago, focusMinutes: 120) }
-    e = TimerEngine(defaults: d, runsTimer: false)
+    print("RESET takes back the unfinished pomodoro's time")
+    d = freshDefaults(); e = TimerEngine(defaults: d, runsTimer: false)
     finishFocus(e)
-    e.testAddFocus(120 * 60)
-    check(e.today.celebrated && e.streak == 4 && e.unlocked.contains(.fox), "goal met: streak 4, Fenn unlocked")
-    e.resetToday()
-    check(e.today.focusSeconds == 0 && !e.today.celebrated, "today's time is back to 0")
-    check(e.today.pomodoros == 1, "today's pomodoro count is kept")
-    check(e.streak == 3, "streak falls back to the past days (got \(e.streak))")
-    check(e.unlocked.contains(.fox), "pals already unlocked stay unlocked")
-    let reloaded = TimerEngine(defaults: d, runsTimer: false)
-    check(reloaded.today.focusSeconds == 0, "the reset is saved")
+    e.testAddFocus(25 * 60)             // a finished pomodoro's time
+    e.start(); e.testTickFocus(10 * 60)  // 10 minutes into the next one
+    check(e.today.focusSeconds == 35 * 60, "35 minutes before reset")
+    e.reset()
+    check(e.today.focusSeconds == 25 * 60, "back to 25: only the unfinished session is removed")
+    check(e.week(offset: 0).first { $0.isToday }!.record.focusSeconds == 25 * 60, "STATS agrees")
+    check(e.today.pomodoros == 1, "finished pomodoros stay")
+    e.reset()
+    check(e.today.focusSeconds == 25 * 60, "a second reset removes nothing more")
+    e.start(); e.testTickFocus(3 * 60); e.skip(); e.reset()
+    check(e.today.focusSeconds == 28 * 60, "a skipped session keeps its time")
+
+    print("RESET after the goal was met in that session")
+    d = freshDefaults(); e = TimerEngine(defaults: d, runsTimer: false)
+    e.testAddFocus(110 * 60)
+    e.start(); e.testTickFocus(15 * 60)
+    check(e.today.celebrated, "goal met mid-session")
+    e.reset()
+    check(e.today.focusSeconds == 110 * 60 && !e.today.celebrated && e.streak == 0, "reset takes the goal back")
+    check(TimerEngine(defaults: d, runsTimer: false).today.focusSeconds == 110 * 60, "and it's saved")
 
     print("Developer mode")
     d = freshDefaults(); e = TimerEngine(defaults: d, runsTimer: false)
@@ -195,7 +204,6 @@ if let i = args.firstIndex(of: "--snapshot") {
                 ("timer", AnyView(TimerTab(engine: engine))), ("stats", AnyView(StatsTab(engine: engine))),
                 ("pals", AnyView(PalsTab(engine: engine))), ("setup", AnyView(SetupTab(engine: engine))),
                 ("setup-edited", AnyView(SetupTab(engine: engine) { $0.focusMinutes += 5 })),
-                ("confirm", AnyView(TimerTab(engine: engine, confirmingReset: true))),
                 ("welcome", AnyView(WelcomeView(engine: engine))),
             ]
             for (vname, v) in views {

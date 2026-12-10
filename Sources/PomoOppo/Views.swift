@@ -135,12 +135,6 @@ struct PopoverView: View {
 
 struct TimerTab: View {
     @ObservedObject var engine: TimerEngine
-    @State private var confirmingReset: Bool
-
-    init(engine: TimerEngine, confirmingReset: Bool = false) {
-        self.engine = engine
-        _confirmingReset = State(initialValue: confirmingReset)
-    }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -179,31 +173,10 @@ struct TimerTab: View {
             }
 
             VStack(spacing: 6) {
-                if confirmingReset {
-                    HStack(spacing: 10) {
-                        PixelText("RESET TODAY'S TIME?", scale: 1.5)
-                        Spacer(minLength: 0)
-                        Button { confirmingReset = false } label: { PixelText("NO", scale: 1.5) }
-                            .buttonStyle(PixelLinkStyle(dimmed: true))
-                            .keyboardShortcut(.cancelAction)
-                        Button {
-                            engine.resetToday()
-                            confirmingReset = false
-                        } label: { PixelText("YES", scale: 1.5) }
-                            .buttonStyle(PixelLinkStyle())
-                    }
-                } else {
-                    HStack(spacing: 0) {
-                        PixelText("TODAY", scale: 1.5)
-                        Button { confirmingReset = true } label: { PixelText("RESET", scale: 1.5) }
-                            .buttonStyle(PixelLinkStyle(dimmed: true))
-                            .padding(.leading, 10)
-                            .disabled(engine.today.focusSeconds <= 0)
-                            .opacity(engine.today.focusSeconds <= 0 ? 0 : 1)
-                            .help("Set today's focus time back to 0")
-                        Spacer(minLength: 4)
-                        PixelText("\(formatMinutes(engine.today.focusSeconds)) / \(formatMinutes(engine.goalSeconds))", scale: 1.5)
-                    }
+                HStack {
+                    PixelText("TODAY", scale: 1.5)
+                    Spacer()
+                    PixelText("\(formatMinutes(engine.today.focusSeconds)) / \(formatMinutes(engine.goalSeconds))", scale: 1.5)
                 }
                 PixelProgress(value: engine.goalProgress)
                 HStack {
@@ -322,28 +295,26 @@ struct PalsTab: View {
 struct SettingsDraft: Equatable {
     var focusMinutes, shortBreakMinutes, longBreakMinutes, longBreakEvery: Int
     var dailyGoalMinutes, deadlineMinutes: Int
-    var paletteID: String
     var autoStartNext, soundsOn: Bool
 
     init(_ e: TimerEngine) {
         focusMinutes = e.focusMinutes; shortBreakMinutes = e.shortBreakMinutes
         longBreakMinutes = e.longBreakMinutes; longBreakEvery = e.longBreakEvery
         dailyGoalMinutes = e.dailyGoalMinutes; deadlineMinutes = e.deadlineMinutes
-        paletteID = e.paletteID; autoStartNext = e.autoStartNext; soundsOn = e.soundsOn
+        autoStartNext = e.autoStartNext; soundsOn = e.soundsOn
     }
 
     func apply(to e: TimerEngine) {
         e.focusMinutes = focusMinutes; e.shortBreakMinutes = shortBreakMinutes
         e.longBreakMinutes = longBreakMinutes; e.longBreakEvery = longBreakEvery
         e.dailyGoalMinutes = dailyGoalMinutes; e.deadlineMinutes = deadlineMinutes
-        e.paletteID = paletteID; e.autoStartNext = autoStartNext; e.soundsOn = soundsOn
+        e.autoStartNext = autoStartNext; e.soundsOn = soundsOn
     }
 }
 
 struct SetupTab: View {
     @ObservedObject var engine: TimerEngine
     @State private var draft: SettingsDraft
-    @State private var justApplied = false
 
     /// `preview` edits the draft up front (used by `--snapshot` to show unsaved changes).
     init(engine: TimerEngine, preview: ((inout SettingsDraft) -> Void)? = nil) {
@@ -376,26 +347,13 @@ struct SetupTab: View {
             PixelStepper("CHECK AT", value: $draft.deadlineMinutes, range: 0...(24 * 60 - 15), step: 15) {
                 String(format: "%02d:%02d", $0 / 60, $0 % 60)
             }
-            PaletteRow(paletteID: $draft.paletteID)
+            PaletteRow(paletteID: $engine.paletteID)
                 .padding(.bottom, 6)
             PixelCheckbox(label: "AUTO-START NEXT", isOn: $draft.autoStartNext)
             PixelCheckbox(label: "8-BIT SOUNDS", isOn: $draft.soundsOn)
-            HStack(spacing: 14) {
-                if hasChanges {
-                    PixelText("UNSAVED CHANGES", scale: 1, tone: .mid)
-                } else if justApplied {
-                    PixelText("APPLIED!", scale: 1, tone: .mid)
-                }
+            HStack {
                 Spacer()
-                Button { draft = SettingsDraft(engine) } label: { PixelText("UNDO", scale: 1.5) }
-                    .buttonStyle(PixelLinkStyle(dimmed: true))
-                    .disabled(!hasChanges)
-                    .opacity(hasChanges ? 1 : 0)
-                Button {
-                    draft.apply(to: engine)
-                    justApplied = true
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { justApplied = false }
-                } label: { PixelText("APPLY", scale: 1.5) }
+                Button { draft.apply(to: engine) } label: { PixelText("APPLY", scale: 1.5) }
                     .buttonStyle(PixelPrimaryStyle())
                     .disabled(!hasChanges)
                     .opacity(hasChanges ? 1 : 0.5)

@@ -75,6 +75,8 @@ final class TimerEngine: ObservableObject {
     @Published var hasNewPal = false
 
     private var dayKey = ""
+    /// Focus time counted today by the current, unfinished focus session.
+    private(set) var sessionFocusSeconds: Double = 0
     private var endDate: Date?
     private var lastTick = Date()
     private var lastDeadlineCheck = Date()
@@ -236,14 +238,24 @@ final class TimerEngine: ObservableObject {
 
     func toggle() { runState == .running ? pause() : start() }
 
+    /// Restarts the current session. During focus, the time it had added to TODAY (and STATS) is taken back.
     func reset() {
         endDate = nil
         runState = .idle
         remaining = duration(for: phase)
+        guard sessionFocusSeconds > 0 else { return }
+        today.focusSeconds = max(0, today.focusSeconds - sessionFocusSeconds)
+        sessionFocusSeconds = 0
+        if !goalReached {
+            today.celebrated = false
+            celebrating = false
+        }
+        saveToday()
     }
 
     /// Jumps to the next phase. Skipping a focus session doesn't count it as a pomodoro.
     func skip() {
+        sessionFocusSeconds = 0  // skipped focus time still counts toward TODAY
         endDate = nil
         runState = .idle
         if phase == .focus {
@@ -262,18 +274,11 @@ final class TimerEngine: ObservableObject {
 
     func previewDrama() { triggerDrama() }
 
-    /// Sets today's focus time back to zero (after the user confirms). Today's pomodoro count,
-    /// past days and pals already unlocked are kept.
-    func resetToday() {
-        today.focusSeconds = 0
-        today.celebrated = false
-        celebrating = false
-        saveToday()
-    }
-
     #if DEBUG
     /// Self-test hooks: pretend `seconds` of focus passed, or that the current session ran out.
     func testAddFocus(_ seconds: Double) { today.focusSeconds += seconds; checkGoal() }
+    /// Like `testAddFocus`, but as time ticked by in the running session.
+    func testTickFocus(_ seconds: Double) { today.focusSeconds += seconds; sessionFocusSeconds += seconds; checkGoal() }
     func testFinishPhase() { completePhase() }
     #endif
 
@@ -298,7 +303,9 @@ final class TimerEngine: ObservableObject {
         if runState == .running, let end = endDate {
             if phase == .focus {
                 // Cap each step so time the Mac spent asleep isn't counted as focus.
-                today.focusSeconds += min(max(0, now.timeIntervalSince(lastTick)), 5)
+                let step = min(max(0, now.timeIntervalSince(lastTick)), 5)
+                today.focusSeconds += step
+                sessionFocusSeconds += step
                 unsavedTicks += 1
                 if unsavedTicks >= 15 { saveToday() }
                 checkGoal()
@@ -311,6 +318,7 @@ final class TimerEngine: ObservableObject {
     }
 
     private func completePhase() {
+        sessionFocusSeconds = 0
         endDate = nil
         if phase == .focus {
             today.pomodoros += 1
@@ -387,6 +395,7 @@ final class TimerEngine: ObservableObject {
         saveToday()
         dayKey = key
         today = loadRecord(key)
+        sessionFocusSeconds = 0  // yesterday's part of the session stays with yesterday
         cycleCount = 0
     }
 
