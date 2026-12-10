@@ -325,7 +325,7 @@ final class TimerEngine: ObservableObject {
             cycleCount += 1
             phase = cycleCount % max(longBreakEvery, 1) == 0 ? .longBreak : .shortBreak
             Notifier.send(title: "Pomodoro done!", body: "Nice work. Time for a \(phase.title.lowercased()). \(animal.name.capitalized) needs a nap.")
-            Chiptune.shared.play(.complete)
+            Chiptune.shared.play(phase == .longBreak ? .cycle : .complete)
         } else {
             phase = .focus
             Notifier.send(title: "Break's over", body: "\(animal.name.capitalized) is back at the desk. Ready for another round?")

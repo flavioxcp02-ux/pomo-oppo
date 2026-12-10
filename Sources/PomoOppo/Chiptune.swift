@@ -2,7 +2,15 @@ import AVFoundation
 
 /// Retro sound effects, synthesized as 8-bit square waves (no audio files).
 enum Sfx: CaseIterable {
-    case click, start, pause, complete, breakOver, goal, drama, reveal, unlock
+    case click, start, pause, complete, cycle, breakOver, goal, drama, reveal, unlock
+}
+
+/// A note in a "chime": starts at `at` seconds and rings for `ring` seconds, overlapping the next ones.
+private struct Ring {
+    var freq: Double
+    var at: Double
+    var ring: Double
+    var level: Double = 1
 }
 
 final class Chiptune {
@@ -20,7 +28,7 @@ final class Chiptune {
         case .click: [(1760, 0.02)]
         case .start: [(523, 0.05), (659, 0.05), (784, 0.05), (1047, 0.1)]
         case .pause: [(784, 0.06), (523, 0.09)]
-        case .complete: [(988, 0.07), (1319, 0.28)]
+        case .complete, .cycle: []  // rendered as chimes, see `chime(_:)`
         case .breakOver: [(392, 0.07), (523, 0.07), (659, 0.07), (784, 0.07), (1047, 0.18)]
         case .goal: [(523, 0.09), (659, 0.09), (784, 0.09), (1047, 0.16), (0, 0.05), (784, 0.08), (1047, 0.35)]
         case .drama: [(392, 0.28), (370, 0.28), (349, 0.28), (330, 0.7)]
@@ -31,13 +39,66 @@ final class Chiptune {
 
     func play(_ sfx: Sfx) {
         guard !Self.muted, TimerEngine.shared.soundsOn else { return }
-        let data = cache[sfx] ?? wav(notes(sfx))
+        let data = cache[sfx] ?? render(sfx)
         cache[sfx] = data
         playing.removeAll { !$0.isPlaying }
         guard let player = try? AVAudioPlayer(data: data) else { return }
         player.volume = sfx == .click ? 0.15 : 0.35
         player.play()
         playing.append(player)
+    }
+
+    func render(_ sfx: Sfx) -> Data {
+        switch sfx {
+        case .complete:
+            // A pomodoro is done: a quick sparkly arpeggio that lands on a bell-like note.
+            return chime([
+                Ring(freq: 1047, at: 0.00, ring: 0.18, level: 0.7),   // C6
+                Ring(freq: 1319, at: 0.07, ring: 0.18, level: 0.75),  // E6
+                Ring(freq: 1568, at: 0.14, ring: 0.22, level: 0.8),   // G6
+                Ring(freq: 2093, at: 0.21, ring: 0.95),               // C7, left ringing
+            ])
+        case .cycle:
+            // The whole cycle is done (time for the long break): a little victory jingle.
+            return chime([
+                Ring(freq: 523, at: 0.00, ring: 0.16, level: 0.7),
+                Ring(freq: 659, at: 0.08, ring: 0.16, level: 0.7),
+                Ring(freq: 784, at: 0.16, ring: 0.16, level: 0.75),
+                Ring(freq: 1047, at: 0.24, ring: 0.3, level: 0.8),
+                Ring(freq: 784, at: 0.40, ring: 0.14, level: 0.6),
+                Ring(freq: 1047, at: 0.48, ring: 1.3),
+                Ring(freq: 1319, at: 0.48, ring: 1.3, level: 0.6),
+                Ring(freq: 1568, at: 0.48, ring: 1.3, level: 0.5),
+                Ring(freq: 2093, at: 0.60, ring: 1.0, level: 0.45),
+            ])
+        default:
+            return wav(notes(sfx))
+        }
+    }
+
+    /// Bell-like square-wave notes that ring out and overlap, with a soft echo.
+    private func chime(_ rings: [Ring]) -> Data {
+        let sr = Double(sampleRate)
+        let total = (rings.map { $0.at + $0.ring }.max() ?? 0) + 0.3
+        var buf = [Double](repeating: 0, count: Int(total * sr))
+        for r in rings {
+            let start = Int(r.at * sr), n = Int(r.ring * sr)
+            for i in 0..<n where start + i < buf.count {
+                let t = Double(i) / sr
+                let phase = (t * r.freq).truncatingRemainder(dividingBy: 1)
+                let pulse = phase < 0.25 ? 1.0 : -1.0                       // 25% duty: bright but soft
+                let octave = (t * r.freq * 2).truncatingRemainder(dividingBy: 1) < 0.5 ? 0.25 : -0.25
+                let attack = min(1, t / 0.004)                               // no click at the start
+                let decay = exp(-t * 5.5 / r.ring)                           // rings out like a bell
+                let tail = min(1, Double(n - i) / 200)
+                buf[start + i] += (pulse + octave) * attack * decay * tail * r.level
+            }
+        }
+        let delay = Int(0.11 * sr)                                           // a quick, quiet echo
+        for i in stride(from: buf.count - 1, through: delay, by: -1) { buf[i] += 0.3 * buf[i - delay] }
+        let peak = buf.map(abs).max() ?? 1
+        let samples = buf.map { UInt8(clamping: Int(128 + 64 * $0 / max(peak, 1e-9))) }
+        return wavFile(samples)
     }
 
     /// Renders notes into an 8-bit mono WAV file in memory.
@@ -56,6 +117,10 @@ final class Chiptune {
                 samples.append(UInt8(128 + (high ? amp : -amp)))
             }
         }
+        return wavFile(samples)
+    }
+
+    private func wavFile(_ samples: [UInt8]) -> Data {
         var d = Data()
         func u32(_ v: Int) { withUnsafeBytes(of: UInt32(v).littleEndian) { d.append(contentsOf: $0) } }
         func u16(_ v: Int) { withUnsafeBytes(of: UInt16(v).littleEndian) { d.append(contentsOf: $0) } }

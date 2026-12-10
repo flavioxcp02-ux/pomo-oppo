@@ -156,6 +156,18 @@ if args.contains("--selftest") {
 }
 #endif
 
+#if DEBUG
+/// `--sounds <folder>`: writes every sound effect as a .wav file.
+if let i = args.firstIndex(of: "--sounds"), args.count > i + 1 {
+    let dir = URL(fileURLWithPath: args[i + 1])
+    try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    for sfx in Sfx.allCases {
+        try? Chiptune.shared.render(sfx).write(to: dir.appendingPathComponent("\(sfx).wav"))
+    }
+    exit(0)
+}
+#endif
+
 if let i = args.firstIndex(of: "--icon"), args.count > i + 1 {
     let dir = URL(fileURLWithPath: args[i + 1])
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
