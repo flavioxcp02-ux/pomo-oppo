@@ -262,6 +262,15 @@ final class TimerEngine: ObservableObject {
 
     func previewDrama() { triggerDrama() }
 
+    /// Adds or removes focus time by hand (e.g. studying away from the Mac, or a session left running).
+    /// Taking the day back under the goal un-celebrates it, so the goal can be celebrated again.
+    func adjustToday(minutes: Int) {
+        today.focusSeconds = max(0, today.focusSeconds + Double(minutes * 60))
+        if !goalReached { today.celebrated = false }
+        saveToday()
+        checkGoal()
+    }
+
     #if DEBUG
     /// Self-test hooks: pretend `seconds` of focus passed, or that the current session ran out.
     func testAddFocus(_ seconds: Double) { today.focusSeconds += seconds; checkGoal() }

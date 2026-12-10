@@ -119,6 +119,19 @@ if args.contains("--selftest") {
     check(again.unlocked.contains(.raccoon), "Rocco is still there after a relaunch")
     check(again.today.pomodoros == 10, "today's pomodoros are still there")
 
+    print("Fixing today's time by hand")
+    d = freshDefaults(); e = TimerEngine(defaults: d, runsTimer: false)
+    e.adjustToday(minutes: -5)
+    check(e.today.focusSeconds == 0, "can't go below zero")
+    for _ in 1...23 { e.adjustToday(minutes: 5) }
+    check(e.today.focusSeconds == 115 * 60 && !e.today.celebrated, "115 minutes, goal not met yet")
+    e.adjustToday(minutes: 5)
+    check(e.today.celebrated, "adding the last 5 minutes meets the goal")
+    e.adjustToday(minutes: -5)
+    check(!e.today.celebrated && e.streak == 0, "removing them takes it back")
+    let saved = TimerEngine(defaults: d, runsTimer: false)
+    check(saved.today.focusSeconds == 115 * 60, "the change is saved")
+
     print("Developer mode")
     d = freshDefaults(); e = TimerEngine(defaults: d, runsTimer: false)
     e.devMode = true; e.choose(.mouse)

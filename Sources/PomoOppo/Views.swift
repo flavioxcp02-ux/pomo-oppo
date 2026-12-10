@@ -173,10 +173,21 @@ struct TimerTab: View {
             }
 
             VStack(spacing: 6) {
-                HStack {
+                HStack(spacing: 0) {
                     PixelText("TODAY", scale: 1.5)
-                    Spacer()
+                    Spacer(minLength: 4)
+                    // Fix today's time by hand: 5 minutes per click.
+                    Button { engine.adjustToday(minutes: -5) } label: { PixelText("<", scale: 1.5) }
+                        .buttonStyle(PixelLinkStyle(dimmed: true))
+                        .disabled(engine.today.focusSeconds <= 0)
+                        .help("Remove 5 minutes from today")
+                        .accessibilityLabel("Remove 5 minutes from today")
                     PixelText("\(formatMinutes(engine.today.focusSeconds)) / \(formatMinutes(engine.goalSeconds))", scale: 1.5)
+                        .padding(.horizontal, 6)
+                    Button { engine.adjustToday(minutes: 5) } label: { PixelText(">", scale: 1.5) }
+                        .buttonStyle(PixelLinkStyle(dimmed: true))
+                        .help("Add 5 minutes to today")
+                        .accessibilityLabel("Add 5 minutes to today")
                 }
                 PixelProgress(value: engine.goalProgress)
                 HStack {

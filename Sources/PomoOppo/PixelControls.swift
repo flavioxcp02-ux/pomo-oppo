@@ -84,80 +84,30 @@ struct PixelCheckbox: View {
 }
 
 /// "LABEL      < VALUE >"
-/// A setting with `<` `>` buttons and a pixel bar you can click or drag. Values snap to `step`.
 struct PixelStepper: View {
     let label: String
-    @Binding var value: Int
-    let range: ClosedRange<Int>
-    let step: Int
-    let format: (Int) -> String
-    @Environment(\.theme) private var theme
-    @State private var dragging = false
+    let value: String
+    let decrement: () -> Void
+    let increment: () -> Void
 
     init(_ label: String, value: Binding<Int>, range: ClosedRange<Int>, step: Int = 1, format: @escaping (Int) -> String) {
         self.label = label
-        _value = value
-        self.range = range
-        self.step = step
-        self.format = format
-    }
-
-    private func set(_ v: Int) {
-        let snapped = range.lowerBound + Int((Double(v - range.lowerBound) / Double(step)).rounded()) * step
-        let clamped = min(range.upperBound, max(range.lowerBound, snapped))
-        if clamped != value { value = clamped }
-    }
-
-    private var fraction: Double {
-        Double(value - range.lowerBound) / Double(max(range.upperBound - range.lowerBound, 1))
+        self.value = format(value.wrappedValue)
+        decrement = { value.wrappedValue = max(range.lowerBound, value.wrappedValue - step) }
+        increment = { value.wrappedValue = min(range.upperBound, value.wrappedValue + step) }
     }
 
     var body: some View {
-        VStack(spacing: 5) {
-            HStack(spacing: 0) {
-                PixelText(label, scale: 1.5)
-                Spacer(minLength: 4)
-                Button { set(value - step) } label: { PixelText("<", scale: 1.5) }
-                    .buttonStyle(PixelLinkStyle(dimmed: true))
-                    .accessibilityLabel("Decrease \(label)")
-                PixelText(format(value), scale: 1.5).frame(width: 62)
-                Button { set(value + step) } label: { PixelText(">", scale: 1.5) }
-                    .buttonStyle(PixelLinkStyle(dimmed: true))
-                    .accessibilityLabel("Increase \(label)")
-            }
-            GeometryReader { geo in
-                let knob: CGFloat = 6
-                let x = ((geo.size.width - knob) * fraction / 2).rounded(.down) * 2
-                ZStack(alignment: .leading) {
-                    Rectangle().fill(theme.color(.mid)).frame(height: 2)
-                    Rectangle().fill(theme.color(.ink)).frame(width: x + knob / 2, height: 2)
-                    Rectangle().fill(theme.color(.ink))
-                        .frame(width: knob, height: dragging ? 10 : 8)
-                        .offset(x: x)
-                }
-                .frame(maxHeight: .infinity)
-                .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 0)
-                    .onChanged { g in
-                        dragging = true
-                        let f = min(1, max(0, (g.location.x - knob / 2) / max(geo.size.width - knob, 1)))
-                        set(range.lowerBound + Int((Double(range.upperBound - range.lowerBound) * f).rounded()))
-                    }
-                    .onEnded { _ in
-                        dragging = false
-                        Chiptune.shared.play(.click)
-                    })
-            }
-            .frame(height: 12)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(format(value))
-        .accessibilityAdjustableAction { dir in
-            switch dir {
-            case .increment: set(value + step)
-            case .decrement: set(value - step)
-            @unknown default: break
-            }
+        HStack(spacing: 0) {
+            PixelText(label, scale: 1.5)
+            Spacer(minLength: 4)
+            Button(action: decrement) { PixelText("<", scale: 1.5) }
+                .buttonStyle(PixelLinkStyle(dimmed: true))
+                .accessibilityLabel("Decrease \(label)")
+            PixelText(value, scale: 1.5).frame(width: 62)
+            Button(action: increment) { PixelText(">", scale: 1.5) }
+                .buttonStyle(PixelLinkStyle(dimmed: true))
+                .accessibilityLabel("Increase \(label)")
         }
     }
 }
