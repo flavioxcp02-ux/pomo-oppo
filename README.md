@@ -1,10 +1,10 @@
 # Pomo Oppo 🍅🐾
 
-A free, tiny 8-bit Pomodoro timer for your Mac's menu bar or your Windows taskbar, with a pixel-art opossum named **Oppo** who works right next to you.
+A free, tiny 8-bit Pomodoro timer for your Mac's menu bar, your Windows taskbar or your Android phone, with a pixel-art opossum named **Oppo** who works right next to you.
 
 Set a daily focus goal. If you haven't reached it by your check time, something *terrible* happens to Oppo… and then it turns out Oppo is fine. Opossums play dead, after all.
 
-**[⬇ Download the latest version](https://github.com/flavioxcp02-ux/pomo-oppo/releases/latest)** · free · macOS 13+ (Apple Silicon & Intel) · Windows 10 & 11 · **[Website](https://flavioxcp02-ux.github.io/pomo-oppo/)**
+**[⬇ Download the latest version](https://github.com/flavioxcp02-ux/pomo-oppo/releases/latest)** · free · macOS 13+ (Apple Silicon & Intel) · Windows 10 & 11 · Android 11+ · **[Website](https://flavioxcp02-ux.github.io/pomo-oppo/)**
 
 <p>
   <img src="docs/screenshots/ui-light-timer.png" width="250" alt="Timer in the light OPPO palette">
@@ -58,6 +58,14 @@ Works on Windows 10 and 11 (64-bit).
 
 To uninstall, use **Settings → Apps → Pomo Oppo**. Your progress stays in `%APPDATA%\Pomo Oppo\pomo-oppo.json`.
 
+### Android
+
+Works on Android 11 and later.
+
+1. On your phone, download [`PomoOppo.apk`](https://github.com/flavioxcp02-ux/pomo-oppo/releases/latest/download/PomoOppo.apk) and open it.
+2. Android asks you to allow installing apps from your browser (Pomo Oppo is free and isn't on Google Play). Allow it, go back and tap **Install**. Only once.
+3. Leave the app whenever you like: Oppo keeps counting, and Android rings **"Pomodoro done!"** even with the screen off. For a widget, long-press your home screen → **Widgets → Pomo Oppo**.
+
 ### Build it yourself (Mac)
 
 If you'd rather not trust a downloaded app, build it from source. Apps you build yourself open without any warning.
@@ -81,6 +89,15 @@ npm start       # run it
 npm run dist    # build dist/PomoOppo-Setup-<version>.exe
 ```
 
+### Build it yourself (Android)
+
+The Android app in `android/` is a small Java shell (no libraries) around the very same engine, screens and art as the Windows app: Gradle copies them in from `windows/app`. You need the Android SDK and Gradle.
+
+```sh
+cd android
+gradle assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
+```
+
 ## Tips
 
 - **Settings** in SETUP take effect when you press **APPLY** (or Return). PALETTE, LAUNCH AT LOGIN and DEVELOPER MODE change right away.
@@ -98,6 +115,7 @@ npm run dist    # build dist/PomoOppo-Setup-<version>.exe
 - The website lives in `docs/` (GitHub Pages). After changing the art, refresh its data with `.build/debug/PomoOppo --site-data docs/data.js`. When you change `style.css`, `data.js` or `site.js`, change the `?v=` in `docs/index.html` too, so browsers fetch the new files.
 - `.build/debug/PomoOppo --promo <file.mp4> [cut]` renders a vertical promo video (1080x1920) for TikTok, Reels and Shorts. Cuts: `drama` (default), `productive`, `pov`, `reasons`, `ai` and `ad` (30 seconds, with readable text instead of pixel text); the shots are in `Promo.swift`.
 - **Windows:** `windows/app/engine.js` is a line-by-line port of `TimerEngine.swift` (tested by `windows/test/`), and `ui.js` draws the same screens. Its art and sounds are exported from the Swift code: `.build/debug/PomoOppo --app-data windows/app/data.js` and `--sounds windows/app/assets/sounds`. `Pomo Oppo.exe --smoke-test=<folder>` drives the real app end to end and saves screenshots; the **Windows app** GitHub Action builds the installer, installs it on a real Windows machine, runs that test, and attaches the installer to each release.
+- **Android:** `android/app/src/main/assets/android.js` runs the shared engine in the page in "phone mode" (time counts with the screen off; the running timer is saved) and hands the countdown to Android's alarms when you leave the app (`Alarms.java`). The **Android app** GitHub Action builds the APK and runs the app end to end on an emulator, including a real notification rung with the app in the background and the home-screen widget.
 - Code map: `TimerEngine.swift` (timer, goals, unlocks), `Views.swift` + `PixelControls.swift` (UI), `PixelFont.swift` (the font), `Chiptune.swift` (sounds, synthesized as square waves), `Animals.swift` (pals), `Links.swift` (author contact and the support link).
 
 ## How this was made

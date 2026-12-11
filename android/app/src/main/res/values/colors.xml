@@ -6,4 +6,6 @@
     <color name="widget_paper">#F6F4D2</color>
     <color name="widget_ink">#A44A3F</color>
     <color name="widget_mid">#F19C79</color>
+    <!-- The phase label: the palette's middle color only where it's readable (as in the app). -->
+    <color name="widget_label">#A44A3F</color>
 </resources>

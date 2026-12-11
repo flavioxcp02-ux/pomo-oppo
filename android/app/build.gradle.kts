@@ -6,6 +6,11 @@ plugins {
 
 val keystore: String? = System.getenv("POMO_KEYSTORE")
 
+// One version number for every platform: the Windows app's package.json.
+val appVersion: String = Regex("\"version\"\\s*:\\s*\"([0-9.]+)\"")
+    .find(rootProject.file("../windows/package.json").readText())!!.groupValues[1]
+val appVersionCode: Int = appVersion.split(".").map { it.toInt() }.let { (a, b, c) -> a * 10000 + b * 100 + c }
+
 android {
     namespace = "app.pomooppo"
     compileSdk = 36
@@ -14,8 +19,8 @@ android {
         applicationId = "app.pomooppo.PomoOppo"
         minSdk = 30  // Android 11: edge-to-edge window insets
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = appVersionCode
+        versionName = appVersion
     }
 
     signingConfigs {

@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:text="READY"
-            android:textColor="@color/widget_mid"
+            android:textColor="@color/widget_label"
             android:textSize="13sp"
             android:textStyle="bold" />
 

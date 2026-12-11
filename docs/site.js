@@ -9,11 +9,11 @@
     es: {
       skip: "Ir al contenido",
       "hero.title": "TU COMPAÑERO DE ESTUDIO 8-BIT",
-      "hero.text": "Pomo Oppo es un temporizador pomodoro para tu Mac o tu PC con Windows. Oppo, una zarigüeya pixel art, vive junto a tu reloj y trabaja a tu lado mientras estudiás o trabajás… y si no llegás a tu meta del día, algo terrible le pasa. (Tranqui: siempre está bien.)",
+      "hero.text": "Pomo Oppo es un temporizador pomodoro para tu Mac, tu PC con Windows o tu Android. Oppo, una zarigüeya pixel art, vive junto a tu reloj y trabaja a tu lado mientras estudiás o trabajás… y si no llegás a tu meta del día, algo terrible le pasa. (Tranqui: siempre está bien.)",
       "demo.start": "EMPEZAR", "demo.pause": "PAUSAR",
       "demo.note": "Tocá EMPEZAR y Oppo se pone a trabajar con vos.",
       "hero.cta": "DESCARGAR GRATIS PARA",
-      "hero.meta": "Gratis · macOS 13+ (Apple Silicon e Intel) · Windows 10 y 11",
+      "hero.meta": "Gratis · macOS 13+ · Windows 10 y 11 · Android 11+",
       "how.title": "CÓMO FUNCIONA",
       "how.1.t": "TRABAJA A TU LADO",
       "how.1.p": "Iniciá un pomodoro y Oppo se pone a teclear en su compu retro. Vos, concentrate.",
@@ -39,6 +39,9 @@
       "inst.4": "Buscá a Oppo en la barra de menú. ¡Listo!",
       "win.1": "Descargá <b>PomoOppo-Setup.exe</b> y abrilo. Se instala solo, sin pedir permisos de administrador.",
       "win.2": "Windows puede mostrar <b>“Windows protegió su PC”</b>, porque la app es gratis y no está firmada con un certificado pago. Tocá <b>Más información → Ejecutar de todas formas</b>. Es una sola vez.",
+      "and.1": "Descargá <b>PomoOppo.apk</b> desde tu celular y abrilo.",
+      "and.2": "Android te va a pedir permiso para <b>instalar apps de esta fuente</b> (la app es gratis y no está en Google Play). Activalo, volvé e instalá. Es una sola vez.",
+      "and.3": "Abrí Pomo Oppo. Podés salir de la app cuando quieras: Oppo sigue contando y te avisa con una notificación. Mantené apretada la pantalla de inicio → <b>Widgets</b> para tener a Oppo ahí. ¡Listo!",
       "win.3": "Oppo aparece junto al reloj, en la barra de tareas. Si no lo ves, abrí la flechita <b>^</b> de íconos ocultos (podés arrastrarlo a la barra). ¡Listo!",
       "inst.src": "¿Preferís compilarla vos? El código está en <a href=\"https://github.com/" + REPO + "\">GitHub</a>.",
       "foot.made": "Hecho por diversión por Flavio Castillo Pereira.",
@@ -52,11 +55,11 @@
     en: {
       skip: "Skip to content",
       "hero.title": "YOUR 8-BIT STUDY BUDDY",
-      "hero.text": "Pomo Oppo is a Pomodoro timer for your Mac or Windows PC. Oppo, a pixel-art opossum, lives next to your clock and works right next to you while you study or work… and if you miss your daily goal, something terrible happens to it. (Relax: it's always fine.)",
+      "hero.text": "Pomo Oppo is a Pomodoro timer for your Mac, Windows PC or Android phone. Oppo, a pixel-art opossum, lives next to your clock and works right next to you while you study or work… and if you miss your daily goal, something terrible happens to it. (Relax: it's always fine.)",
       "demo.start": "START", "demo.pause": "PAUSE",
       "demo.note": "Press START and Oppo gets to work with you.",
       "hero.cta": "DOWNLOAD FREE FOR",
-      "hero.meta": "Free · macOS 13+ (Apple Silicon & Intel) · Windows 10 & 11",
+      "hero.meta": "Free · macOS 13+ · Windows 10 & 11 · Android 11+",
       "how.title": "HOW IT WORKS",
       "how.1.t": "WORKS NEXT TO YOU",
       "how.1.p": "Start a pomodoro and Oppo starts typing at its retro computer. You just focus.",
@@ -82,6 +85,9 @@
       "inst.4": "Look for Oppo in your menu bar. Done!",
       "win.1": "Download <b>PomoOppo-Setup.exe</b> and open it. It installs by itself, no administrator rights needed.",
       "win.2": "Windows may show <b>“Windows protected your PC”</b>, because the app is free and isn't signed with a paid certificate. Click <b>More info → Run anyway</b>. Only once.",
+      "and.1": "Download <b>PomoOppo.apk</b> on your phone and open it.",
+      "and.2": "Android will ask you to allow <b>installing apps from this source</b> (the app is free and isn't on Google Play). Turn it on, go back and install. Only once.",
+      "and.3": "Open Pomo Oppo. You can leave the app anytime: Oppo keeps counting and pings you with a notification. Long-press your home screen → <b>Widgets</b> to keep Oppo there. Done!",
       "win.3": "Oppo shows up next to the clock, in the taskbar. Can't see it? Open the hidden icons <b>^</b> arrow (you can drag it onto the taskbar). Done!",
       "inst.src": "Rather build it yourself? The code is on <a href=\"https://github.com/" + REPO + "\">GitHub</a>.",
       "foot.made": "Made for fun by Flavio Castillo Pereira.",
@@ -369,8 +375,8 @@
   addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderAllPx, 150); });
 
   // The visitor's own system goes first: its download button is filled in, the other one outlined.
-  const isWindows = /Windows/i.test(navigator.userAgent);
-  const mine = isWindows ? "win" : "mac";
+  const ua = navigator.userAgent;
+  const mine = /Android/i.test(ua) ? "android" : /Windows/i.test(ua) ? "win" : "mac";
   for (const box of [document.getElementById("downloads"), document.querySelector(".installs")]) {
     if (!box) continue;
     const first = box.querySelector(`[data-os="${mine}"]`);
