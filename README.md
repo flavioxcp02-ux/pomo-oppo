@@ -71,7 +71,7 @@ cd pomo-oppo
 - `swift build && .build/debug/PomoOppo --selftest` simulates days of progress in throwaway storage and checks every unlock, streak and skip rule.
 - `.build/debug/PomoOppo --snapshot <folder>` renders every scene and screen to PNGs, handy when drawing.
 - `.build/debug/PomoOppo --sounds <folder>` writes every sound effect as a .wav file.
-- The website lives in `docs/` (GitHub Pages). After changing the art, refresh its data with `.build/debug/PomoOppo --site-data docs/data.js`.
+- The website lives in `docs/` (GitHub Pages). After changing the art, refresh its data with `.build/debug/PomoOppo --site-data docs/data.js`. When you change `style.css`, `data.js` or `site.js`, change the `?v=` in `docs/index.html` too, so browsers fetch the new files.
 - `.build/debug/PomoOppo --promo <file.mp4> [cut]` renders a vertical promo video (1080x1920) for TikTok, Reels and Shorts. Cuts: `drama` (default), `productive`, `pov`, `reasons`, `ai` and `ad` (30 seconds, with readable text instead of pixel text); the shots are in `Promo.swift`.
 - Code map: `TimerEngine.swift` (timer, goals, unlocks), `Views.swift` + `PixelControls.swift` (UI), `PixelFont.swift` (the font), `Chiptune.swift` (sounds, synthesized as square waves), `Animals.swift` (pals), `Links.swift` (author contact and the support link).
 
