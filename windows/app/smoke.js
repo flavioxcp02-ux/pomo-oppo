@@ -1,7 +1,7 @@
 // `Pomo Oppo.exe --smoke-test=<dir>`: drives the real app end to end, saves a screenshot of every screen
 // and writes report.json. Used by the Windows build on GitHub Actions to prove the app actually works.
 "use strict";
-const { app } = require("electron");
+const { app, nativeImage } = require("electron");
 const fs = require("fs");
 const path = require("path");
 
@@ -23,7 +23,12 @@ exports.run = async ({ dir, engine, popover, getEnd, getDrama, tray, trayImage, 
     await wait(500);
     check(tray && !tray.isDestroyed(), "tray icon is in the taskbar");
     check(trayImage && !trayImage.isEmpty() && trayImage.getSize().width === 16, "tray icon has the opossum silhouette", JSON.stringify(trayImage && trayImage.getSize()));
-    fs.writeFileSync(path.join(dir, "00-tray-icon.png"), trayImage.toPNG({ scaleFactor: 2 }));
+    for (const f of [1, 1.5, 2]) {
+      const png = trayImage.toPNG({ scaleFactor: f });
+      fs.writeFileSync(path.join(dir, `00-tray-icon-${f}x.png`), png);
+      const size = nativeImage.createFromBuffer(png).getSize();
+      check(size.width === Math.round(16 * f), `tray icon is crisp at ${f * 100}% scaling`, JSON.stringify(size));
+    }
 
     showPopover();
     await wait(900);

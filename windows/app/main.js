@@ -60,6 +60,18 @@ function decodeRLE(rle, n) {
   return out;
 }
 
+const SMALL_SILHOUETTE = [
+  "..........##....",
+  ".....####.###...",
+  "...###########..",
+  "..##############",
+  "..############..",
+  "..##.##...##.#..",
+  ".#..............",
+  "#...............",
+  ".##.............",
+];
+
 /** The opossum silhouette as a tray icon: white on a dark taskbar, black on a light one. */
 function trayIcon() {
   const { w, h, px } = OPPO.sprites.silhouette;
@@ -67,21 +79,31 @@ function trayIcon() {
   const light = nativeTheme.shouldUseDarkColorsForSystemIntegratedUI ?? nativeTheme.shouldUseDarkColors;
   const v = light ? 255 : 0;
   const img = nativeImage.createEmpty();
-  for (const scale of [1, 1.25, 1.5, 2]) {
+  const small = SMALL_SILHOUETTE.join("").split("").map((c) => (c === "#" ? 1 : 0));
+  for (const scale of [1, 1.25, 1.5, 2, 3]) {
     const size = Math.round(16 * scale);
-    const k = Math.max(1, Math.floor(size / w));  // whole-pixel scaling keeps it crisp
-    const buf = Buffer.alloc(size * size * 4);
-    const ox = Math.floor((size - w * k) / 2), oy = Math.floor((size - h * k) / 2);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      if (!pixels[y * w + x]) continue;
-      for (let dy = 0; dy < k; dy++) for (let dx = 0; dx < k; dx++) {
-        const o = ((oy + y * k + dy) * size + (ox + x * k + dx)) * 4;
-        buf[o] = v; buf[o + 1] = v; buf[o + 2] = v; buf[o + 3] = 255;  // BGRA
-      }
-    }
-    img.addRepresentation({ scaleFactor: scale, width: size, height: size, buffer: buf });
+    // Under 24 pixels the big silhouette gets muddy, so small sizes use a hand-drawn 16-pixel one.
+    const buffer = size < 24 ? iconBitmap(small, 16, SMALL_SILHOUETTE.length, size, v) : iconBitmap(pixels, w, h, size, v);
+    img.addRepresentation({ scaleFactor: scale, width: size, height: size, buffer });
   }
   return img;
+}
+
+/** The silhouette fitted into a size×size square (BGRA): whole-pixel scaling when it fits, nearest-neighbour otherwise. */
+function iconBitmap(pixels, w, h, size, v) {
+  const buf = Buffer.alloc(size * size * 4);
+  const k = Math.floor(size / w);
+  const outW = k >= 1 ? w * k : size;
+  const outH = k >= 1 ? h * k : Math.max(1, Math.round((h * size) / w));
+  const ox = Math.floor((size - outW) / 2), oy = Math.floor((size - outH) / 2);
+  for (let y = 0; y < outH; y++) for (let x = 0; x < outW; x++) {
+    const sx = Math.min(w - 1, Math.floor(((x + 0.5) * w) / outW));
+    const sy = Math.min(h - 1, Math.floor(((y + 0.5) * h) / outH));
+    if (!pixels[sy * w + sx]) continue;
+    const o = ((oy + y) * size + (ox + x)) * 4;
+    buf[o] = v; buf[o + 1] = v; buf[o + 2] = v; buf[o + 3] = 255;
+  }
+  return buf;
 }
 
 // ---------- Windows ----------
