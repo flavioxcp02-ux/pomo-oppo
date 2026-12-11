@@ -78,6 +78,10 @@ To be upfront: I vibe-coded it. The ideas, the feedback and the endless "make it
 
 Made by **Flavio Castillo**. Questions, ideas or work inquiries: [flavioxcp02@gmail.com](mailto:flavioxcp02@gmail.com).
 
+## Support Oppo
+
+Pomo Oppo is free and always will be. If it helps you study and you'd like to say thanks, you can [buy me a cafecito ☕](https://cafecito.app/flavioxcp02). There's also a small **SUPPORT OPPO ♥** link at the bottom of SETUP.
+
 ## License
 
 [MIT License](LICENSE): feel free to use, study and remix it.
