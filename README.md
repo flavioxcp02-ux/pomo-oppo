@@ -1,10 +1,10 @@
 # Pomo Oppo 🍅🐾
 
-A free, tiny 8-bit Pomodoro timer for your Mac's menu bar, with a pixel-art opossum named **Oppo** who works right next to you.
+A free, tiny 8-bit Pomodoro timer for your Mac's menu bar or your Windows taskbar, with a pixel-art opossum named **Oppo** who works right next to you.
 
 Set a daily focus goal. If you haven't reached it by your check time, something *terrible* happens to Oppo… and then it turns out Oppo is fine. Opossums play dead, after all.
 
-**[⬇ Download the latest version](https://github.com/flavioxcp02-ux/pomo-oppo/releases/latest)** · free · macOS 13+ · Apple Silicon & Intel · **[Website](https://flavioxcp02-ux.github.io/pomo-oppo/)**
+**[⬇ Download the latest version](https://github.com/flavioxcp02-ux/pomo-oppo/releases/latest)** · free · macOS 13+ (Apple Silicon & Intel) · Windows 10 & 11 · **[Website](https://flavioxcp02-ux.github.io/pomo-oppo/)**
 
 <p>
   <img src="docs/screenshots/ui-light-timer.png" width="250" alt="Timer in the light OPPO palette">
@@ -37,6 +37,8 @@ Set a daily focus goal. If you haven't reached it by your check time, something 
 
 ## Install
 
+### Mac
+
 Requires macOS 13 Ventura or later. Works on Apple Silicon and Intel Macs.
 
 1. Download `PomoOppo-<version>.zip` from the [Releases](../../releases) page and unzip it.
@@ -46,7 +48,17 @@ Requires macOS 13 Ventura or later. Works on Apple Silicon and Intel Macs.
    - Or, in Terminal: `xattr -dr com.apple.quarantine "/Applications/Pomo Oppo.app"`
 4. Look for the opossum in your menu bar. In **SETUP** you can turn on **LAUNCH AT LOGIN**.
 
-### Build it yourself
+### Windows
+
+Works on Windows 10 and 11 (64-bit).
+
+1. Download [`PomoOppo-Setup.exe`](https://github.com/flavioxcp02-ux/pomo-oppo/releases/latest/download/PomoOppo-Setup.exe) and open it. It installs for your user only, no administrator rights needed, and adds Start Menu and desktop shortcuts.
+2. Windows SmartScreen may say **"Windows protected your PC"**, because Pomo Oppo is free and isn't signed with a paid certificate. Click **More info → Run anyway**. Only once.
+3. Oppo lives next to the clock, in the taskbar. If you don't see it, open the hidden icons **^** arrow; you can drag Oppo onto the taskbar so it's always visible. Click it to open; right-click for a quick menu.
+
+To uninstall, use **Settings → Apps → Pomo Oppo**. Your progress stays in `%APPDATA%\Pomo Oppo\pomo-oppo.json`.
+
+### Build it yourself (Mac)
 
 If you'd rather not trust a downloaded app, build it from source. Apps you build yourself open without any warning.
 
@@ -57,12 +69,24 @@ cd pomo-oppo
 ./build.sh --install            # builds and copies it to /Applications
 ```
 
+### Build it yourself (Windows)
+
+The Windows app is an [Electron](https://www.electronjs.org/) port in `windows/`. It uses the same art, sounds and rules as the Mac app. You need [Node.js](https://nodejs.org/).
+
+```sh
+cd windows
+npm ci
+npm test        # the engine tests (same scenarios as the Mac self-test)
+npm start       # run it
+npm run dist    # build dist/PomoOppo-Setup-<version>.exe
+```
+
 ## Tips
 
 - **Settings** in SETUP take effect when you press **APPLY** (or Return). PALETTE, LAUNCH AT LOGIN and DEVELOPER MODE change right away.
 - **Daily goal and check time** are in SETUP. The drama only happens at check time, and only if the goal isn't met.
 - **RESET** restarts the current session. During a focus session it also takes that session's minutes back out of TODAY and STATS; finished pomodoros are never touched.
-- **Developer mode:** hold **Option (⌥)** while opening SETUP to reveal it. It unlocks every pal for previewing (your real progress is untouched) and adds a bar on TIMER to play each animation.
+- **Developer mode:** hold **Option (⌥)** on Mac, or **Shift** on Windows, while opening SETUP to reveal it. It unlocks every pal for previewing (your real progress is untouched) and adds a bar on TIMER to play each animation.
 
 ## For developers
 
@@ -73,6 +97,7 @@ cd pomo-oppo
 - `.build/debug/PomoOppo --sounds <folder>` writes every sound effect as a .wav file.
 - The website lives in `docs/` (GitHub Pages). After changing the art, refresh its data with `.build/debug/PomoOppo --site-data docs/data.js`. When you change `style.css`, `data.js` or `site.js`, change the `?v=` in `docs/index.html` too, so browsers fetch the new files.
 - `.build/debug/PomoOppo --promo <file.mp4> [cut]` renders a vertical promo video (1080x1920) for TikTok, Reels and Shorts. Cuts: `drama` (default), `productive`, `pov`, `reasons`, `ai` and `ad` (30 seconds, with readable text instead of pixel text); the shots are in `Promo.swift`.
+- **Windows:** `windows/app/engine.js` is a line-by-line port of `TimerEngine.swift` (tested by `windows/test/`), and `ui.js` draws the same screens. Its art and sounds are exported from the Swift code: `.build/debug/PomoOppo --app-data windows/app/data.js` and `--sounds windows/app/assets/sounds`. `Pomo Oppo.exe --smoke-test=<folder>` drives the real app end to end and saves screenshots; the **Windows app** GitHub Action builds the installer, installs it on a real Windows machine, runs that test, and attaches the installer to each release.
 - Code map: `TimerEngine.swift` (timer, goals, unlocks), `Views.swift` + `PixelControls.swift` (UI), `PixelFont.swift` (the font), `Chiptune.swift` (sounds, synthesized as square waves), `Animals.swift` (pals), `Links.swift` (author contact and the support link).
 
 ## How this was made

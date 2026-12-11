@@ -178,6 +178,11 @@ if let i = args.firstIndex(of: "--promo-stills"), args.count > i + 1 {
     Promo.stills(URL(fileURLWithPath: args[i + 1]))
     exit(0)
 }
+if let i = args.firstIndex(of: "--app-data"), args.count > i + 1 {
+    SiteExport.runApp(URL(fileURLWithPath: args[i + 1]))
+    exit(0)
+}
+
 if let i = args.firstIndex(of: "--promo-frames"), args.count > i + 2 {
     Promo.select(args[i + 2])
     Promo.fullStills(URL(fileURLWithPath: args[i + 1]), every: 1.0)

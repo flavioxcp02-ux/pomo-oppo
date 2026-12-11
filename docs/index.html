@@ -10,7 +10,7 @@
   <meta property="og:image" content="https://flavioxcp02-ux.github.io/pomo-oppo/screenshots/light-focus-f28.png">
   <meta name="theme-color" content="#f6f4d2">
   <link rel="icon" type="image/png" href="icon.png">
-  <link rel="stylesheet" href="style.css?v=c406312">
+  <link rel="stylesheet" href="style.css?v=win180">
 </head>
 <body>
   <a class="skip" href="#main" data-t="skip">Ir al contenido</a>
@@ -44,9 +44,15 @@
       </div>
 
       <div class="cta">
-        <a class="btn big" href="https://github.com/flavioxcp02-ux/pomo-oppo/releases/latest/download/PomoOppo.zip" id="download">
-          <span class="px" data-k="hero.cta" data-scale="3" data-mscale="2"></span>
-        </a>
+        <p class="ctaTitle"><span class="px" data-k="hero.cta" data-scale="2"></span></p>
+        <div class="downloads" id="downloads">
+          <a class="btn big" href="https://github.com/flavioxcp02-ux/pomo-oppo/releases/latest/download/PomoOppo.zip" id="download-mac" data-os="mac">
+            <span class="px" data-px="MAC" data-scale="3" data-mscale="2"></span>
+          </a>
+          <a class="btn big" href="https://github.com/flavioxcp02-ux/pomo-oppo/releases/latest/download/PomoOppo-Setup.exe" id="download-win" data-os="win">
+            <span class="px" data-px="WINDOWS" data-scale="3" data-mscale="2"></span>
+          </a>
+        </div>
         <p class="sub"><span data-t="hero.meta"></span> <span id="version"></span></p>
       </div>
     </section>
@@ -99,12 +105,25 @@
     <!-- Install -->
     <section id="install">
       <h2><span class="px" data-k="inst.title" data-scale="3"></span></h2>
-      <ol class="steps">
-        <li data-t="inst.1"></li>
-        <li data-t="inst.2"></li>
-        <li data-t="inst.3"></li>
-        <li data-t="inst.4"></li>
-      </ol>
+      <div class="installs">
+        <div data-os="mac">
+          <h3><span class="px" data-px="MAC" data-scale="2"></span></h3>
+          <ol class="steps">
+            <li data-t="inst.1"></li>
+            <li data-t="inst.2"></li>
+            <li data-t="inst.3"></li>
+            <li data-t="inst.4"></li>
+          </ol>
+        </div>
+        <div data-os="win">
+          <h3><span class="px" data-px="WINDOWS" data-scale="2"></span></h3>
+          <ol class="steps">
+            <li data-t="win.1"></li>
+            <li data-t="win.2"></li>
+            <li data-t="win.3"></li>
+          </ol>
+        </div>
+      </div>
       <p class="sub" data-t="inst.src"></p>
     </section>
   </main>
@@ -121,7 +140,7 @@
     <p class="sub" data-t="foot.privacy"></p>
   </footer>
 
-  <script src="data.js?v=c406312"></script>
-  <script src="site.js?v=c406312"></script>
+  <script src="data.js?v=win180"></script>
+  <script src="site.js?v=win180"></script>
 </body>
 </html>

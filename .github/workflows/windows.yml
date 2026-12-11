@@ -1,0 +1,90 @@
+# Builds the Windows app, installs it on a real Windows machine like a user would, and runs the
+# end-to-end smoke test there (with screenshots). On a published release it also attaches the installer.
+name: Windows app
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Also attach the installer to this release (leave empty to only build and test)"
+        required: false
+        default: ""
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: windows
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Engine tests (the same scenarios as the Mac self-test)
+        run: npm test
+
+      - name: Build the installer
+        run: npx electron-builder --win nsis --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Install it like a user would (silently)
+        run: |
+          $setup = Get-ChildItem dist\PomoOppo-Setup-*.exe | Select-Object -First 1
+          Write-Host "Installer: $($setup.Name) ($([math]::Round($setup.Length / 1MB, 1)) MB)"
+          $p = Start-Process $setup.FullName -ArgumentList "/S" -PassThru -Wait
+          Write-Host "Installer exit code: $($p.ExitCode)"
+          $exe = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter "Pomo Oppo.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { throw "Pomo Oppo.exe was not installed" }
+          Write-Host "Installed at $($exe.FullName)"
+          $lnk = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter "Pomo Oppo.lnk" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $lnk) { throw "No Start Menu shortcut" }
+          Write-Host "Start Menu shortcut: $($lnk.FullName)"
+          "EXE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Get-Process "Pomo Oppo" -ErrorAction SilentlyContinue | Stop-Process -Force
+
+      - name: Smoke test the installed app
+        run: |
+          $out = "$env:RUNNER_TEMP\smoke"
+          $p = Start-Process -FilePath $env:EXE -ArgumentList "--smoke-test=$out" -PassThru
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); throw "The app did not finish the smoke test in time" }
+          if (Test-Path "$out\report.json") { Get-Content "$out\report.json" } else { throw "No report was written" }
+          if ($p.ExitCode -ne 0) { throw "Smoke test failed (exit code $($p.ExitCode))" }
+
+      - name: Upload the smoke test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-smoke
+          path: ${{ runner.temp }}/smoke
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: windows/dist/PomoOppo-Setup-*.exe
+
+      - name: Attach the installer to the release
+        if: github.event_name == 'release' || inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.release_tag }}
+        run: |
+          $setup = (Get-ChildItem dist\PomoOppo-Setup-*.exe | Select-Object -First 1).FullName
+          Copy-Item $setup dist\PomoOppo-Setup.exe
+          gh release upload $env:TAG "$setup" dist\PomoOppo-Setup.exe --clobber -R ${{ github.repository }}

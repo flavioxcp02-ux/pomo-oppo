@@ -9,11 +9,11 @@
     es: {
       skip: "Ir al contenido",
       "hero.title": "TU COMPAÑERO DE ESTUDIO 8-BIT",
-      "hero.text": "Pomo Oppo es un temporizador pomodoro para la barra de menú de tu Mac. Oppo, una zarigüeya pixel art, trabaja a tu lado mientras estudiás o trabajás… y si no llegás a tu meta del día, algo terrible le pasa. (Tranqui: siempre está bien.)",
+      "hero.text": "Pomo Oppo es un temporizador pomodoro para tu Mac o tu PC con Windows. Oppo, una zarigüeya pixel art, vive junto a tu reloj y trabaja a tu lado mientras estudiás o trabajás… y si no llegás a tu meta del día, algo terrible le pasa. (Tranqui: siempre está bien.)",
       "demo.start": "EMPEZAR", "demo.pause": "PAUSAR",
       "demo.note": "Tocá EMPEZAR y Oppo se pone a trabajar con vos.",
-      "hero.cta": "DESCARGAR GRATIS",
-      "hero.meta": "Gratis · macOS 13+ · Apple Silicon e Intel",
+      "hero.cta": "DESCARGAR GRATIS PARA",
+      "hero.meta": "Gratis · macOS 13+ (Apple Silicon e Intel) · Windows 10 y 11",
       "how.title": "CÓMO FUNCIONA",
       "how.1.t": "TRABAJA A TU LADO",
       "how.1.p": "Iniciá un pomodoro y Oppo se pone a teclear en su compu retro. Vos, concentrate.",
@@ -31,16 +31,19 @@
       "u.opossum": "TU PRIMER AMIGO", "u.raccoon": "COMPLETÁ 10 POMODOROS",
       "u.fox": "CUMPLÍ TU META 3 DÍAS", "u.mouse": "LOGRÁ UNA RACHA DE 5 DÍAS",
       "pal.title": "12 PALETAS",
-      "pal.p": "Tocá una para pintar esta página. En la app también está AUTO, que sigue el modo claro u oscuro de tu Mac.",
+      "pal.p": "Tocá una para pintar esta página. En la app también está AUTO, que sigue el modo claro u oscuro de tu compu.",
       "inst.title": "INSTALAR",
       "inst.1": "Descargá <b>PomoOppo.zip</b> y descomprimilo.",
       "inst.2": "Arrastrá <b>Pomo Oppo.app</b> a tu carpeta <b>Aplicaciones</b>.",
       "inst.3": "La primera vez, macOS te va a avisar porque la app es gratis y no está firmada con una cuenta paga de Apple. Abrí <b>Ajustes del Sistema → Privacidad y seguridad</b> y tocá <b>Abrir igualmente</b>. Es una sola vez.",
       "inst.4": "Buscá a Oppo en la barra de menú. ¡Listo!",
+      "win.1": "Descargá <b>PomoOppo-Setup.exe</b> y abrilo. Se instala solo, sin pedir permisos de administrador.",
+      "win.2": "Windows puede mostrar <b>“Windows protegió su PC”</b>, porque la app es gratis y no está firmada con un certificado pago. Tocá <b>Más información → Ejecutar de todas formas</b>. Es una sola vez.",
+      "win.3": "Oppo aparece junto al reloj, en la barra de tareas. Si no lo ves, abrí la flechita <b>^</b> de íconos ocultos (podés arrastrarlo a la barra). ¡Listo!",
       "inst.src": "¿Preferís compilarla vos? El código está en <a href=\"https://github.com/" + REPO + "\">GitHub</a>.",
       "foot.made": "Hecho por diversión por Flavio Castillo Pereira.",
       "foot.support": "Apoyá a Oppo en Cafecito ☕", "foot.code": "Código abierto (MIT) en GitHub",
-      "foot.privacy": "Sin cuentas, sin internet, sin rastreo: tus datos quedan en tu Mac.",
+      "foot.privacy": "Sin cuentas, sin internet, sin rastreo: tus datos quedan en tu compu.",
       "a.focus": "Oppo tecleando en su computadora retro", "a.rest": "Oppo durmiendo una siesta junto a su taza",
       "a.celebrate": "Oppo celebrando con gorrito de fiesta", "a.idle": "Oppo esperando, parpadea y mueve la cola",
       "a.drama": "Escena del drama de Oppo", "a.pal": "{name} esperando",
@@ -49,11 +52,11 @@
     en: {
       skip: "Skip to content",
       "hero.title": "YOUR 8-BIT STUDY BUDDY",
-      "hero.text": "Pomo Oppo is a Pomodoro timer for your Mac's menu bar. Oppo, a pixel-art opossum, works right next to you while you study or work… and if you miss your daily goal, something terrible happens to it. (Relax: it's always fine.)",
+      "hero.text": "Pomo Oppo is a Pomodoro timer for your Mac or Windows PC. Oppo, a pixel-art opossum, lives next to your clock and works right next to you while you study or work… and if you miss your daily goal, something terrible happens to it. (Relax: it's always fine.)",
       "demo.start": "START", "demo.pause": "PAUSE",
       "demo.note": "Press START and Oppo gets to work with you.",
-      "hero.cta": "DOWNLOAD FREE",
-      "hero.meta": "Free · macOS 13+ · Apple Silicon & Intel",
+      "hero.cta": "DOWNLOAD FREE FOR",
+      "hero.meta": "Free · macOS 13+ (Apple Silicon & Intel) · Windows 10 & 11",
       "how.title": "HOW IT WORKS",
       "how.1.t": "WORKS NEXT TO YOU",
       "how.1.p": "Start a pomodoro and Oppo starts typing at its retro computer. You just focus.",
@@ -71,16 +74,19 @@
       "u.opossum": "YOUR FIRST PAL", "u.raccoon": "FINISH 10 POMODOROS",
       "u.fox": "HIT YOUR GOAL ON 3 DAYS", "u.mouse": "REACH A 5 DAY STREAK",
       "pal.title": "12 PALETTES",
-      "pal.p": "Tap one to paint this page. The app also has AUTO, which follows your Mac's light or dark mode.",
+      "pal.p": "Tap one to paint this page. The app also has AUTO, which follows your computer's light or dark mode.",
       "inst.title": "INSTALL",
       "inst.1": "Download <b>PomoOppo.zip</b> and unzip it.",
       "inst.2": "Drag <b>Pomo Oppo.app</b> into your <b>Applications</b> folder.",
       "inst.3": "The first time, macOS will warn you, because the app is free and isn't signed with a paid Apple developer account. Open <b>System Settings → Privacy & Security</b> and click <b>Open Anyway</b>. Only once.",
       "inst.4": "Look for Oppo in your menu bar. Done!",
+      "win.1": "Download <b>PomoOppo-Setup.exe</b> and open it. It installs by itself, no administrator rights needed.",
+      "win.2": "Windows may show <b>“Windows protected your PC”</b>, because the app is free and isn't signed with a paid certificate. Click <b>More info → Run anyway</b>. Only once.",
+      "win.3": "Oppo shows up next to the clock, in the taskbar. Can't see it? Open the hidden icons <b>^</b> arrow (you can drag it onto the taskbar). Done!",
       "inst.src": "Rather build it yourself? The code is on <a href=\"https://github.com/" + REPO + "\">GitHub</a>.",
       "foot.made": "Made for fun by Flavio Castillo Pereira.",
       "foot.support": "Support Oppo on Cafecito ☕", "foot.code": "Open source (MIT) on GitHub",
-      "foot.privacy": "No accounts, no network, no tracking: your data stays on your Mac.",
+      "foot.privacy": "No accounts, no network, no tracking: your data stays on your computer.",
       "a.focus": "Oppo typing at a retro computer", "a.rest": "Oppo napping next to its mug",
       "a.celebrate": "Oppo celebrating in a party hat", "a.idle": "Oppo waiting, blinking and swishing its tail",
       "a.drama": "Oppo's drama scene", "a.pal": "{name} waiting",
@@ -361,6 +367,16 @@
 
   let resizeTimer;
   addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderAllPx, 150); });
+
+  // The visitor's own system goes first: its download button is filled in, the other one outlined.
+  const isWindows = /Windows/i.test(navigator.userAgent);
+  const mine = isWindows ? "win" : "mac";
+  for (const box of [document.getElementById("downloads"), document.querySelector(".installs")]) {
+    if (!box) continue;
+    const first = box.querySelector(`[data-os="${mine}"]`);
+    if (first) box.prepend(first);
+  }
+  document.querySelectorAll("#downloads .btn").forEach((b) => b.classList.toggle("other", b.dataset.os !== mine));
 
   // Show the latest version next to the download button.
   fetch(`https://api.github.com/repos/${REPO}/releases/latest`)

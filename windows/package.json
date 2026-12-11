@@ -1,0 +1,56 @@
+{
+  "name": "pomo-oppo",
+  "productName": "Pomo Oppo",
+  "version": "1.8.0",
+  "description": "A cute 8-bit Pomodoro timer with a pixel-art opossum who works next to you.",
+  "author": "Flavio Castillo Pereira",
+  "license": "MIT",
+  "homepage": "https://flavioxcp02-ux.github.io/pomo-oppo/",
+  "main": "app/main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/",
+    "smoke": "electron . --smoke-test=smoke-out",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "build": {
+    "appId": "app.pomooppo.PomoOppo",
+    "productName": "Pomo Oppo",
+    "copyright": "Copyright (c) 2026 Flavio Castillo Pereira",
+    "files": [
+      "app/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "PomoOppo-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Pomo Oppo",
+      "deleteAppDataOnUninstall": false
+    },
+    "compression": "maximum"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}
