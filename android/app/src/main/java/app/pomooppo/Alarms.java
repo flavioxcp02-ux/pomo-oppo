@@ -1,0 +1,179 @@
+package app.pomooppo;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.media.AudioAttributes;
+import android.net.Uri;
+import android.os.Build;
+
+import org.json.JSONObject;
+
+/**
+ * Notifications and alarms. The page tells us (through {@link #apply}) when the current session ends and when
+ * today's goal is checked; we set an alarm for each, so they ring even if the app is closed or the phone asleep.
+ */
+final class Alarms {
+    static final String CH_TIMER = "timer", CH_FOCUS = "focus_done", CH_BREAK = "break_done", CH_DRAMA = "drama";
+    static final int ID_ONGOING = 1, ID_END = 2, ID_DRAMA = 3;
+    private static final int RC_END = 10, RC_DRAMA = 11, RC_OPEN = 12;
+    private static final String PREFS = "alarms", KEY_PLAN = "plan";
+
+    private Alarms() {}
+
+    static void createChannels(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        AudioAttributes audio = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
+
+        NotificationChannel timer = new NotificationChannel(CH_TIMER, "Timer running", NotificationManager.IMPORTANCE_LOW);
+        timer.setDescription("The countdown while a session runs.");
+        timer.setShowBadge(false);
+        nm.createNotificationChannel(timer);
+
+        NotificationChannel focus = new NotificationChannel(CH_FOCUS, "Pomodoro done", NotificationManager.IMPORTANCE_HIGH);
+        focus.setDescription("A chime when a focus session ends.");
+        focus.setSound(sound(c, R.raw.focus_done), audio);
+        focus.enableVibration(true);
+        nm.createNotificationChannel(focus);
+
+        NotificationChannel brk = new NotificationChannel(CH_BREAK, "Break over", NotificationManager.IMPORTANCE_HIGH);
+        brk.setDescription("A chime when a break ends.");
+        brk.setSound(sound(c, R.raw.break_done), audio);
+        brk.enableVibration(true);
+        nm.createNotificationChannel(brk);
+
+        NotificationChannel drama = new NotificationChannel(CH_DRAMA, "Daily goal check", NotificationManager.IMPORTANCE_DEFAULT);
+        drama.setDescription("If you miss your daily goal by check time, something dramatic happens to Oppo.");
+        drama.setSound(sound(c, R.raw.drama), audio);
+        nm.createNotificationChannel(drama);
+    }
+
+    private static Uri sound(Context c, int res) {
+        return Uri.parse("android.resource://" + c.getPackageName() + "/" + res);
+    }
+
+    /** Opens the app (and brings an existing one to the front). */
+    static PendingIntent openApp(Context c) {
+        Intent i = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, RC_OPEN, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /**
+     * Applies a plan from the page: {background, running, endAt, ongoingTitle, endTitle, endBody, endChannel,
+     * deadlineAt, deadlineTitle, deadlineBody}. Times are epoch milliseconds; 0 means "none".
+     */
+    static void apply(Context c, String json) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_PLAN, json).apply();
+        try {
+            schedule(c, new JSONObject(json));
+        } catch (Exception e) {
+            android.util.Log.w("PomoOppo", "bad plan", e);
+        }
+    }
+
+    /** After a restart or an update: alarms are wiped by Android, so set them again from the last plan. */
+    static void restore(Context c) {
+        String json = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PLAN, null);
+        if (json == null) return;
+        try {
+            JSONObject plan = new JSONObject(json);
+            plan.put("background", true);  // the app isn't open after a restart
+            schedule(c, plan);
+        } catch (Exception e) {
+            android.util.Log.w("PomoOppo", "bad saved plan", e);
+        }
+    }
+
+    private static void schedule(Context c, JSONObject p) {
+        createChannels(c);
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        long now = System.currentTimeMillis();
+        boolean background = p.optBoolean("background");
+
+        // While the app is open it rings and shows the screens itself; alarms are only for when it isn't.
+        long endAt = p.optLong("endAt");
+        PendingIntent end = alarmIntent(c, RC_END, ID_END, p.optString("endChannel", CH_FOCUS),
+                p.optString("endTitle"), p.optString("endBody"));
+        am.cancel(end);
+        if (background && endAt > now) setAlarm(am, endAt, end);
+
+        long deadlineAt = p.optLong("deadlineAt");
+        PendingIntent drama = alarmIntent(c, RC_DRAMA, ID_DRAMA, CH_DRAMA, p.optString("deadlineTitle"), p.optString("deadlineBody"));
+        am.cancel(drama);
+        if (background && deadlineAt > now) setAlarm(am, deadlineAt, drama);
+
+        // A live countdown in the notification shade while a session runs and the app is in the background.
+        if (background && p.optBoolean("running") && endAt > now) {
+            Notification.Builder b = new Notification.Builder(c, CH_TIMER)
+                    .setSmallIcon(R.drawable.ic_stat_oppo)
+                    .setColor(0xFFA44A3F)
+                    .setContentTitle(p.optString("ongoingTitle"))
+                    .setContentText("Tap to open Pomo Oppo")
+                    .setWhen(endAt)
+                    .setShowWhen(true)
+                    .setUsesChronometer(true)
+                    .setChronometerCountDown(true)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setCategory(Notification.CATEGORY_PROGRESS)
+                    .setContentIntent(openApp(c));
+            if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+            notifySafely(nm, ID_ONGOING, b.build());
+        } else {
+            nm.cancel(ID_ONGOING);
+        }
+        if (!background) {  // back in the app: its own screens take over
+            nm.cancel(ID_END);
+            nm.cancel(ID_DRAMA);
+        }
+    }
+
+    private static PendingIntent alarmIntent(Context c, int requestCode, int id, String channel, String title, String body) {
+        Intent i = new Intent(c, AlarmReceiver.class)
+                .putExtra("id", id).putExtra("channel", channel).putExtra("title", title).putExtra("body", body);
+        return PendingIntent.getBroadcast(c, requestCode, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static void setAlarm(AlarmManager am, long at, PendingIntent pi) {
+        boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+        try {
+            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        } catch (SecurityException e) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        }
+    }
+
+    /** Shows a "session done" or "goal check" notification (from {@link AlarmReceiver}). */
+    static void ring(Context c, Intent i) {
+        createChannels(c);
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        nm.cancel(ID_ONGOING);
+        Notification n = new Notification.Builder(c, i.getStringExtra("channel"))
+                .setSmallIcon(R.drawable.ic_stat_oppo)
+                .setColor(0xFFA44A3F)
+                .setContentTitle(i.getStringExtra("title"))
+                .setContentText(i.getStringExtra("body"))
+                .setStyle(new Notification.BigTextStyle().bigText(i.getStringExtra("body")))
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setAutoCancel(true)
+                .setContentIntent(openApp(c))
+                .build();
+        notifySafely(nm, i.getIntExtra("id", ID_END), n);
+    }
+
+    private static void notifySafely(NotificationManager nm, int id, Notification n) {
+        try {
+            nm.notify(id, n);
+        } catch (SecurityException e) {  // notifications turned off
+            android.util.Log.i("PomoOppo", "notifications not allowed");
+        }
+    }
+}

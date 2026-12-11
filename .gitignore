@@ -10,3 +10,11 @@ windows/node_modules/
 windows/dist/
 windows/smoke-out/
 !windows/build/
+
+# Android app
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore/
+*.jks

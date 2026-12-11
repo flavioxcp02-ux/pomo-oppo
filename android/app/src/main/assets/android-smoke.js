@@ -1,0 +1,84 @@
+// The automated end-to-end test, run on an Android emulator by android/ci/smoke.sh (debug builds only).
+// Each "SMOKE SHOT <name>" line tells the script to take a screenshot; "SMOKE BACKGROUND" to press Home.
+"use strict";
+(async () => {
+  const N = window.PomoNative, e = window.__engine;
+  const results = [];
+  const log = (m) => N.log("SMOKE " + m);
+  const check = (ok, what, detail = "") => { results.push(!!ok); log(`CHECK ${ok ? "ok" : "FAIL"} ${what}${ok ? "" : " :: " + detail}`); };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const text = () => document.getElementById("root").innerText.replace(/\s+/g, " ").trim();
+  const shot = async (name) => { await wait(900); log("SHOT " + name); await wait(1600); };
+
+  try {
+    await wait(1500);
+    check(text().includes("I'M OPPO"), "first launch shows the welcome screen", text().slice(0, 200));
+    await shot("01-welcome");
+    document.querySelector('[data-act="onboard"]').click();
+    await wait(600);
+    check(e.settings.onboarded, "LET'S GO! finishes the welcome");
+
+    for (const [tab, word] of [["stats", "THIS WEEK"], ["pals", "OPPO"], ["setup", "APPLY"], ["timer", "START"]]) {
+      document.querySelector(`[data-act="tab"][data-arg="${tab}"]`).click();
+      await wait(700);
+      check(text().includes(word), `${tab.toUpperCase()} tab renders`, text().slice(0, 200));
+      await shot(`0${["timer", "stats", "pals", "setup"].indexOf(tab) + 2}-${tab}`);
+    }
+    check(!/LAUNCH AT LOGIN|QUIT/.test(text()), "no desktop-only options on the phone");
+    check(document.documentElement.scrollWidth <= window.innerWidth + 1, "nothing sticks out sideways",
+      `${document.documentElement.scrollWidth} > ${window.innerWidth}`);
+
+    // A real tap on START: the clock runs.
+    document.querySelector('[data-act="toggle"]').click();
+    await wait(3300);
+    check(e.runState === "running", "START starts the timer");
+    check(e.remaining <= 25 * 60 - 2, "the countdown moves", e.remaining);
+    check(e.today.focusSeconds >= 2, "focus time counts for TODAY", e.today.focusSeconds);
+    check(text().toUpperCase().includes("HARD AT WORK"), "Oppo works while the timer runs");
+    await shot("06-timer-running");
+
+    // Back on another tab returns to TIMER.
+    document.querySelector('[data-act="tab"][data-arg="stats"]').click();
+    await wait(300);
+    check(window.__android.back() === true && text().includes("PAUSE"), "Back returns to TIMER");
+
+    // Leave the app with 20 seconds to go: Android must ring by itself.
+    e.endDate = new Date(Date.now() + 20000);
+    e.remaining = 20;
+    e.saveToday();
+    log("BACKGROUND");
+    const before = e.today.pomodoros;
+    while (!document.hidden) await wait(200);
+    while (document.hidden) await wait(200);  // the script brings the app back after the alarm
+    await wait(1500);
+    check(e.today.pomodoros === before + 1, "the pomodoro finished while the app was in the background", `${before} -> ${e.today.pomodoros}`);
+    check(text().includes("POMODORO DONE"), "back in the app, the 'pomodoro done' screen shows", text().slice(0, 200));
+    check(e.today.focusSeconds >= 24, "the time in the background counted", e.today.focusSeconds);
+    await shot("08-done-screen");
+    document.querySelector('[data-act="dismissEndPopup"][data-arg="false"]').click();
+    await wait(500);
+    check(text().includes("TIMER"), "LATER goes back to the tabs");
+
+    // The drama, as one screen.
+    e.previewDrama();
+    await wait(1200);
+    check(text().includes("MISSED"), "the drama screen shows", text().slice(0, 200));
+    await shot("09-drama");
+    await wait(6000);
+    check(e.drama && e.drama.revealed && text().includes("PHEW"), "then the reveal");
+    await shot("10-drama-reveal");
+    document.querySelector('[data-act="dismissDrama"]').click();
+    await wait(500);
+
+    e.set({ paletteID: "night" });
+    await wait(600);
+    await shot("11-night");
+    e.set({ paletteID: "auto" });
+
+    const saved = JSON.parse(N.load() || "{}");
+    check(saved.days && Object.values(saved.days).some((d) => d.pomodoros >= 1), "progress is saved");
+  } catch (err) {
+    check(false, "no errors", err && err.stack);
+  }
+  log(`DONE ${results.every(Boolean) ? "PASSED" : "FAILED"} ${results.filter(Boolean).length}/${results.length}`);
+})();

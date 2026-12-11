@@ -5,6 +5,9 @@
   const D = window.OPPO;
   const api = window.pomo;
   const view = new URLSearchParams(location.search).get("view") || "popover";
+  // On a phone everything is one screen: the "session done" and drama screens take its place while they're up.
+  const PHONE = !!api.phone;
+  if (PHONE) document.documentElement.classList.add("phone");
   const root = document.getElementById("root");
   root.className = view;
 
@@ -144,6 +147,7 @@
     st.setProperty("--btn", ok ? p.m : p.k);
     st.setProperty("--on-btn", ok ? label : p.p);
     colorCache.clear();
+    if (api.theme) api.theme(p.p, p.dark);
   }
 
   // ---------- Scenes (canvases animated at 5 frames a second, like the app) ----------
@@ -351,13 +355,13 @@
       ${check("8-BIT SOUNDS", draft.soundsOn, "draftToggle", "soundsOn")}
       ${check("POP-UP WHEN DONE", draft.endPopup, "draftToggle", "endPopup")}
       <div class="row" style="padding:6px 0"><span class="spacer"></span>${primary("apply", T("APPLY", { scale: 1.5 }), { disabled: !changed })}</div>
-      ${check("LAUNCH AT LOGIN", loginOn, "login")}
+      ${PHONE ? "" : check("LAUNCH AT LOGIN", loginOn, "login")}
       ${showDev || S.settings.devMode || info.isDev ? check("DEVELOPER MODE", S.settings.devMode, "devMode") : ""}
       ${S.settings.devMode ? `<div class="wide">${T("ALL PALS UNLOCKED FOR PREVIEW. USE THE DEV BAR ON TIMER.", { scale: 1, width: 256, align: "leading", tone: "mid" })}</div>` : ""}
       <div class="row" style="padding-top:8px">
         <span title="Oppo is free. If it helps you study, you can buy its maker a coffee.">${link("open", T("SUPPORT OPPO ♥", { scale: 1.5 }), { dim: true, arg: "support" })}</span>
         <span class="spacer"></span>
-        ${link("quit", T("QUIT", { scale: 1.5 }), { dim: true })}
+        ${PHONE ? "" : link("quit", T("QUIT", { scale: 1.5 }), { dim: true })}
       </div>
       <div class="col gap4" style="padding-top:10px">
         ${T(`POMO OPPO V${info.version} - BY FLAVIO CASTILLO`, { scale: 1, tone: "mid" })}
@@ -376,7 +380,8 @@
         ${step("2", "PRESS START. I'LL WORK RIGHT NEXT TO YOU.")}
         ${step("3", "MISS YOUR GOAL BY CHECK TIME AND... SOMETHING DRAMATIC HAPPENS TO ME.")}
         ${step("*", "KEEP IT UP TO UNLOCK NEW PALS!")}
-        ${step("+", "I LIVE NEXT TO THE CLOCK, IN THE TASKBAR. NOT THERE? OPEN THE HIDDEN ICONS ARROW.")}
+        ${PHONE ? step("+", "LEAVE THE APP ANYTIME: I'LL KEEP COUNTING AND PING YOU WHEN IT'S TIME.")
+          : step("+", "I LIVE NEXT TO THE CLOCK, IN THE TASKBAR. NOT THERE? OPEN THE HIDDEN ICONS ARROW.")}
       </div>
       <div style="padding-top:4px">${primary("onboard", T("LET'S GO!"))}</div>`;
   }
@@ -422,7 +427,9 @@
   function render() {
     if (!S) return;
     applyPalette();
-    const html = view === "end" ? endView() : view === "drama" ? dramaView() : popoverView();
+    const v = PHONE && S.overlay && S.settings.onboarded ? S.overlay : view;
+    if (root.className !== v) { root.className = v; root.innerHTML = ""; }
+    const html = v === "end" ? endView() : v === "drama" ? dramaView() : popoverView();
     const next = document.createElement("main");
     next.innerHTML = html;
     if (root.childNodes.length === 0) root.innerHTML = html;
@@ -518,6 +525,13 @@
   api.onShown(() => { tab = "timer"; draft = null; render(); });
   Promise.all([api.info(), api.state()]).then(([i, s]) => { info = i; S = s; render(); });
   setInterval(drawScenes, 200);
+
+  /** Android's Back button: other tabs go back to TIMER; on TIMER it leaves the app (returns false). */
+  window.__back = () => {
+    if (!S || !S.settings.onboarded || S.overlay) return false;
+    if (tab !== "timer") { tab = "timer"; draft = null; render(); return true; }
+    return false;
+  };
 
   // Used by the automated smoke test (tests/smoke).
   window.__smoke = {

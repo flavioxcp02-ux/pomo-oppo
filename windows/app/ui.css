@@ -56,3 +56,8 @@ canvas.scene { image-rendering: pixelated; display: block; flex: none; }
 .swatch i { width: 12px; height: 8px; display: block; }
 .check { gap: 8px; justify-content: flex-start; width: 100%; padding: 4px; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Phone: the same 8-bit screens, scaled up to the width of the phone (see android.js). */
+html.phone, html.phone body { overflow-x: hidden; overflow-y: auto; -webkit-tap-highlight-color: transparent; }
+html.phone #root { justify-content: flex-start; }
+html.phone #root.end, html.phone #root.drama { justify-content: center; }

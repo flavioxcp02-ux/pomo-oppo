@@ -70,8 +70,13 @@ class Engine {
    * @param {object} [o.hooks] play(sfx, loud), notify(title, body), showEndPopup(), closeEndPopup(),
    *   showDrama(), closeDrama(), changed()
    */
-  constructor({ store, now = () => new Date(), later = (ms, fn) => setTimeout(fn, ms), hooks = {} }) {
+  /**
+   * `phone: true` (Android) changes two things: time keeps counting while the screen is off (a phone sleeps
+   * all the time, a computer doesn't), and the running timer is saved, so it survives the app being closed.
+   */
+  constructor({ store, now = () => new Date(), later = (ms, fn) => setTimeout(fn, ms), hooks = {}, phone = false }) {
     this.store = store;
+    this.phone = phone;
     this.now = now;
     this.later = later;
     this.hooks = hooks;
@@ -101,7 +106,24 @@ class Engine {
     this.lastTick = now0;
     this.lastDeadlineCheck = now0;
     this.remaining = this.duration(this.phase);
+    if (phone && saved.timer) this.restoreTimer(saved.timer, now0);
     this.checkUnlocks(false);
+  }
+
+  restoreTimer(t, now0) {
+    if (t.dayKey !== this.dayKey) return;  // a new day starts a fresh cycle
+    if (["focus", "shortBreak", "longBreak"].includes(t.phase)) this.phase = t.phase;
+    this.cycleCount = t.cycleCount | 0;
+    this.sessionFocusSeconds = Math.max(0, +t.sessionFocusSeconds || 0);
+    this.remaining = Math.max(0, +t.remaining || 0) || this.duration(this.phase);
+    if (t.lastDeadlineCheck) this.lastDeadlineCheck = new Date(Math.min(+t.lastDeadlineCheck, now0.getTime()));
+    if (t.runState === "running" && t.endDate) {
+      this.runState = "running";
+      this.endDate = new Date(+t.endDate);
+      this.lastTick = new Date(Math.min(+t.lastTick || now0.getTime(), now0.getTime()));
+    } else if (t.runState === "paused") {
+      this.runState = "paused";
+    }
   }
 
   // ---------- Storage ----------
@@ -109,7 +131,16 @@ class Engine {
   loadRecord(key) { return { ...emptyDay(), ...(this.days[key] || {}) }; }
   persist() {
     this.days[this.dayKey] = { ...this.today };
-    this.store.save({ settings: this.settings, days: this.days, unlocked: [...this.unlocked] });
+    const data = { settings: this.settings, days: this.days, unlocked: [...this.unlocked] };
+    if (this.phone) {
+      data.timer = {
+        dayKey: this.dayKey, phase: this.phase, runState: this.runState, cycleCount: this.cycleCount,
+        remaining: this.remaining, sessionFocusSeconds: this.sessionFocusSeconds,
+        endDate: this.endDate ? this.endDate.getTime() : null, lastTick: this.lastTick ? this.lastTick.getTime() : null,
+        lastDeadlineCheck: this.lastDeadlineCheck ? this.lastDeadlineCheck.getTime() : null,
+      };
+    }
+    this.store.save(data);
   }
   saveToday() { this.unsavedTicks = 0; this.persist(); }
   emit() { this.hooks.changed && this.hooks.changed(); }
@@ -233,6 +264,7 @@ class Engine {
     this.lastTick = this.now();
     this.runState = "running";
     this.celebrating = false;
+    if (this.phone) this.saveToday();
     this.play("start");
     this.emit();
   }
@@ -259,7 +291,7 @@ class Engine {
       this.sessionFocusSeconds = 0;
       if (!this.goalReached) { this.today.celebrated = false; this.celebrating = false; }
       this.saveToday();
-    }
+    } else if (this.phone) this.saveToday();
     this.emit();
   }
 
@@ -320,8 +352,10 @@ class Engine {
     this.rollDayIfNeeded(now);
     if (this.runState === "running" && this.endDate) {
       if (this.phase === "focus") {
-        // Cap each step so time the PC spent asleep isn't counted as focus.
-        const step = Math.min(Math.max(0, (now - this.lastTick) / 1000), 5);
+        // On a computer, cap each step so time it spent asleep isn't counted as focus. A phone counts it all
+        // (its screen goes off while you study), but never past the end of the session.
+        const until = Math.min(now.getTime(), this.endDate.getTime());
+        const step = Math.min(Math.max(0, (until - this.lastTick) / 1000), this.phone ? Infinity : 5);
         this.today.focusSeconds += step;
         this.sessionFocusSeconds += step;
         if (++this.unsavedTicks >= 15) this.saveToday();
@@ -451,7 +485,11 @@ class Engine {
       todayText: `${formatMinutes(this.today.focusSeconds)} / ${formatMinutes(this.goalSeconds)}`,
       streak: this.streak, deadlineText: this.deadlineText,
       cycleCount: this.cycleCount, drama: this.drama, justFinished: this.justFinished,
-      nextBreakText: `${formatMinutes(this.duration(this.phase))} ${PHASE_TITLES[this.phase]}`,
+      nextBreakText: (() => {  // in a preview the timer is still on focus: name the break that would come next
+        const next = this.phase !== "focus" ? this.phase
+          : (this.cycleCount + 1) % Math.max(this.settings.longBreakEvery, 1) === 0 ? "longBreak" : "shortBreak";
+        return `${formatMinutes(this.duration(next))} ${PHASE_TITLES[next]}`;
+      })(),
       hasNewPal: this.hasNewPal, previewMood: this.previewMood,
       pals: ANIMALS.map((a) => ({
         id: a.id, name: a.name, species: a.species, unlocked: this.unlocked.has(a.id),

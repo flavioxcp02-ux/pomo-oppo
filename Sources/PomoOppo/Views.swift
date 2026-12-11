@@ -549,13 +549,18 @@ struct SessionEndView: View {
     @ObservedObject var engine: TimerEngine
 
     private var focusDone: Bool { engine.justFinished == .focus }
+    /// The break after this focus session. In a preview the timer is still on focus, so work it out.
+    private var nextBreak: Phase {
+        if engine.phase != .focus { return engine.phase }
+        return (engine.cycleCount + 1) % max(engine.longBreakEvery, 1) == 0 ? .longBreak : .shortBreak
+    }
 
     var body: some View {
         VStack(spacing: 10) {
             SceneView(mood: focusDone ? .rest : .focus, animal: engine.animal, scale: 3)
             PixelText(focusDone ? (engine.phase == .longBreak ? "CYCLE COMPLETE!" : "POMODORO DONE!") : "BREAK'S OVER!")
             PixelText(focusDone
-                      ? "NICE WORK. TIME FOR A \(formatMinutes(engine.duration(for: engine.phase))) \(engine.phase.title)."
+                      ? "NICE WORK. TIME FOR A \(formatMinutes(engine.duration(for: nextBreak))) \(nextBreak.title)."
                       : "\(engine.animal.name) IS BACK AT THE DESK. READY?",
                       scale: 1.5, width: 230, tone: .mid)
             HStack(spacing: 16) {

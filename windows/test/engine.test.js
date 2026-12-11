@@ -156,3 +156,83 @@ test("no drama when the goal is met", () => {
   e.tick(); t = new Date(2026, 0, 5, 21, 0, 1); e.tick();
   assert.equal(shown.length, 0);
 });
+
+// ---------- Phone mode (Android) ----------
+
+/** A fake clock at today 10:00 that tests move forward by hand. */
+function fakeClock() {
+  const t = new Date(); t.setHours(10, 0, 0, 0);
+  let ms = t.getTime();
+  return { now: () => new Date(ms), advance: (sec) => { ms += sec * 1000; } };
+}
+const phoneEngine = (store, clock, hooks = {}) => new Engine({ store, now: clock.now, later: () => {}, hooks, phone: true });
+
+test("phone: time keeps counting with the screen off", () => {
+  const clock = fakeClock(), store = memoryStore();
+  const e = phoneEngine(store, clock);
+  e.start();
+  clock.advance(10 * 60);  // the screen was off for 10 minutes: no ticks at all
+  e.tick();
+  assert.equal(Math.round(e.today.focusSeconds), 600, "all 10 minutes count");
+  assert.equal(Math.round(e.remaining), 15 * 60, "15 minutes left");
+  const pc = new Engine({ store: memoryStore(), now: clock.now, later: () => {} });
+  pc.start(); clock.advance(10 * 60); pc.tick();
+  assert.ok(pc.today.focusSeconds <= 5, "a computer still caps a sleep gap at 5 seconds");
+});
+
+test("phone: an overdue session counts only up to its end, then finishes", () => {
+  const clock = fakeClock(), store = memoryStore();
+  let popups = 0;
+  const e = phoneEngine(store, clock, { showEndPopup: () => popups++ });
+  e.start();
+  clock.advance(40 * 60);  // came back 15 minutes after the end
+  e.tick();
+  assert.equal(Math.round(e.today.focusSeconds), 25 * 60, "exactly 25 minutes, not 40");
+  assert.equal(e.today.pomodoros, 1, "the pomodoro is counted");
+  assert.equal(e.phase, "shortBreak", "on to the break");
+  assert.equal(popups, 1, "the 'pomodoro done' screen shows");
+});
+
+test("phone: the running timer survives the app being closed", () => {
+  const clock = fakeClock(), store = memoryStore();
+  const a = phoneEngine(store, clock);
+  a.start();
+  clock.advance(5 * 60); a.tick();
+  // Android kills the app; 5 minutes later it's opened again.
+  clock.advance(5 * 60);
+  const b = phoneEngine(store, clock);
+  assert.equal(b.runState, "running", "still running");
+  b.tick();
+  assert.equal(Math.round(b.today.focusSeconds), 600, "the 5 minutes while closed count too");
+  assert.equal(Math.round(b.remaining), 15 * 60, "15 minutes left");
+  b.pause();
+  const c = phoneEngine(store, clock);
+  assert.equal(c.runState, "paused", "a paused timer stays paused");
+  assert.equal(Math.round(c.remaining), 15 * 60, "with its time left");
+  c.reset();
+  assert.equal(phoneEngine(store, clock).runState, "idle", "RESET is saved too");
+  assert.equal(Math.round(phoneEngine(store, clock).today.focusSeconds), 0, "and takes the session's time back");
+});
+
+test("phone: the drama still happens if the app was closed at check time", () => {
+  const clock = fakeClock(), store = memoryStore();
+  let dramas = 0;
+  const a = phoneEngine(store, clock);
+  a.set({ deadlineMinutes: 10 * 60 + 30 });  // check at 10:30
+  a.tick(); a.saveToday();
+  clock.advance(60 * 60);  // the app was closed from 10:00 to 11:00
+  const b = phoneEngine(store, clock, { showDrama: () => dramas++ });
+  b.tick();
+  assert.equal(dramas, 1, "Oppo plays dead when the app opens");
+  b.tick();
+  assert.equal(dramas, 1, "only once");
+});
+
+test("phone: a timer from yesterday doesn't carry over", () => {
+  const clock = fakeClock(), store = memoryStore();
+  const a = phoneEngine(store, clock);
+  a.start();
+  const saved = store.peek(); saved.timer.dayKey = daysAgo(1); store.save(saved);
+  const b = phoneEngine(store, clock);
+  assert.equal(b.runState, "idle", "starts fresh");
+});

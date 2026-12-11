@@ -1,0 +1,259 @@
+package app.pomooppo;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.util.Log;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.webkit.ConsoleMessage;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+
+/**
+ * The whole app is one screen: a WebView with the same pages, engine and pixel art as the Windows app
+ * (assets come from windows/app, plus android.html and android.js). This class gives the page what a
+ * browser can't: saved data, alarms and notifications, links, and the system bars' colors.
+ */
+public class MainActivity extends Activity {
+    private static final String TAG = "PomoOppo";
+    private WebView web;
+    private FrameLayout root;
+    private boolean resumed;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        Alarms.createChannels(this);
+        Window w = getWindow();
+        w.setDecorFitsSystemWindows(false);  // edge to edge; the page is padded below
+
+        root = new FrameLayout(this);
+        root.setBackgroundColor(0xFFF6F4D2);
+        web = new WebView(this);
+        web.setBackgroundColor(Color.TRANSPARENT);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);  // the chimes
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setTextZoom(100);
+        s.setSupportZoom(false);
+        WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0);
+        web.addJavascriptInterface(new Bridge(), "PomoNative");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                openExternal(r.getUrl());  // links never navigate the app itself
+                return true;
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage m) {
+                Log.i(TAG, "js: " + m.message());
+                return true;
+            }
+        });
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return WindowInsets.CONSUMED;
+        });
+        setContentView(root);
+
+        // The automated test mode only exists in debug builds.
+        boolean debuggable = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        boolean smoke = debuggable && getIntent() != null && getIntent().getBooleanExtra("smoke", false);
+        web.loadUrl("file:///android_asset/android.html" + (smoke ? "?smoke=1" : ""));
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        goBack();
+    }
+
+    /** Back goes to the TIMER tab first, then sends the app to the background (the timer keeps going). */
+    private void goBack() {
+        web.evaluateJavascript("window.__android ? __android.back() : false", (r) -> {
+            if (!"true".equals(r)) moveTaskToBack(true);
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        resumed = true;
+        web.onResume();
+        web.resumeTimers();
+        web.evaluateJavascript("window.__android && __android.resumed()", null);
+    }
+
+    @Override
+    protected void onPause() {
+        resumed = false;
+        // Hand the countdown over to Android's alarms, then let the page sleep.
+        web.evaluateJavascript("window.__android && __android.paused()", (r) -> {
+            if (!resumed) {
+                web.pauseTimers();
+                web.onPause();
+            }
+        });
+        super.onPause();
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        web.evaluateJavascript("window.__android && __android.themeChanged()", null);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (web != null) web.destroy();
+        super.onDestroy();
+    }
+
+    private void openExternal(Uri uri) {
+        String scheme = uri.getScheme();
+        if (!"https".equals(scheme) && !"mailto".equals(scheme)) return;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            Log.w(TAG, "no app for " + uri);
+        }
+    }
+
+    private File dataFile() {
+        return new File(getFilesDir(), "pomo-oppo.json");
+    }
+
+    /** What the page can ask for. Called on a background thread. */
+    private final class Bridge {
+        @JavascriptInterface
+        public String load() {
+            try {
+                File f = dataFile();
+                return f.exists() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : "";
+            } catch (Exception e) {
+                Log.w(TAG, "load failed", e);
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void save(String json) {
+            File f = dataFile(), tmp = new File(getFilesDir(), "pomo-oppo.json.tmp");
+            try (FileOutputStream out = new FileOutputStream(tmp)) {
+                out.write(json.getBytes(StandardCharsets.UTF_8));
+                out.getFD().sync();
+            } catch (Exception e) {
+                Log.w(TAG, "save failed", e);
+                return;
+            }
+            if (!tmp.renameTo(f)) Log.w(TAG, "rename failed");  // never leaves a half-written file
+        }
+
+        @JavascriptInterface
+        public void schedule(String plan) {
+            Alarms.apply(MainActivity.this, plan);
+        }
+
+        @JavascriptInterface
+        public String version() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (PackageManager.NameNotFoundException e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean isDark() {
+            return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        }
+
+        @JavascriptInterface
+        public void open(String which) {
+            Uri uri = "support".equals(which) ? Uri.parse("https://cafecito.app/flaviocastillo")
+                    : "email".equals(which) ? Uri.parse("mailto:flavioxcp02@gmail.com?subject=Pomo%20Oppo") : null;
+            if (uri != null) runOnUiThread(() -> openExternal(uri));
+        }
+
+        @JavascriptInterface
+        public void askForNotifications() {
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1));
+            }
+        }
+
+        @JavascriptInterface
+        public void moveToBack() {
+            runOnUiThread(() -> moveTaskToBack(true));
+        }
+
+        @JavascriptInterface
+        public void vibrate(int ms) {
+            Vibrator v = getSystemService(Vibrator.class);
+            if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(Math.max(1, Math.min(ms, 400)), VibrationEffect.DEFAULT_AMPLITUDE));
+        }
+
+        /** The palette's background behind the system bars, with light or dark icons to match. */
+        @JavascriptInterface
+        public void theme(String paper, boolean dark) {
+            runOnUiThread(() -> {
+                try {
+                    root.setBackgroundColor(Color.parseColor(paper));
+                    getWindow().getDecorView().setBackgroundColor(Color.parseColor(paper));
+                } catch (IllegalArgumentException ignored) {
+                    return;
+                }
+                WindowInsetsController c = getWindow().getInsetsController();
+                if (c != null) {
+                    int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    c.setSystemBarsAppearance(dark ? 0 : light, light);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void log(String msg) {
+            Log.i(TAG, msg);
+        }
+    }
+}

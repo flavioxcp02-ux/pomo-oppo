@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Oppo on its desk, like the Mac app icon (generated from the Mac app's art). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFA44A3F" android:pathData="M59,36h6v2h-6zM57,38h10v2h-10zM41,40h12v2h-12zM57,40h10v2h-10zM37,42h20v2h-20zM59,42h8v2h-8zM35,44h36v2h-36zM33,46h36v2h-36zM71,46h4v2h-4zM33,48h48v2h-48zM33,50h44v2h-44zM33,52h38v2h-38zM31,54h36v2h-36zM29,56h2v2h-2zM35,56h4v2h-4zM45,56h4v2h-4zM55,56h4v2h-4zM63,56h4v2h-4zM27,58h2v2h-2zM35,58h4v2h-4zM45,58h4v2h-4zM55,58h4v2h-4zM63,58h4v2h-4zM27,60h2v2h-2zM27,62h2v2h-2zM35,62h2v2h-2zM29,64h6v2h-6z"/>
+    <path android:fillColor="#FFF19C79" android:pathData="M23,69h62v2h-62z"/>
+</vector>
