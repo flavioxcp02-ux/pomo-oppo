@@ -128,7 +128,7 @@
   /** An SVG path drawing `lines` of pixel text; each glyph pixel is one 1x1 square. */
   function pixelPath(lines) {
     const ROW = 13; // 3 rows for accents + 7 for the letter + 3 gap
-    let d = "";
+    let d = "", top = Infinity, bottom = -Infinity;
     lines.forEach((line, li) => {
       const width = line.length * 6 - 1;
       const maxW = Math.max(...lines.map((l) => l.length * 6 - 1));
@@ -140,13 +140,19 @@
           const accent = g.length - 7;
           g.forEach((row, gy) => {
             const py = y + gy - accent - (gy < accent ? 1 : 0);
-            for (let gx = 0; gx < row.length; gx++) if (row[gx] === "#") d += `M${x + gx} ${py}h1v1h-1z`;
+            for (let gx = 0; gx < row.length; gx++) if (row[gx] === "#") {
+              d += `M${x + gx} ${py}h1v1h-1z`;
+              top = Math.min(top, py); bottom = Math.max(bottom, py);
+            }
           });
         }
         x += 6;
       }
     });
-    return { d, w: Math.max(1, ...lines.map((l) => l.length * 6 - 1)), h: lines.length * 13 - 3 };
+    // Crop to the letters actually drawn, so a label without accents isn't pushed down by their empty space
+    // (and sits centered in its button).
+    if (top > bottom) { top = 0; bottom = 0; }
+    return { d, w: Math.max(1, ...lines.map((l) => l.length * 6 - 1)), y: top, h: bottom - top + 1 };
   }
 
   function renderPx(el) {
@@ -158,8 +164,8 @@
     const room = Math.max(60, box.clientWidth - 48);
     const maxChars = Math.max(4, Math.floor((room / scale + 1) / 6));
     const lines = wrap(normalize(raw), maxChars);
-    const { d, w, h } = pixelPath(lines);
-    el.innerHTML = `<svg aria-hidden="true" width="${w * scale}" height="${h * scale}" viewBox="0 ${0} ${w} ${h}" shape-rendering="crispEdges"><path fill="currentColor" d="${d}"/></svg><span class="vh">${raw}</span>`;
+    const { d, w, y, h } = pixelPath(lines);
+    el.innerHTML = `<svg aria-hidden="true" width="${w * scale}" height="${h * scale}" viewBox="0 ${y} ${w} ${h}" shape-rendering="crispEdges"><path fill="currentColor" d="${d}"/></svg><span class="vh">${raw}</span>`;
   }
   const renderAllPx = () => document.querySelectorAll(".px").forEach(renderPx);
 
