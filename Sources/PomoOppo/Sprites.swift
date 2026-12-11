@@ -202,34 +202,6 @@ enum Sprites {
         "KMMMK",
     ])
 
-    /// Oppo under a bedsheet (ears, snout, eye holes, blush), for the "ghost" drama.
-    static let ghost = PixelBuffer(sprite: [
-        "......KKK...KKK.................",
-        ".....KLLLK.KLLLKKKKKKKKKK.......",
-        ".....KLLLLKLLLLLLLLLLLLLLKK.....",
-        "....KLLLLLLLLLLLLLLLLLLLLLLK....",
-        "...KLLLLLLLLLLLLLLLLLLLLLLLLK...",
-        "..KLLLKKLLLKKLLLLLLLLLLLLLLLLK..",
-        "..KLLLKKLLLKKLLLLLLLLLLLLLLLLK..",
-        ".KLLLLLLLLLLLLLLLLLLLLLLLLLLLLK.",
-        "KLLLLMLLLLLMLLLLLLLLLLLLLLLLLLK.",
-        "KKLLLLLLLLLLLLLLLLLLLLLLLLLLLLK.",
-        ".KLLLLLLLLLLLLLLLLLLLLLLLLLLLLK.",
-        "..KLLLLLLLLLLLLLLLLLLLLLLLLLLLLK",
-        "..KLLLLLLLLLLLLLLLLLLLLLLLLLLLLK",
-        "..KLLLLLLLLLLLLLLLLLLLLLLLLLLLLK",
-        "..KLLLLLLLLLLLLLLLLLLLLLLLLLLLLK",
-        "..KLLLLKLLLLLKLLLLLKLLLLLKLLLLK.",
-        "...KLLK.KLLLK.KLLLK.KLLLK.KLLK..",
-        "....KK...KKK...KKK...KKK...KK...",
-    ])
-
-    static let halo = PixelBuffer(sprite: [
-        ".MMMM.",
-        "M....M",
-        ".MMMM.",
-    ])
-
     static let flower = PixelBuffer(sprite: [
         ".M.",
         "MKM",

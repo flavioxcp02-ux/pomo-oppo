@@ -107,7 +107,7 @@ enum Promo {
         (17.6, .unlock), (20.6, .goal), (22.4, .cycle),
     ] + (0..<6).map { (20.6 + Double($0) * 0.3, Sfx.click) }
 
-    /// Cut 2: opens positive ("this virtual opossum helps you be more productive"); the drama is a late gag.
+    /// Cut 2: opens positive ("this virtual opossum helps you be more productive"); playing dead is a late gag.
     static let productiveShots: [Shot] = [
         Shot(start: 0, end: 2.4) { _, t, c in
             caption(["ESTA", "ZARIGÜEYA", "VIRTUAL..."], on: &c)
@@ -151,11 +151,11 @@ enum Promo {
         },
         Shot(start: 20.6, end: 22.6) { _, t, c in
             caption(["Y SI NO..."], on: &c)
-            scene(.drama(.ghost, revealed: false), .opossum, t, on: &c)
+            scene(.drama(.playDead, revealed: false), .opossum, t, on: &c)
         },
         Shot(start: 22.6, end: 24.4) { _, t, c in
             caption(["(TRANQUI,", "ESTÁ BIEN)"], on: &c)
-            scene(.drama(.ghost, revealed: true), .opossum, t, on: &c)
+            scene(.drama(.playDead, revealed: true), .opossum, t, on: &c)
         },
         Shot(start: 24.4, end: 26.2, theme: { local in palettes[Int(local / 0.25) % palettes.count] }) { local, t, c in
             let th = palettes[Int(local / 0.25) % palettes.count]

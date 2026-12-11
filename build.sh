@@ -5,8 +5,8 @@
 #        ./build.sh --zip      also make build/PomoOppo-<version>.zip for a GitHub release
 set -e
 cd "$(dirname "$0")"
-VERSION="1.5.2"
-BUILD_NUMBER="8"
+VERSION="1.6.0"
+BUILD_NUMBER="9"
 
 swift build -c release --triple arm64-apple-macosx13.0
 swift build -c release --triple x86_64-apple-macosx13.0

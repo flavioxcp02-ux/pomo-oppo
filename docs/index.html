@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pomo Oppo: tu compañero de estudio 8-bit para Mac</title>
+  <meta name="description" content="Pomo Oppo es un temporizador pomodoro gratis para la barra de menú de tu Mac, con una zarigüeya pixel art que trabaja a tu lado.">
+  <meta property="og:title" content="Pomo Oppo">
+  <meta property="og:description" content="Un pomodoro 8-bit gratis para tu Mac, con una zarigüeya que trabaja a tu lado.">
+  <meta property="og:image" content="https://flavioxcp02-ux.github.io/pomo-oppo/screenshots/light-focus-f28.png">
+  <meta name="theme-color" content="#f6f4d2">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip">Ir al contenido</a>
+
+  <header class="bar">
+    <a class="brand" href="#" aria-label="Pomo Oppo">
+      <canvas id="logo" class="pixel" aria-hidden="true"></canvas>
+      <span class="px" data-px="POMO OPPO" data-scale="2"></span>
+    </a>
+    <nav>
+      <button id="lang" class="link" type="button" aria-label="Cambiar idioma / Change language"><span class="px" data-px="EN" data-scale="2"></span></button>
+      <a class="link" href="https://github.com/flavioxcp02-ux/pomo-oppo"><span class="px" data-px="GITHUB" data-scale="2"></span></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <h1><span class="px" data-k="hero.title" data-scale="5" data-mscale="3"></span></h1>
+      <p class="lead" data-t="hero.text"></p>
+
+      <div class="stage">
+        <canvas id="hero-scene" class="pixel scene big" role="img" data-scene="focus"></canvas>
+        <div class="demo">
+          <span class="px timer" id="demo-time" data-px="25:00" data-scale="6" data-mscale="4"></span>
+          <div class="row">
+            <button id="demo-start" class="btn" type="button"><span class="px" data-k="demo.start" data-scale="2"></span></button>
+          </div>
+          <p class="sub" data-t="demo.note"></p>
+        </div>
+      </div>
+
+      <div class="cta">
+        <a class="btn big" href="https://github.com/flavioxcp02-ux/pomo-oppo/releases/latest/download/PomoOppo.zip" id="download">
+          <span class="px" data-k="hero.cta" data-scale="3" data-mscale="2"></span>
+        </a>
+        <p class="sub"><span data-t="hero.meta"></span> <span id="version"></span></p>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section>
+      <h2><span class="px" data-k="how.title" data-scale="3"></span></h2>
+      <div class="cards">
+        <article class="card">
+          <canvas class="pixel scene" data-scene="focus" role="img"></canvas>
+          <h3><span class="px" data-k="how.1.t" data-scale="2"></span></h3>
+          <p data-t="how.1.p"></p>
+        </article>
+        <article class="card">
+          <canvas class="pixel scene" data-scene="rest" role="img"></canvas>
+          <h3><span class="px" data-k="how.2.t" data-scale="2"></span></h3>
+          <p data-t="how.2.p"></p>
+        </article>
+        <article class="card">
+          <canvas class="pixel scene" data-scene="celebrate" role="img"></canvas>
+          <h3><span class="px" data-k="how.3.t" data-scale="2"></span></h3>
+          <p data-t="how.3.p"></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- The drama -->
+    <section class="drama">
+      <h2><span class="px" data-k="drama.title" data-scale="3"></span></h2>
+      <p data-t="drama.p"></p>
+      <canvas id="drama-scene" class="pixel scene big" data-scene="idle" role="img"></canvas>
+      <p class="line" id="drama-line" aria-live="polite"></p>
+      <button id="drama-btn" class="btn" type="button"><span class="px" data-k="drama.btn" data-scale="2"></span></button>
+    </section>
+
+    <!-- Pals -->
+    <section>
+      <h2><span class="px" data-k="pals.title" data-scale="3"></span></h2>
+      <p data-t="pals.p"></p>
+      <div class="cards pals" id="pals"></div>
+    </section>
+
+    <!-- Palettes -->
+    <section>
+      <h2><span class="px" data-k="pal.title" data-scale="3"></span></h2>
+      <p data-t="pal.p"></p>
+      <div class="swatches" id="swatches" role="radiogroup" aria-label="Paletas"></div>
+    </section>
+
+    <!-- Install -->
+    <section id="install">
+      <h2><span class="px" data-k="inst.title" data-scale="3"></span></h2>
+      <ol class="steps">
+        <li data-t="inst.1"></li>
+        <li data-t="inst.2"></li>
+        <li data-t="inst.3"></li>
+        <li data-t="inst.4"></li>
+      </ol>
+      <p class="sub" data-t="inst.src"></p>
+    </section>
+  </main>
+
+  <footer>
+    <canvas class="pixel scene small" data-scene="rest" role="img"></canvas>
+    <p data-t="foot.made"></p>
+    <p><a href="mailto:flavioxcp02@gmail.com?subject=Pomo%20Oppo">flavioxcp02@gmail.com</a></p>
+    <p class="links">
+      <a href="https://cafecito.app/flaviocastillo" data-t="foot.support"></a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/flavioxcp02-ux/pomo-oppo" data-t="foot.code"></a>
+    </p>
+    <p class="sub" data-t="foot.privacy"></p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>

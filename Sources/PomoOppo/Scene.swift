@@ -1,12 +1,11 @@
 import Foundation
 
 enum DramaKind: String, CaseIterable {
-    case playDead, ghost, avalanche
+    case playDead, avalanche
 
     func tragedy(_ a: Animal) -> String {
         switch self {
         case .playDead: "You missed today's goal... \(a.name) couldn't handle it."
-        case .ghost: "Goal missed. \(a.name) left for the great library in the sky."
         case .avalanche: "Goal missed. \(a.name) got buried under unfinished work."
         }
     }
@@ -17,7 +16,6 @@ enum DramaKind: String, CaseIterable {
             a == .opossum
                 ? "...psst. Opossums play dead when stressed. Oppo is fine! Tomorrow is a new day."
                 : "...psst. \(a.name) learned to play dead from Oppo. All fine! Tomorrow is a new day."
-        case .ghost: "Wait, that's just \(a.name) under a bedsheet. Spooky, but alive!"
         case .avalanche: "\(a.name) dug out! A bit dusty, but ready for tomorrow."
         }
     }
@@ -37,7 +35,7 @@ enum SceneBuilder {
     static let tableY = 31
     static let legLength = 3
     static let palX = 21
-    static var palY: Int { tableY - legLength - 14 }  // top of the 14-row side sprite
+    static var palY: Int { tableY - legLength - 13 }  // top of the 14-row side sprite: feet rest on the desk
 
     static func build(mood: Mood, animal: Animal, frame: Int, hour: Int, dark: Bool) -> PixelBuffer {
         var base = PixelBuffer(width: width, height: height, fill: .paper)
@@ -70,7 +68,7 @@ enum SceneBuilder {
             if typing && frame % 4 < 2 { a[palX + 12 + 4 * max(tap, 0), tableY - 2] = .ink }  // key pressed
 
         case .rest:
-            pal(&a, animal, eyes: .closed, dy: legLength, swish: false)  // lying flat on the desk
+            drawPal(&a, animal, at: palX, palY + legLength - 1, eyes: .closed, legs: 0)  // lying flat on the desk
             a.draw(Sprites.mug, at: 8, tableY - 5)
             if frame % 6 < 3 { a[9, tableY - 7] = .mid; a[10, tableY - 8] = .mid } else { a[10, tableY - 7] = .mid; a[9, tableY - 8] = .mid }
             for i in 0..<2 {
@@ -91,21 +89,8 @@ enum SceneBuilder {
             // Belly-up with its legs in the air: the opossum classic.
             let body = standing(animal, eyes: .dead, tongue: true, legs: 6).flippedVertically()
             let twitch = frame % 15 == 0 ? 1 : 0
-            a.draw(body, at: palX - (animal == .mouse ? 2 : 0), tableY - body.height + twitch)
+            a.draw(body, at: palX - (animal == .mouse ? 2 : 0), tableY - body.height - twitch)
             a.draw(Sprites.flower, at: palX + 16, tableY - body.height + 7)
-            for i in 0..<2 {
-                let ang = Double(frame) * 0.7 + Double(i) * .pi
-                a[palX + 7 + Int((5 * cos(ang)).rounded()), tableY - 18 + Int((2 * sin(ang * 1.3)).rounded())] = .ink
-            }
-
-        case .drama(.ghost, revealed: false):
-            // Oppo under a bedsheet, floating gently. The tail poking out is the giveaway.
-            let bob = [0, -1, -2, -1][(frame / 3) % 4]
-            let gx = palX - 1, gy = tableY - Sprites.ghost.height - 3 + bob
-            if let tail = animal.tail { a.draw(tail, at: palX + 24, tableY - tail.height - 1) }
-            for x in stride(from: gx + 4, to: gx + 30, by: 2) { a[x, tableY - 1] = .mid }  // its shadow
-            a.draw(Sprites.ghost, at: gx, gy)
-            a.draw(Sprites.halo, at: gx + 7, gy - 5)
 
         case .drama(.avalanche, revealed: false):
             if let tail = animal.tail { a.draw(tail, at: palX + 26, tableY - tail.height - 1) }
@@ -125,13 +110,6 @@ enum SceneBuilder {
             pal(&a, animal, eyes: .wink, dy: (frame / 8) % 2, swish: swish)
             for (i, s) in [(10, 10), (50, 8), (56, 18)].enumerated() where (frame / 3 + i) % 2 == 0 {
                 a.draw(Sprites.sparkle, at: s.0, s.1)
-            }
-
-        case .drama(.ghost, revealed: true):
-            pal(&a, animal, eyes: .wink, swish: swish)
-            a.fill(6, tableY - 3, 9, 3, .paper)  // the crumpled sheet
-            for (x, y) in [(5, 29), (5, 30), (15, 29), (15, 30), (6, 28), (7, 27), (8, 27), (9, 27), (10, 27), (11, 28), (12, 28), (13, 28), (14, 28), (9, 29)] {
-                a[x, y] = .ink
             }
 
         case .drama(.avalanche, revealed: true):

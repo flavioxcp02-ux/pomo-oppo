@@ -169,6 +169,10 @@ if let i = args.firstIndex(of: "--sounds"), args.count > i + 1 {
 #endif
 
 #if DEBUG
+if let i = args.firstIndex(of: "--site-data"), args.count > i + 1 {
+    SiteExport.run(URL(fileURLWithPath: args[i + 1]))
+    exit(0)
+}
 if let i = args.firstIndex(of: "--promo-stills"), args.count > i + 1 {
     Promo.select(args.count > i + 2 ? args[i + 2] : "drama")
     Promo.stills(URL(fileURLWithPath: args[i + 1]))

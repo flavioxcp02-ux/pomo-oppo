@@ -1,0 +1,375 @@
+// Pomo Oppo website. Draws Oppo with the app's own frames, palettes and pixel font (data.js).
+(() => {
+  "use strict";
+  const D = window.OPPO;
+  const REPO = "flavioxcp02-ux/pomo-oppo";
+
+  // ---------- Text ----------
+  const STR = {
+    es: {
+      skip: "Ir al contenido",
+      "hero.title": "TU COMPAÑERO DE ESTUDIO 8-BIT",
+      "hero.text": "Pomo Oppo es un temporizador pomodoro para la barra de menú de tu Mac. Oppo, una zarigüeya pixel art, trabaja a tu lado mientras estudiás o trabajás… y si no llegás a tu meta del día, algo terrible le pasa. (Tranqui: siempre está bien.)",
+      "demo.start": "EMPEZAR", "demo.pause": "PAUSAR",
+      "demo.note": "Probalo: así trabaja Oppo mientras vos te concentrás.",
+      "hero.cta": "DESCARGAR GRATIS",
+      "hero.meta": "Gratis · macOS 13+ · Apple Silicon e Intel",
+      "how.title": "CÓMO FUNCIONA",
+      "how.1.t": "TRABAJA A TU LADO",
+      "how.1.p": "Iniciá un pomodoro y Oppo se pone a teclear en su compu retro. Vos, concentrate.",
+      "how.2.t": "TE AVISA Y DESCANSA",
+      "how.2.p": "Al terminar suena una campanita y aparece un aviso flotante que no te roba el teclado. En el descanso, Oppo duerme una siestita.",
+      "how.3.t": "CELEBRA TUS METAS",
+      "how.3.p": "Elegí tu meta diaria. Cuando la cumplís, Oppo hace una fiesta y tu racha crece. Todo queda en tus estadísticas semanales.",
+      "drama.title": "EL DRAMA",
+      "drama.p": "Si a la hora de revisión no llegaste a tu meta, a Oppo le pasa algo terrible. Pero es una zarigüeya: sabe hacerse el muerto.",
+      "drama.btn": "¿Y SI NO CUMPLO MI META?", "drama.again": "OTRA VEZ",
+      "t.playDead": "No llegaste a tu meta… Oppo no lo soportó.",
+      "r.playDead": "¡Mentira! Se estaba haciendo el muerto. 😉",
+      "t.ghost": "Meta no cumplida. Oppo partió a la gran biblioteca del cielo…",
+      "r.ghost": "Esperá… ¡es Oppo con una sábana! Está vivito y coleando.",
+      "t.avalanche": "Meta no cumplida. Oppo quedó enterrado bajo el trabajo pendiente…",
+      "r.avalanche": "¡Oppo salió! Un poco polvoriento, pero listo para mañana.",
+      "pals.title": "AMIGOS DESBLOQUEABLES",
+      "pals.p": "Sé constante y se suman nuevos compañeros de estudio.",
+      "u.opossum": "TU PRIMER AMIGO", "u.raccoon": "COMPLETÁ 10 POMODOROS",
+      "u.fox": "CUMPLÍ TU META 3 DÍAS", "u.mouse": "LOGRÁ UNA RACHA DE 5 DÍAS",
+      "pal.title": "12 PALETAS",
+      "pal.p": "Tocá una para pintar esta página. En la app también está AUTO, que sigue el modo claro u oscuro de tu Mac.",
+      "inst.title": "INSTALAR",
+      "inst.1": "Descargá <b>PomoOppo.zip</b> y descomprimilo.",
+      "inst.2": "Arrastrá <b>Pomo Oppo.app</b> a tu carpeta <b>Aplicaciones</b>.",
+      "inst.3": "La primera vez, macOS te va a avisar porque la app es gratis y no está firmada con una cuenta paga de Apple. Abrí <b>Ajustes del Sistema → Privacidad y seguridad</b> y tocá <b>Abrir igualmente</b>. Es una sola vez.",
+      "inst.4": "Buscá a Oppo en la barra de menú. ¡Listo!",
+      "inst.src": "¿Preferís compilarla vos? El código está en <a href=\"https://github.com/" + REPO + "\">GitHub</a>.",
+      "foot.made": "Hecho por diversión por Flavio Castillo, con la ayuda de Claude Code.",
+      "foot.support": "Apoyá a Oppo en Cafecito ☕", "foot.code": "Código abierto (MIT) en GitHub",
+      "foot.privacy": "Sin cuentas, sin internet, sin rastreo: tus datos quedan en tu Mac.",
+      "a.focus": "Oppo tecleando en su computadora retro", "a.rest": "Oppo durmiendo una siesta junto a su taza",
+      "a.celebrate": "Oppo celebrando con gorrito de fiesta", "a.idle": "Oppo esperando, parpadea y mueve la cola",
+      "a.drama": "Escena del drama de Oppo", "a.pal": "{name} esperando",
+      palettes: "Paletas",
+    },
+    en: {
+      skip: "Skip to content",
+      "hero.title": "YOUR 8-BIT STUDY BUDDY",
+      "hero.text": "Pomo Oppo is a Pomodoro timer for your Mac's menu bar. Oppo, a pixel-art opossum, works right next to you while you study or work… and if you miss your daily goal, something terrible happens to it. (Relax: it's always fine.)",
+      "demo.start": "START", "demo.pause": "PAUSE",
+      "demo.note": "Try it: this is Oppo working while you focus.",
+      "hero.cta": "DOWNLOAD FREE",
+      "hero.meta": "Free · macOS 13+ · Apple Silicon & Intel",
+      "how.title": "HOW IT WORKS",
+      "how.1.t": "WORKS NEXT TO YOU",
+      "how.1.p": "Start a pomodoro and Oppo starts typing at its retro computer. You just focus.",
+      "how.2.t": "TELLS YOU, THEN NAPS",
+      "how.2.p": "When time's up you hear a chime and a floating pop-up appears, without stealing your keyboard. On breaks, Oppo takes a nap.",
+      "how.3.t": "CELEBRATES YOUR GOALS",
+      "how.3.p": "Pick a daily goal. Hit it and Oppo throws a party while your streak grows. It all adds up in your weekly stats.",
+      "drama.title": "THE DRAMA",
+      "drama.p": "Miss your goal by check time and something terrible happens to Oppo. But it's an opossum: it knows how to play dead.",
+      "drama.btn": "WHAT IF I MISS MY GOAL?", "drama.again": "AGAIN",
+      "t.playDead": "You missed today's goal… Oppo couldn't handle it.",
+      "r.playDead": "Just kidding! Opossums play dead when stressed. 😉",
+      "t.ghost": "Goal missed. Oppo left for the great library in the sky…",
+      "r.ghost": "Wait, that's just Oppo under a bedsheet. Spooky, but alive!",
+      "t.avalanche": "Goal missed. Oppo got buried under unfinished work…",
+      "r.avalanche": "Oppo dug out! A bit dusty, but ready for tomorrow.",
+      "pals.title": "UNLOCKABLE PALS",
+      "pals.p": "Keep it up and new study buddies join you.",
+      "u.opossum": "YOUR FIRST PAL", "u.raccoon": "FINISH 10 POMODOROS",
+      "u.fox": "HIT YOUR GOAL ON 3 DAYS", "u.mouse": "REACH A 5 DAY STREAK",
+      "pal.title": "12 PALETTES",
+      "pal.p": "Tap one to paint this page. The app also has AUTO, which follows your Mac's light or dark mode.",
+      "inst.title": "INSTALL",
+      "inst.1": "Download <b>PomoOppo.zip</b> and unzip it.",
+      "inst.2": "Drag <b>Pomo Oppo.app</b> into your <b>Applications</b> folder.",
+      "inst.3": "The first time, macOS will warn you, because the app is free and isn't signed with a paid Apple developer account. Open <b>System Settings → Privacy & Security</b> and click <b>Open Anyway</b>. Only once.",
+      "inst.4": "Look for Oppo in your menu bar. Done!",
+      "inst.src": "Rather build it yourself? The code is on <a href=\"https://github.com/" + REPO + "\">GitHub</a>.",
+      "foot.made": "Made for fun by Flavio Castillo, with help from Claude Code.",
+      "foot.support": "Support Oppo on Cafecito ☕", "foot.code": "Open source (MIT) on GitHub",
+      "foot.privacy": "No accounts, no network, no tracking: your data stays on your Mac.",
+      "a.focus": "Oppo typing at a retro computer", "a.rest": "Oppo napping next to its mug",
+      "a.celebrate": "Oppo celebrating in a party hat", "a.idle": "Oppo waiting, blinking and swishing its tail",
+      "a.drama": "Oppo's drama scene", "a.pal": "{name} waiting",
+      palettes: "Palettes",
+    },
+  };
+  let lang = localStorage.getItem("lang") || (navigator.language || "es").slice(0, 2);
+  if (!STR[lang]) lang = "en";
+  const t = (k) => (STR[lang][k] ?? STR.en[k] ?? k);
+
+  // ---------- Pixel font (5x7, accents drawn above) ----------
+  const GLYPHS = {};
+  for (const [ch, rows] of Object.entries(D.glyphs)) GLYPHS[ch] = rows.split("|");
+
+  function normalize(s) {
+    return s.replace(/…/g, "...").replace(/[—–]/g, "-").replace(/[’‘]/g, "'").toUpperCase()
+      .split("").filter((c) => GLYPHS[c] || c === " ").join("");
+  }
+
+  function wrap(text, max) {
+    const lines = [];
+    let line = "";
+    for (const word of text.split(" ")) {
+      if (!line) line = word;
+      else if ((line + " " + word).length <= max) line += " " + word;
+      else { lines.push(line); line = word; }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  /** An SVG path drawing `lines` of pixel text; each glyph pixel is one 1x1 square. */
+  function pixelPath(lines) {
+    const ROW = 13; // 3 rows for accents + 7 for the letter + 3 gap
+    let d = "";
+    lines.forEach((line, li) => {
+      const width = line.length * 6 - 1;
+      const maxW = Math.max(...lines.map((l) => l.length * 6 - 1));
+      let x = Math.floor((maxW - width) / 2);
+      const y = 3 + li * ROW;
+      for (const ch of line) {
+        const g = GLYPHS[ch];
+        if (g) {
+          const accent = g.length - 7;
+          g.forEach((row, gy) => {
+            const py = y + gy - accent - (gy < accent ? 1 : 0);
+            for (let gx = 0; gx < row.length; gx++) if (row[gx] === "#") d += `M${x + gx} ${py}h1v1h-1z`;
+          });
+        }
+        x += 6;
+      }
+    });
+    return { d, w: Math.max(1, ...lines.map((l) => l.length * 6 - 1)), h: lines.length * 13 - 3 };
+  }
+
+  function renderPx(el) {
+    const raw = el.dataset.k ? t(el.dataset.k) : el.dataset.px;
+    const small = window.innerWidth < 640;
+    const scale = +(small && el.dataset.mscale ? el.dataset.mscale : el.dataset.scale || 2);
+    // Wrap against the surrounding section or card (not the button, which shrinks to fit its label).
+    const box = el.closest(".card, section, header, footer") || document.body;
+    const room = Math.max(60, box.clientWidth - 48);
+    const maxChars = Math.max(4, Math.floor((room / scale + 1) / 6));
+    const lines = wrap(normalize(raw), maxChars);
+    const { d, w, h } = pixelPath(lines);
+    el.innerHTML = `<svg aria-hidden="true" width="${w * scale}" height="${h * scale}" viewBox="0 ${0} ${w} ${h}" shape-rendering="crispEdges"><path fill="currentColor" d="${d}"/></svg><span class="vh">${raw}</span>`;
+  }
+  const renderAllPx = () => document.querySelectorAll(".px").forEach(renderPx);
+
+  // ---------- Palettes ----------
+  const PAL = Object.fromEntries(D.palettes.map((p) => [p.id, p]));
+  let palette = PAL[localStorage.getItem("palette")] ||
+    (matchMedia("(prefers-color-scheme: dark)").matches ? PAL.night : PAL.oppo);
+
+  const lum = (hex) => {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+
+  function applyPalette(p) {
+    palette = p;
+    localStorage.setItem("palette", p.id);
+    const s = document.documentElement.style;
+    s.setProperty("--p", p.p); s.setProperty("--m", p.m); s.setProperty("--k", p.k);
+    s.setProperty("--sub", contrast(p.m, p.p) >= 4.5 ? p.m : p.k);
+    const label = p.dark ? p.p : p.k; // same rule as the app's primary button
+    const ok = contrast(label, p.m) >= 4.5;
+    s.setProperty("--btn", ok ? p.m : p.k);
+    s.setProperty("--on-btn", ok ? label : p.p);
+    document.querySelector('meta[name="theme-color"]').content = p.p;
+    document.querySelectorAll(".swatch").forEach((b) => b.setAttribute("aria-checked", b.dataset.id === p.id));
+    colorCache.clear();
+    drawLogo();
+    scenes.forEach(drawScene);
+  }
+
+  // ---------- Scenes ----------
+  const CODES = { ".": 0, p: 1, m: 2, k: 3, s: 4, h: 5, j: 6 };
+  const decoded = new Map();
+  function decode(rle, n) {
+    const out = new Uint8Array(n);
+    let i = 0, j = 0;
+    while (j < rle.length) {
+      const c = CODES[rle[j++]];
+      let num = "";
+      while (j < rle.length && rle[j] >= "0" && rle[j] <= "9") num += rle[j++];
+      const run = num ? +num : 1;
+      out.fill(c, i, i + run);
+      i += run;
+    }
+    return out;
+  }
+  function frames(name) {
+    if (!decoded.has(name)) {
+      const s = D.scenes[name];
+      decoded.set(name, { w: s.w, h: s.h, frames: s.frames.map((f) => decode(f, s.w * s.h)) });
+    }
+    return decoded.get(name);
+  }
+  const colorCache = new Map();
+  function rgbOf(code) {
+    if (!colorCache.has(code)) {
+      const hex = palette["_pmkshj"[code]];
+      colorCache.set(code, hex ? [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) : null);
+    }
+    return colorCache.get(code);
+  }
+
+  const scenes = [];
+  function addScene(canvas, name) {
+    const s = { canvas, name, frame: 0, visible: true };
+    canvas.dataset.scene = name;
+    scenes.push(s);
+    io.observe(canvas);
+    drawScene(s);
+    return s;
+  }
+  function drawScene(s) {
+    const key = s.name + (palette.dark ? "-dark" : "");
+    const f = frames(D.scenes[key] ? key : s.name);
+    const c = s.canvas;
+    if (c.width !== f.w) { c.width = f.w; c.height = f.h; }
+    const ctx = c.getContext("2d");
+    const img = ctx.createImageData(f.w, f.h);
+    const px = f.frames[s.frame % f.frames.length];
+    const bg = rgbOf(1);
+    for (let i = 0; i < px.length; i++) {
+      const rgb = rgbOf(px[i]) || bg;
+      img.data[i * 4] = rgb[0]; img.data[i * 4 + 1] = rgb[1]; img.data[i * 4 + 2] = rgb[2]; img.data[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    const label = s.name.startsWith("pal-") ? t("a.pal").replace("{name}", D.pals.find((p) => "pal-" + p.id === s.name).name)
+      : t("a." + s.name) !== "a." + s.name ? t("a." + s.name) : t("a.drama");
+    c.setAttribute("aria-label", label);
+  }
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) { const s = scenes.find((x) => x.canvas === e.target); if (s) s.visible = e.isIntersecting; }
+  });
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setInterval(() => {
+    if (reduceMotion) return;
+    for (const s of scenes) if (s.visible) { s.frame++; drawScene(s); }
+  }, 200); // 5 frames a second, like the app
+
+  function drawLogo() {
+    const c = document.getElementById("logo");
+    const { w, h, px } = D.silhouette;
+    c.width = w; c.height = h;
+    const ctx = c.getContext("2d");
+    const data = decode(px, w * h);
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = palette.k;
+    for (let i = 0; i < data.length; i++) if (data[i]) ctx.fillRect(i % w, Math.floor(i / w), 1, 1);
+  }
+
+  // ---------- Page pieces ----------
+  function buildPals() {
+    const root = document.getElementById("pals");
+    root.innerHTML = "";
+    for (const p of D.pals) {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `<canvas class="pixel scene" role="img"></canvas>
+        <h3><span class="px" data-px="${p.name}" data-scale="2"></span></h3>
+        <p class="req" data-t="u.${p.id}"></p>`;
+      root.append(card);
+      addScene(card.querySelector("canvas"), p.id === "opossum" ? "idle" : "pal-" + p.id);
+    }
+  }
+
+  function buildSwatches() {
+    const root = document.getElementById("swatches");
+    for (const p of D.palettes) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "swatch"; b.dataset.id = p.id;
+      b.setAttribute("role", "radio");
+      b.innerHTML = `<span class="chips" style="background:${p.k}"><i style="background:${p.k}"></i><i style="background:${p.m}"></i><i style="background:${p.p}"></i></span>
+        <span class="px" data-px="${p.name}" data-scale="2"></span>`;
+      b.addEventListener("click", () => applyPalette(p));
+      root.append(b);
+    }
+  }
+
+  // The hero's demo timer.
+  let demoLeft = 25 * 60, demoRunning = true, demoTimer = null;
+  function demoTick() {
+    if (demoRunning && demoLeft > 0) demoLeft--;
+    const el = document.getElementById("demo-time");
+    el.dataset.px = `${String(Math.floor(demoLeft / 60)).padStart(2, "0")}:${String(demoLeft % 60).padStart(2, "0")}`;
+    renderPx(el);
+    if (demoLeft === 0) { demoRunning = false; hero.name = "rest"; updateDemoButton(); }
+  }
+  function updateDemoButton() {
+    const label = document.querySelector("#demo-start .px");
+    label.dataset.k = demoRunning ? "demo.pause" : "demo.start";
+    renderPx(label);
+  }
+
+  // The drama demo: tragedy, then the reveal.
+  const DRAMAS = ["playDead", "ghost", "avalanche"];
+  let dramaIndex = 0, dramaTimeout = null;
+  function playDrama() {
+    const kind = DRAMAS[dramaIndex++ % DRAMAS.length];
+    clearTimeout(dramaTimeout);
+    drama.name = kind; drama.frame = 0; drawScene(drama);
+    const line = document.getElementById("drama-line");
+    line.textContent = t("t." + kind);
+    dramaTimeout = setTimeout(() => {
+      drama.name = kind + "-reveal"; drama.frame = 0; drawScene(drama);
+      line.textContent = t("r." + kind);
+      const label = document.querySelector("#drama-btn .px");
+      label.dataset.k = "drama.again"; renderPx(label);
+    }, 3200);
+  }
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-t]").forEach((el) => { el.innerHTML = t(el.dataset.t); });
+    document.querySelector("#lang .px").dataset.px = lang === "es" ? "EN" : "ES";
+    document.getElementById("swatches").setAttribute("aria-label", t("palettes"));
+    renderAllPx();
+    scenes.forEach(drawScene);
+  }
+
+  // ---------- Start ----------
+  const hero = addScene(document.getElementById("hero-scene"), "focus");
+  const drama = addScene(document.getElementById("drama-scene"), "idle");
+  document.querySelectorAll("canvas.scene[data-scene]").forEach((c) => {
+    if (c !== hero.canvas && c !== drama.canvas) addScene(c, c.dataset.scene);
+  });
+  buildPals();
+  buildSwatches();
+  applyPalette(palette);
+  applyLang();
+
+  demoTimer = setInterval(demoTick, 1000);
+  document.getElementById("demo-start").addEventListener("click", () => {
+    if (demoLeft === 0) demoLeft = 25 * 60;
+    demoRunning = !demoRunning;
+    hero.name = demoRunning ? "focus" : "idle";
+    hero.frame = 0;
+    drawScene(hero);
+    updateDemoButton();
+  });
+  updateDemoButton();
+  document.getElementById("drama-btn").addEventListener("click", playDrama);
+  document.getElementById("lang").addEventListener("click", () => {
+    lang = lang === "es" ? "en" : "es";
+    localStorage.setItem("lang", lang);
+    applyLang();
+    updateDemoButton();
+  });
+
+  let resizeTimer;
+  addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderAllPx, 150); });
+
+  // Show the latest version next to the download button.
+  fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((r) => { if (r && r.tag_name) document.getElementById("version").textContent = "· " + r.tag_name; })
+    .catch(() => {});
+})();

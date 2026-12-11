@@ -6,7 +6,7 @@ enum PixelFont {
 
     enum Align { case leading, center, trailing }
 
-    private static let source: [Character: String] = [
+    static let source: [Character: String] = [
         "A": ".###.|#...#|#...#|#####|#...#|#...#|#...#",
         "B": "####.|#...#|#...#|####.|#...#|#...#|####.",
         "C": ".###.|#...#|#....|#....|#....|#...#|.###.",
