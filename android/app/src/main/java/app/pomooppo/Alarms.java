@@ -146,6 +146,13 @@ final class Alarms {
         double progress = total > 0 ? 1 - (double) (endAt - now) / total : 0;
         RemoteViews view = new RemoteViews(c.getPackageName(), R.layout.notification_progress);
         view.setTextViewText(R.id.notif_title, p.optString("ongoingTitle"));
+        // How much of the session is done, out of its length: a clock counting up from the session's start.
+        if (total > 0) {
+            long done = Math.max(0, Math.min(total, total - (endAt - now)));
+            view.setChronometer(R.id.notif_done, android.os.SystemClock.elapsedRealtime() - done,
+                    "%s / " + clock(total), true);
+        }
+        view.setViewVisibility(R.id.notif_done, total > 0 ? android.view.View.VISIBLE : android.view.View.GONE);
         view.setImageViewBitmap(R.id.notif_bar, ProgressArt.draw(c, progress));
         int percent = (int) Math.round(Math.max(0, Math.min(1, progress)) * 100);
         view.setContentDescription(R.id.notif_bar, percent + "% done");
@@ -154,20 +161,24 @@ final class Alarms {
                 .setSmallIcon(R.drawable.ic_stat_oppo)
                 .setColor(0xFFA44A3F)
                 .setContentTitle(p.optString("ongoingTitle"))  // for screen readers and the lock screen
-                .setContentText(percent + "% done")
+                .setContentText(total > 0 ? clock(Math.max(0, total - (endAt - now))) + " / " + clock(total) : percent + "% done")
                 .setStyle(new Notification.DecoratedCustomViewStyle())
                 .setCustomContentView(view)
                 .setCustomBigContentView(view)
-                .setWhen(endAt)
-                .setShowWhen(true)
-                .setUsesChronometer(true)
-                .setChronometerCountDown(true)
+                .setShowWhen(false)  // the time is in the content: done / total
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setCategory(Notification.CATEGORY_PROGRESS)
                 .setContentIntent(openApp(c));
         if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
         return b.build();
+    }
+
+    /** A duration as the app shows it: 25:00, or 1:30:00 past an hour. */
+    static String clock(long ms) {
+        long s = Math.round(ms / 1000.0), h = s / 3600, m = (s % 3600) / 60, sec = s % 60;
+        return h > 0 ? String.format(java.util.Locale.ROOT, "%d:%02d:%02d", h, m, sec)
+                : String.format(java.util.Locale.ROOT, "%02d:%02d", m, sec);
     }
 
     /** The progress alarm fired: move the bar on (and set the next one) if the session is still running. */

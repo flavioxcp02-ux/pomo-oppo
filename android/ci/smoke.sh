@@ -32,7 +32,11 @@ while [ $SECONDS -lt $deadline ]; do
     adb shell input keyevent KEYCODE_HOME
     echo "app sent to the background; waiting for Android's alarm"
     # The countdown notification: Oppo walking along the session's progress, then (a tick later) further on.
-    sleep 4; adb shell cmd statusbar expand-notifications; sleep 2
+    sleep 4
+    if adb shell dumpsys notification --noredact 2>/dev/null | grep -q " / 01:00"; then
+      echo "SMOKE CHECK ok the notification shows the time done out of the session's length" | tee -a "$OUT/native-checks.txt"
+    else echo "SMOKE CHECK FAIL the notification doesn't show time done / length" | tee -a "$OUT/native-checks.txt"; fi
+    adb shell cmd statusbar expand-notifications; sleep 2
     adb exec-out screencap -p > "$OUT/07a-progress.png"
     adb shell cmd statusbar collapse
     sleep 16; adb shell cmd statusbar expand-notifications; sleep 2
