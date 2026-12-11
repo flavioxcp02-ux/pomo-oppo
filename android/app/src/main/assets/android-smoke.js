@@ -36,6 +36,9 @@
     check(e.today.focusSeconds >= 2, "focus time counts for TODAY", e.today.focusSeconds);
     check(text().toUpperCase().includes("HARD AT WORK"), "Oppo works while the timer runs");
     await shot("06-timer-running");
+    window.__android.paused(); window.__android.resumed();  // send the widget a fresh plan
+    const w1 = N.widgetSnapshot("12-widget-running");
+    check(w1 === "ok", "the home-screen widget draws while a session runs", w1);
 
     // Back on another tab returns to TIMER.
     document.querySelector('[data-act="tab"][data-arg="stats"]').click();
@@ -55,6 +58,8 @@
     check(text().includes("POMODORO DONE"), "back in the app, the 'pomodoro done' screen shows", text().slice(0, 200));
     check(e.today.focusSeconds >= 24, "the time in the background counted", e.today.focusSeconds);
     await shot("08-done-screen");
+    const w2 = N.widgetSnapshot("13-widget-idle");
+    check(w2 === "ok", "the widget draws when the timer is stopped", w2);
     document.querySelector('[data-act="dismissEndPopup"][data-arg="false"]').click();
     await wait(500);
     check(text().includes("TIMER"), "LATER goes back to the tabs");
@@ -62,7 +67,7 @@
     // The drama, as one screen.
     e.previewDrama();
     await wait(1200);
-    check(text().includes("MISSED"), "the drama screen shows", text().slice(0, 200));
+    check(text().toUpperCase().includes("MISSED"), "the drama screen shows", text().slice(0, 200));
     await shot("09-drama");
     await wait(6000);
     check(e.drama && e.drama.revealed && text().includes("PHEW"), "then the reveal");

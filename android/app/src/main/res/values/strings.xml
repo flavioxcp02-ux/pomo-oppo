@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pomo Oppo</string>
+    <string name="widget_description">Oppo at its desk, with the time left in your pomodoro.</string>
 </resources>

@@ -394,7 +394,7 @@
       ? primary("dismissEndPopup", T("OK", { scale: 1.5 }), { arg: "false" })
       : primary("dismissEndPopup", T(focusDone ? "START BREAK" : "START FOCUS", { scale: 1.5 }), { arg: "true" });
     return `
-      ${scene(focusDone ? "rest" : "focus", S.animal, 3)}
+      ${scene(focusDone ? "rest" : "focus", S.animal, PHONE ? 4 : 3)}
       ${T(title)}
       ${T(sub, { scale: 1.5, width: 230, tone: "mid" })}
       <div class="row center gap16" style="padding-top:2px">${link("dismissEndPopup", T("LATER", { scale: 1.5 }), { dim: true, arg: "false" })}${next}</div>`;
@@ -404,8 +404,8 @@
     const mood = S.drama ? (S.drama.revealed ? "playDead-reveal" : "playDead") : "idle";
     const revealed = S.drama && S.drama.revealed;
     return `
-      ${scene(mood, S.animal, 5)}
-      <div class="dramaCaption">${T(S.caption, { width: 300 })}</div>
+      ${scene(mood, S.animal, PHONE ? 4 : 5)}
+      <div class="dramaCaption">${T(S.caption, { width: PHONE ? 260 : 300 })}</div>
       <div style="visibility:${revealed ? "visible" : "hidden"}">${primary("dismissDrama", T("PHEW. OKAY!"), { disabled: !revealed })}</div>`;
   }
 

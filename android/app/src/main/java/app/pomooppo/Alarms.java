@@ -69,11 +69,21 @@ final class Alarms {
      * deadlineAt, deadlineTitle, deadlineBody}. Times are epoch milliseconds; 0 means "none".
      */
     static void apply(Context c, String json) {
-        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_PLAN, json).apply();
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_PLAN, json).commit();
         try {
             schedule(c, new JSONObject(json));
         } catch (Exception e) {
             android.util.Log.w("PomoOppo", "bad plan", e);
+        }
+        OppoWidget.refresh(c);
+    }
+
+    /** The last plan the page sent (an empty one before the app's first run). */
+    static JSONObject lastPlan(Context c) {
+        try {
+            return new JSONObject(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PLAN, "{}"));
+        } catch (Exception e) {
+            return new JSONObject();
         }
     }
 
@@ -88,6 +98,7 @@ final class Alarms {
         } catch (Exception e) {
             android.util.Log.w("PomoOppo", "bad saved plan", e);
         }
+        OppoWidget.refresh(c);
     }
 
     private static void schedule(Context c, JSONObject p) {
@@ -167,6 +178,15 @@ final class Alarms {
                 .setContentIntent(openApp(c))
                 .build();
         notifySafely(nm, i.getIntExtra("id", ID_END), n);
+        if (i.getIntExtra("id", ID_END) == ID_END) {  // the widget stops counting and says so
+            try {
+                JSONObject plan = lastPlan(c);
+                plan.put("running", false).put("ended", true);
+                c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_PLAN, plan.toString()).commit();
+            } catch (Exception ignored) {
+            }
+            OppoWidget.refresh(c);
+        }
     }
 
     private static void notifySafely(NotificationManager nm, int id, Notification n) {

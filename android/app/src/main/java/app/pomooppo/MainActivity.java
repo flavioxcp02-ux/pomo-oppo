@@ -255,5 +255,34 @@ public class MainActivity extends Activity {
         public void log(String msg) {
             Log.i(TAG, msg);
         }
+
+        /** Test builds only: draws the home-screen widget off screen and saves it as a PNG for the smoke test. */
+        @JavascriptInterface
+        public String widgetSnapshot(String name) {
+            if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return "release build";
+            final String[] result = {"timeout"};
+            final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+            runOnUiThread(() -> {
+                try {
+                    float dp = getResources().getDisplayMetrics().density;
+                    int w = Math.round(250 * dp), h = Math.round(150 * dp);
+                    FrameLayout host = new FrameLayout(MainActivity.this);
+                    View v = OppoWidget.build(MainActivity.this, Alarms.lastPlan(MainActivity.this)).apply(MainActivity.this, host);
+                    host.addView(v, new FrameLayout.LayoutParams(w, h));
+                    host.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+                    host.layout(0, 0, w, h);
+                    android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+                    host.draw(new android.graphics.Canvas(bmp));
+                    File out = new File(getExternalFilesDir(null), name + ".png");
+                    try (FileOutputStream f = new FileOutputStream(out)) { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, f); }
+                    result[0] = "ok";
+                } catch (Throwable t) {
+                    result[0] = String.valueOf(t);
+                }
+                done.countDown();
+            });
+            try { done.await(5, java.util.concurrent.TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+            return result[0];
+        }
     }
 }

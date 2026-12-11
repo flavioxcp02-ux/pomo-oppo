@@ -2,4 +2,8 @@
 <resources>
     <color name="oppo_paper">#F6F4D2</color>
     <color name="oppo_ink">#A44A3F</color>
+    <!-- The OPPO palette for the widget in light mode. -->
+    <color name="widget_paper">#F6F4D2</color>
+    <color name="widget_ink">#A44A3F</color>
+    <color name="widget_mid">#F19C79</color>
 </resources>

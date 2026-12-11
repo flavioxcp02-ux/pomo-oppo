@@ -55,6 +55,12 @@
       background: document.hidden,
       running: !!running,
       endAt,
+      // For the home-screen widget.
+      animal: e.animal.id,
+      phase: e.phase,
+      paused: e.runState === "paused",
+      remainingMs: running ? 0 : Math.round(e.remaining * 1000),
+      todayText: `TODAY ${engine.snapshot().todayText}`,
       ongoingTitle: e.phase === "focus" ? `Focus · ${name} is hard at work` : `${e.phase === "longBreak" ? "Long" : "Short"} break · ${name} is napping`,
       endChannel: e.phase === "focus" ? "focus_done" : "break_done",
       endTitle: e.phase === "focus" ? (nextBreak === "long break" ? "Cycle complete!" : "Pomodoro done!") : "Break's over!",
