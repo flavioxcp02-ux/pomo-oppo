@@ -1,0 +1,20 @@
+import AppKit
+
+/// The author's contact details and the donation page. Shown, very small, at the bottom of SETUP.
+enum Links {
+    static let authorName = "Flavio Castillo"
+    static let authorEmail = "flavioxcp02@gmail.com"
+
+    /// Your Ko-fi / Buy Me a Coffee / GitHub Sponsors page. Leave empty to hide the SUPPORT button.
+    static let support = ""
+
+    static var supportURL: URL? { support.isEmpty ? nil : URL(string: support) }
+    static var emailURL: URL? { URL(string: "mailto:\(authorEmail)?subject=Pomo%20Oppo") }
+
+    static var appVersion: String? { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String }
+
+    static func open(_ url: URL?) {
+        guard let url else { return }
+        NSWorkspace.shared.open(url)
+    }
+}

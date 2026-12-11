@@ -377,6 +377,11 @@ struct SetupTab: View {
                 PixelText("ALL PALS UNLOCKED FOR PREVIEW. USE THE DEV BAR ON TIMER.", scale: 1, width: contentWidth, align: .leading, tone: .mid)
             }
             HStack {
+                if Links.supportURL != nil {
+                    Button { Links.open(Links.supportURL) } label: { PixelText("SUPPORT OPPO ♥", scale: 1.5) }
+                        .buttonStyle(PixelLinkStyle(dimmed: true))
+                        .help("Oppo is free. If it helps you study, you can buy its maker a coffee.")
+                }
                 Spacer()
                 Button {
                     engine.saveToday()
@@ -385,7 +390,25 @@ struct SetupTab: View {
                     .buttonStyle(PixelLinkStyle(dimmed: true))
             }
             .padding(.top, 8)
+            SignatureView()
+                .padding(.top, 10)
         }
+    }
+}
+
+/// A small signature at the very bottom of SETUP: version, author and a clickable e-mail.
+struct SignatureView: View {
+    var body: some View {
+        VStack(spacing: 4) {
+            PixelText(["POMO OPPO", Links.appVersion.map { "V" + $0 }].compactMap { $0 }.joined(separator: " ")
+                      + " - BY \(Links.authorName)", scale: 1, tone: .mid)
+            Button { Links.open(Links.emailURL) } label: { PixelText(Links.authorEmail, scale: 1, tone: .mid) }
+                .buttonStyle(.plain)
+                .onHover { inside in if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() } }
+                .help("Write to \(Links.authorName)")
+                .accessibilityLabel("E-mail \(Links.authorName)")
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
