@@ -31,6 +31,16 @@ while [ $SECONDS -lt $deadline ]; do
     backgrounded=1
     adb shell input keyevent KEYCODE_HOME
     echo "app sent to the background; waiting for Android's alarm"
+    # The countdown notification: Oppo walking along the session's progress, then (a tick later) further on.
+    sleep 4; adb shell cmd statusbar expand-notifications; sleep 2
+    adb exec-out screencap -p > "$OUT/07a-progress.png"
+    adb shell cmd statusbar collapse
+    sleep 16; adb shell cmd statusbar expand-notifications; sleep 2
+    adb exec-out screencap -p > "$OUT/07b-progress-later.png"
+    adb shell cmd statusbar collapse
+    steps=$(adb logcat -d -s PomoOppo:I | grep -o "notification progress [0-9]*" | sort -u | wc -l)
+    if [ "$steps" -ge 2 ]; then echo "SMOKE CHECK ok the notification's progress bar moves on ($steps steps)" | tee -a "$OUT/native-checks.txt"
+    else echo "SMOKE CHECK FAIL the notification's progress bar didn't move ($steps steps)" | tee -a "$OUT/native-checks.txt"; fi
     rang=""
     for i in $(seq 1 60); do
       if adb shell dumpsys notification --noredact 2>/dev/null | grep -q "Pomodoro done!"; then rang=1; break; fi

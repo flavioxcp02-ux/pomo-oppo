@@ -212,14 +212,15 @@
   // ---------- Views ----------
 
   function popoverView() {
-    if (!S.settings.onboarded) return welcomeView();
+    if (!S.settings.onboarded) return PHONE ? `<section class="pane tab-welcome">${welcomeView()}</section>` : welcomeView();
     const tabs = ["timer", "stats", "pals", "setup"].map((t) => {
       const label = t === "pals" && S.hasNewPal ? "PALS*" : t.toUpperCase();
       return `<button class="link${tab === t ? " on" : " dim"}" data-act="tab" data-arg="${t}" aria-pressed="${tab === t}">
         <span class="col gap4">${T(label, { scale: 1.5 })}<span class="underline${tab === t ? " on" : ""}"></span></span></button>`;
     }).join("");
     const body = { timer: timerTab, stats: statsTab, pals: palsTab, setup: setupTab }[tab]();
-    return `<nav class="tabs">${tabs}</nav>${body}`;
+    // On a phone the tab's content gets the rest of the screen, spread over its height (see ui.css).
+    return PHONE ? `<nav class="tabs">${tabs}</nav><section class="pane tab-${tab}">${body}</section>` : `<nav class="tabs">${tabs}</nav>${body}`;
   }
 
   function timerTab() {

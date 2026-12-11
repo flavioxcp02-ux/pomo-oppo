@@ -58,6 +58,7 @@
       background,
       running: !!running,
       endAt,
+      totalMs: Math.round(e.duration(e.phase) * 1000),  // the session's length, for the notification's progress bar
       // For the home-screen widget.
       animal: e.animal.id,
       phase: e.phase,

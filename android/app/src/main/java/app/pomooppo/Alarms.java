@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
+import android.widget.RemoteViews;
 
 import org.json.JSONObject;
 
@@ -20,7 +21,10 @@ import org.json.JSONObject;
 final class Alarms {
     static final String CH_TIMER = "timer", CH_FOCUS = "focus_done", CH_BREAK = "break_done", CH_DRAMA = "drama";
     static final int ID_ONGOING = 1, ID_END = 2, ID_DRAMA = 3;
-    private static final int RC_END = 10, RC_DRAMA = 11, RC_OPEN = 12;
+    private static final int RC_END = 10, RC_DRAMA = 11, RC_OPEN = 12, RC_TICK = 13;
+    /** How often the progress bar in the countdown notification moves on. */
+    private static final long TICK_MS = 15_000;
+    static final String ACTION_TICK = "app.pomooppo.TICK";
     private static final String PREFS = "alarms", KEY_PLAN = "plan";
 
     private Alarms() {}
@@ -120,29 +124,75 @@ final class Alarms {
         am.cancel(drama);
         if (background && deadlineAt > now) setAlarm(am, deadlineAt, drama);
 
-        // A live countdown in the notification shade while a session runs and the app is in the background.
+        // A live countdown in the notification shade while a session runs and the app is in the background,
+        // with Oppo walking along a bar as the session goes on (moved on every TICK_MS by a quiet alarm).
+        PendingIntent tick = tickIntent(c);
+        am.cancel(tick);
         if (background && p.optBoolean("running") && endAt > now) {
-            Notification.Builder b = new Notification.Builder(c, CH_TIMER)
-                    .setSmallIcon(R.drawable.ic_stat_oppo)
-                    .setColor(0xFFA44A3F)
-                    .setContentTitle(p.optString("ongoingTitle"))
-                    .setContentText("Tap to open Pomo Oppo")
-                    .setWhen(endAt)
-                    .setShowWhen(true)
-                    .setUsesChronometer(true)
-                    .setChronometerCountDown(true)
-                    .setOngoing(true)
-                    .setOnlyAlertOnce(true)
-                    .setCategory(Notification.CATEGORY_PROGRESS)
-                    .setContentIntent(openApp(c));
-            if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
-            notifySafely(nm, ID_ONGOING, b.build());
+            notifySafely(nm, ID_ONGOING, ongoing(c, p, now));
+            if (endAt - now > TICK_MS / 3) setTick(am, Math.min(now + TICK_MS, endAt - 1000), tick);
         } else {
             nm.cancel(ID_ONGOING);
         }
         if (!background) {  // back in the app: its own screens take over
             nm.cancel(ID_END);
             nm.cancel(ID_DRAMA);
+        }
+    }
+
+    /** The countdown notification for a running session. */
+    private static Notification ongoing(Context c, JSONObject p, long now) {
+        long endAt = p.optLong("endAt"), total = p.optLong("totalMs");
+        double progress = total > 0 ? 1 - (double) (endAt - now) / total : 0;
+        RemoteViews view = new RemoteViews(c.getPackageName(), R.layout.notification_progress);
+        view.setTextViewText(R.id.notif_title, p.optString("ongoingTitle"));
+        view.setImageViewBitmap(R.id.notif_bar, ProgressArt.draw(c, progress));
+        int percent = (int) Math.round(Math.max(0, Math.min(1, progress)) * 100);
+        view.setContentDescription(R.id.notif_bar, percent + "% done");
+        android.util.Log.i("PomoOppo", "notification progress " + percent);
+        Notification.Builder b = new Notification.Builder(c, CH_TIMER)
+                .setSmallIcon(R.drawable.ic_stat_oppo)
+                .setColor(0xFFA44A3F)
+                .setContentTitle(p.optString("ongoingTitle"))  // for screen readers and the lock screen
+                .setContentText(percent + "% done")
+                .setStyle(new Notification.DecoratedCustomViewStyle())
+                .setCustomContentView(view)
+                .setCustomBigContentView(view)
+                .setWhen(endAt)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setCategory(Notification.CATEGORY_PROGRESS)
+                .setContentIntent(openApp(c));
+        if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        return b.build();
+    }
+
+    /** The progress alarm fired: move the bar on (and set the next one) if the session is still running. */
+    static void tick(Context c) {
+        JSONObject p = lastPlan(c);
+        if (!p.optBoolean("background") || !p.optBoolean("running")) return;
+        long now = System.currentTimeMillis(), endAt = p.optLong("endAt");
+        if (endAt <= now) return;
+        notifySafely(c.getSystemService(NotificationManager.class), ID_ONGOING, ongoing(c, p, now));
+        if (endAt - now > TICK_MS / 3) setTick(c.getSystemService(AlarmManager.class), Math.min(now + TICK_MS, endAt - 1000), tickIntent(c));
+    }
+
+    private static PendingIntent tickIntent(Context c) {
+        Intent i = new Intent(c, AlarmReceiver.class).setAction(ACTION_TICK);
+        return PendingIntent.getBroadcast(c, RC_TICK, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** A quiet alarm: it doesn't wake the phone; while the screen is off it waits until it's back on. */
+    private static void setTick(AlarmManager am, long at, PendingIntent pi) {
+        boolean exact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+        try {
+            if (exact) am.setExact(AlarmManager.RTC, at, pi);
+            else am.set(AlarmManager.RTC, at, pi);
+        } catch (SecurityException e) {
+            am.set(AlarmManager.RTC, at, pi);
         }
     }
 
