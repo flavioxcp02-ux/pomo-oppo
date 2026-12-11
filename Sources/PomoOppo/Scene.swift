@@ -70,7 +70,7 @@ enum SceneBuilder {
             if typing && frame % 4 < 2 { a[palX + 12 + 4 * max(tap, 0), tableY - 2] = .ink }  // key pressed
 
         case .rest:
-            pal(&a, animal, eyes: .closed, dy: legLength - (frame / 10) % 2, swish: false)  // lying down
+            pal(&a, animal, eyes: .closed, dy: legLength, swish: false)  // lying flat on the desk
             a.draw(Sprites.mug, at: 8, tableY - 5)
             if frame % 6 < 3 { a[9, tableY - 7] = .mid; a[10, tableY - 8] = .mid } else { a[10, tableY - 7] = .mid; a[9, tableY - 8] = .mid }
             for i in 0..<2 {
@@ -99,10 +99,13 @@ enum SceneBuilder {
             }
 
         case .drama(.ghost, revealed: false):
-            let bob = [0, 1, 0, -1][(frame / 3) % 4]
-            if let tail = animal.tail { a.draw(tail, at: palX + 24, tableY - tail.height - 1) }  // suspicious
-            a.draw(Sprites.halo, at: palX + 8, 5 + bob)
-            a.draw(Sprites.ghost, at: palX + 4, 9 + bob)
+            // Oppo under a bedsheet, floating gently. The tail poking out is the giveaway.
+            let bob = [0, -1, -2, -1][(frame / 3) % 4]
+            let gx = palX - 1, gy = tableY - Sprites.ghost.height - 3 + bob
+            if let tail = animal.tail { a.draw(tail, at: palX + 24, tableY - tail.height - 1) }
+            for x in stride(from: gx + 4, to: gx + 30, by: 2) { a[x, tableY - 1] = .mid }  // its shadow
+            a.draw(Sprites.ghost, at: gx, gy)
+            a.draw(Sprites.halo, at: gx + 7, gy - 5)
 
         case .drama(.avalanche, revealed: false):
             if let tail = animal.tail { a.draw(tail, at: palX + 26, tableY - tail.height - 1) }

@@ -182,9 +182,10 @@ enum Sprites {
     ])
 
     static let zee = PixelBuffer(sprite: [
-        "MMM",
-        ".M.",
-        "MMM",
+        "MMMM",
+        "..M.",
+        ".M..",
+        "MMMM",
     ])
 
     static let sparkle = PixelBuffer(sprite: [
@@ -201,21 +202,26 @@ enum Sprites {
         "KMMMK",
     ])
 
+    /// Oppo under a bedsheet (ears, snout, eye holes, blush), for the "ghost" drama.
     static let ghost = PixelBuffer(sprite: [
-        "....KKKKKK....",
-        "..KKLLLLLLKK..",
-        ".KLLLLLLLLLLK.",
-        "KLLLLLLLLLLLLK",
-        "KLLLKLLLLKLLLK",
-        "KLLLKLLLLKLLLK",
-        "KLLLLLLLLLLLLK",
-        "KLLMLLKKLLMLLK",
-        "KLLLLLLLLLLLLK",
-        "KLLLLLLLLLLLLK",
-        "KLLLLLLLLLLLLK",
-        "KLKLLLKKLLLKLK",
-        ".K.KLK..KLK.K.",
-        "....K....K....",
+        "......KKK...KKK.................",
+        ".....KLLLK.KLLLKKKKKKKKKK.......",
+        ".....KLLLLKLLLLLLLLLLLLLLKK.....",
+        "....KLLLLLLLLLLLLLLLLLLLLLLK....",
+        "...KLLLLLLLLLLLLLLLLLLLLLLLLK...",
+        "..KLLLKKLLLKKLLLLLLLLLLLLLLLLK..",
+        "..KLLLKKLLLKKLLLLLLLLLLLLLLLLK..",
+        ".KLLLLLLLLLLLLLLLLLLLLLLLLLLLLK.",
+        "KLLLLMLLLLLMLLLLLLLLLLLLLLLLLLK.",
+        "KKLLLLLLLLLLLLLLLLLLLLLLLLLLLLK.",
+        ".KLLLLLLLLLLLLLLLLLLLLLLLLLLLLK.",
+        "..KLLLLLLLLLLLLLLLLLLLLLLLLLLLLK",
+        "..KLLLLLLLLLLLLLLLLLLLLLLLLLLLLK",
+        "..KLLLLLLLLLLLLLLLLLLLLLLLLLLLLK",
+        "..KLLLLLLLLLLLLLLLLLLLLLLLLLLLLK",
+        "..KLLLLKLLLLLKLLLLLKLLLLLKLLLLK.",
+        "...KLLK.KLLLK.KLLLK.KLLLK.KLLK..",
+        "....KK...KKK...KKK...KKK...KK...",
     ])
 
     static let halo = PixelBuffer(sprite: [
