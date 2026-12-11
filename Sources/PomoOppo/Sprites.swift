@@ -189,12 +189,6 @@ enum Sprites {
         "KMMMK",
     ])
 
-    static let flower = PixelBuffer(sprite: [
-        ".M.",
-        "MKM",
-        ".M.",
-    ])
-
 
 
     // MARK: UI

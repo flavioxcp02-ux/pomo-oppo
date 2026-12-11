@@ -11,7 +11,7 @@
       "hero.title": "TU COMPAÑERO DE ESTUDIO 8-BIT",
       "hero.text": "Pomo Oppo es un temporizador pomodoro para la barra de menú de tu Mac. Oppo, una zarigüeya pixel art, trabaja a tu lado mientras estudiás o trabajás… y si no llegás a tu meta del día, algo terrible le pasa. (Tranqui: siempre está bien.)",
       "demo.start": "EMPEZAR", "demo.pause": "PAUSAR",
-      "demo.note": "Probalo: así trabaja Oppo mientras vos te concentrás.",
+      "demo.note": "Tocá EMPEZAR y Oppo se pone a trabajar con vos.",
       "hero.cta": "DESCARGAR GRATIS",
       "hero.meta": "Gratis · macOS 13+ · Apple Silicon e Intel",
       "how.title": "CÓMO FUNCIONA",
@@ -51,7 +51,7 @@
       "hero.title": "YOUR 8-BIT STUDY BUDDY",
       "hero.text": "Pomo Oppo is a Pomodoro timer for your Mac's menu bar. Oppo, a pixel-art opossum, works right next to you while you study or work… and if you miss your daily goal, something terrible happens to it. (Relax: it's always fine.)",
       "demo.start": "START", "demo.pause": "PAUSE",
-      "demo.note": "Try it: this is Oppo working while you focus.",
+      "demo.note": "Press START and Oppo gets to work with you.",
       "hero.cta": "DOWNLOAD FREE",
       "hero.meta": "Free · macOS 13+ · Apple Silicon & Intel",
       "how.title": "HOW IT WORKS",
@@ -289,7 +289,7 @@
   }
 
   // The hero's demo timer.
-  let demoLeft = 25 * 60, demoRunning = true, demoTimer = null;
+  let demoLeft = 25 * 60, demoRunning = false, demoTimer = null;  // Oppo waits until the visitor presses START
   function demoTick() {
     if (demoRunning && demoLeft > 0) demoLeft--;
     const el = document.getElementById("demo-time");
@@ -330,7 +330,7 @@
   }
 
   // ---------- Start ----------
-  const hero = addScene(document.getElementById("hero-scene"), "focus");
+  const hero = addScene(document.getElementById("hero-scene"), "idle");
   const drama = addScene(document.getElementById("drama-scene"), "idle");
   document.querySelectorAll("canvas.scene[data-scene]").forEach((c) => {
     if (c !== hero.canvas && c !== drama.canvas) addScene(c, c.dataset.scene);
@@ -340,6 +340,7 @@
   applyPalette(palette);
   applyLang();
 
+  demoTick();  // shows 25:00 right away
   demoTimer = setInterval(demoTick, 1000);
   document.getElementById("demo-start").addEventListener("click", () => {
     if (demoLeft === 0) demoLeft = 25 * 60;

@@ -88,7 +88,6 @@ enum SceneBuilder {
             let body = standing(animal, eyes: .dead, tongue: true, legs: 6).flippedVertically()
             let twitch = frame % 15 == 0 ? 1 : 0
             a.draw(body, at: palX - (animal == .mouse ? 2 : 0), tableY - body.height - twitch)
-            a.draw(Sprites.flower, at: palX + 16, tableY - body.height + 7)
 
         case .drama(.playDead, revealed: true):
             pal(&a, animal, eyes: .wink, dy: (frame / 8) % 2, swish: swish)
