@@ -4,6 +4,8 @@ A free, tiny 8-bit Pomodoro timer for your Mac's menu bar, with a pixel-art opos
 
 Set a daily focus goal. If you haven't reached it by your check time, something *terrible* happens to Oppo… and then it turns out Oppo is fine. Opossums play dead, after all.
 
+**[⬇ Download the latest version](https://github.com/flavioxcp02-ux/pomo-oppo/releases/latest)** · free · macOS 13+ · Apple Silicon & Intel
+
 <p>
   <img src="docs/screenshots/ui-light-timer.png" width="250" alt="Timer in the light OPPO palette">
   <img src="docs/screenshots/ui-dark-timer.png" width="250" alt="Timer in the dark NIGHT palette">
@@ -50,8 +52,8 @@ If you'd rather not trust a downloaded app, build it from source. Apps you build
 
 ```sh
 xcode-select --install          # once, if you don't have the command line tools
-git clone <this repository>
-cd <repository folder>
+git clone https://github.com/flavioxcp02-ux/pomo-oppo.git
+cd pomo-oppo
 ./build.sh --install            # builds and copies it to /Applications
 ```
 
@@ -68,7 +70,8 @@ cd <repository folder>
 - All the art is code: sprites are text in `Sources/PomoOppo/Sprites.swift` (one character = one pixel), scenes are put together in `Scene.swift`.
 - `swift build && .build/debug/PomoOppo --selftest` simulates days of progress in throwaway storage and checks every unlock, streak and skip rule.
 - `.build/debug/PomoOppo --snapshot <folder>` renders every scene and screen to PNGs, handy when drawing.
-- Code map: `TimerEngine.swift` (timer, goals, unlocks), `Views.swift` + `PixelControls.swift` (UI), `PixelFont.swift` (the font), `Chiptune.swift` (sounds, synthesized as square waves), `Animals.swift` (pals).
+- `.build/debug/PomoOppo --sounds <folder>` writes every sound effect as a .wav file.
+- Code map: `TimerEngine.swift` (timer, goals, unlocks), `Views.swift` + `PixelControls.swift` (UI), `PixelFont.swift` (the font), `Chiptune.swift` (sounds, synthesized as square waves), `Animals.swift` (pals), `Links.swift` (author contact and the support link).
 
 ## How this was made
 
