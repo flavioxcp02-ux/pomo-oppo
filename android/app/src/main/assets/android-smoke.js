@@ -49,10 +49,10 @@
     e.endDate = new Date(Date.now() + 20000);
     e.remaining = 20;
     e.saveToday();
+    const before = e.today.pomodoros, pauses = window.__android.pauseCount();
     log("BACKGROUND");
-    const before = e.today.pomodoros;
-    while (!document.hidden) await wait(200);
-    while (document.hidden) await wait(200);  // the script brings the app back after the alarm
+    // Page timers sleep while the app is in the background; wait until it has been away and come back.
+    while (window.__android.pauseCount() === pauses || window.__android.isBackground()) await wait(200);
     await wait(1500);
     check(e.today.pomodoros === before + 1, "the pomodoro finished while the app was in the background", `${before} -> ${e.today.pomodoros}`);
     check(text().includes("POMODORO DONE"), "back in the app, the 'pomodoro done' screen shows", text().slice(0, 200));

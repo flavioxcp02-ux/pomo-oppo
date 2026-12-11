@@ -40,6 +40,9 @@
 
   const cap = (s) => s[0] + s.slice(1).toLowerCase();
   let lastPlan = "";
+  // Whether the app is in the background. Android tells us (MainActivity's onPause/onResume): older WebViews
+  // don't reliably update document.hidden when the app comes back.
+  let background = false, pauses = 0;
   function sync() {
     const e = engine, now = Date.now();
     const name = cap(e.animal.name);
@@ -52,7 +55,7 @@
     const willMeetGoal = running && e.phase === "focus" && endAt <= deadline && e.today.focusSeconds + e.remaining >= e.goalSeconds;
     const deadlineAt = !e.goalReached && !e.today.dramaShown && !willMeetGoal && deadline > now ? deadline : 0;
     const plan = JSON.stringify({
-      background: document.hidden,
+      background,
       running: !!running,
       endAt,
       // For the home-screen widget.
@@ -115,15 +118,16 @@
   // ---------- The phone's life cycle (called by MainActivity) ----------
 
   window.__android = {
-    paused: () => { engine.saveToday(); lastPlan = ""; sync(); },
-    resumed: () => { engine.tick(); lastPlan = ""; sync(); push(); },
+    paused: () => { background = true; pauses++; engine.saveToday(); lastPlan = ""; sync(); },
+    resumed: () => { background = false; engine.tick(); lastPlan = ""; sync(); push(); },
+    isBackground: () => background,
+    pauseCount: () => pauses,
     themeChanged: () => push(),
     back: () => {
       if (overlay === "end") { engine.dismissEndPopup(false); push(); return true; }
       return window.__back ? window.__back() : false;
     },
   };
-  document.addEventListener("visibilitychange", () => (document.hidden ? window.__android.paused() : window.__android.resumed()));
 
   // The 8-bit screens are drawn for a 300-pixel-wide pop-over; on a phone they're scaled up to fill the width.
   function fit() {
