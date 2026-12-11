@@ -19,6 +19,7 @@ enum Promo {
 
     static func select(_ name: String) {
         hype = false
+        labels = nil
         switch name {
         case "productive":
             shots = productiveShots; cues = productiveCues; duration = 29.5; musicFrom = 0
@@ -28,6 +29,8 @@ enum Promo {
             shots = reasonsShots; cues = reasonsCues; duration = 20.5; musicFrom = 0; hype = true
         case "ai":
             shots = aiShots; cues = aiCues; duration = 18; musicFrom = 0; hype = true
+        case "ad":
+            shots = adShots; cues = adCues; duration = 30; musicFrom = 0; hype = true; labels = adLabels
         default:
             shots = dramaShots; cues = dramaCues; duration = 26; musicFrom = 7.2
         }
@@ -343,6 +346,110 @@ enum Promo {
         (9.9, .complete), (11.8, .unlock), (14.0, .goal), (15.6, .cycle),
     ] + (0..<10).map { (14.0 + Double($0) * 0.15, Sfx.click) }
 
+    // MARK: The 30-second ad (pixel art, readable text)
+
+    /// Smooth, readable text drawn on top of the pixel art at full resolution (1080x1920).
+    struct Label {
+        var text: String
+        var y: CGFloat          // top of the text, in video pixels
+        var size: CGFloat
+        var start: Double       // when it appears (it pops in)
+        var heavy = true        // headlines are heavy with a soft shadow; the rest semibold
+    }
+
+    /// The readable text layer for the current cut, as a function of global time (nil: pixel text only).
+    static var labels: ((Double) -> [Label])? = nil
+
+    /// A pop-up box in pixels; its words come from the text layer.
+    static func popupBox(on c: inout PixelBuffer) {
+        let w = 112, h = 22, x = (W - w) / 2, y = 96
+        c.fill(x, y, w, h, .ink)
+        c.fill(x + 1, y + 1, w - 2, h - 2, .paper)
+        c.fill(x + 2, y + h, w - 2, 1, .mid)
+    }
+
+    static let adShots: [Shot] = [
+        Shot(start: 0, end: 3, flash: 0.1) { local, t, c in
+            closeUp(.idle, .opossum, t, scale: local < 0.12 ? 3 : 4, centerX: 30, on: &c)
+        },
+        Shot(start: 3, end: 6.5) { _, t, c in scene(.idle, .opossum, t, on: &c) },
+        Shot(start: 6.5, end: 10.5) { _, t, c in scene(.focus, .opossum, t, on: &c) },
+        Shot(start: 10.5, end: 13.5) { local, t, c in
+            scene(.focus, .opossum, t, on: &c)
+            if local > 0.3 { popupBox(on: &c) }
+        },
+        Shot(start: 13.5, end: 16.5) { _, t, c in scene(.rest, .opossum, t, on: &c) },
+        Shot(start: 16.5, end: 19.5) { _, t, c in scene(.celebrate, .opossum, t, on: &c) },
+        Shot(start: 19.5, end: 21.7, flash: 0.1, shakeFrom: 0.5) { local, t, c in
+            if local > 0.5 { scene(.drama(.playDead, revealed: false), .opossum, t, on: &c) }
+            else { scene(.idle, .opossum, t, on: &c) }
+        },
+        Shot(start: 21.7, end: 24.0) { local, t, c in
+            closeUp(.drama(.playDead, revealed: true), .opossum, t, scale: local < 0.12 ? 2 : 3, centerX: 32, on: &c)
+        },
+        Shot(start: 24.0, end: 26.4, flash: 0.08) { local, t, c in
+            let pals: [Animal] = [.raccoon, .fox, .mouse]
+            scene(.idle, pals[min(2, Int(local / 0.8))], t, on: &c)
+        },
+        Shot(start: 26.4, end: 27.9, theme: { local in palettes[Int(local / 0.13) % palettes.count] }) { local, t, c in
+            scene(.focus, .opossum, t, dark: palettes[Int(local / 0.13) % palettes.count].isDark, on: &c)
+        },
+        Shot(start: 27.9, end: 30, flash: 0.08) { local, t, c in
+            scene(.celebrate, .opossum, t, on: &c)
+            let logo = Sprites.silhouette.scaled(2)
+            c.draw(logo, at: (W - logo.width) / 2, 18 - (local < 0.12 ? 4 : 0))
+        },
+    ]
+
+    static func adLabels(_ t: Double) -> [Label] {
+        func head(_ s: String, _ at: Double, y: CGFloat = 250, size: CGFloat = 104) -> Label { Label(text: s, y: y, size: size, start: at) }
+        func sub(_ s: String, _ at: Double, y: CGFloat = 420) -> Label { Label(text: s, y: y, size: 64, start: at, heavy: false) }
+        func clock(_ seconds: Double) -> Label {
+            let s = Int(seconds.rounded(.up))
+            return Label(text: String(format: "%02d:%02d", s / 60, s % 60), y: 1350, size: 120, start: 0)
+        }
+        switch t {
+        case ..<3:
+            return [head("¿Te cuesta concentrarte?", 0.15, y: 280, size: 116)]
+        case ..<6.5:
+            return [head("Conocé a Oppo", 3.0), sub("una zarigüeya pixel art que vive en la barra de menú de tu Mac", 3.5, y: 400)]
+        case ..<10.5:
+            return [head("Iniciá un pomodoro", 6.5), sub("y Oppo trabaja con vos", 7.0),
+                    clock(max(0, 25 * 60 * (1 - (t - 6.5) / 4)))]
+        case ..<13.5:
+            var l = [head("Te avisa cuando termina", 10.5), sub("con un sonidito y un aviso", 11.0, y: 560)]
+            if t > 10.8 { l.append(Label(text: "¡Pomodoro terminado!", y: 822, size: 54, start: 10.8)) }
+            if Int((t - 10.5) * 4) % 2 == 0 || t > 11.5 { l.append(clock(0)) }
+            return l
+        case ..<16.5:
+            return [head("Descansá", 13.5), sub("Oppo también se toma su siestita", 14.0)]
+        case ..<19.5:
+            return [head("Cumplí tu meta del día", 16.5), sub("y Oppo lo festeja con vos", 17.0, y: 560)]
+        case ..<21.7:
+            return [head("¿Y si no la cumplís?", 19.5), sub("Oppo no lo soporta…", 20.0, y: 560)]
+        case ..<24.0:
+            return [head("¡Tranqui! Se hace el muerto", 21.7), sub("es una zarigüeya, ¿qué esperabas?", 22.2, y: 560)]
+        case ..<26.4:
+            let pals: [Animal] = [.raccoon, .fox, .mouse]
+            let a = pals[min(2, Int((t - 24.0) / 0.8))]
+            return [head("Desbloqueá amigos", 24.0), sub("manteniendo tu racha", 24.4, y: 560),
+                    Label(text: a.name.capitalized, y: 1350, size: 90, start: 24.0 + Double(min(2, Int((t - 24.0) / 0.8))) * 0.8)]
+        case ..<27.9:
+            return [head("12 paletas de colores", 26.4)]
+        default:
+            var l = [Label(text: "Pomo Oppo", y: 420, size: 120, start: 27.9),
+                     Label(text: "Gratis para Mac", y: 580, size: 60, start: 28.1, heavy: false)]
+            if Int((t - 27.9) * 3) % 3 != 2 { l.append(Label(text: "Link en la bio", y: 1350, size: 78, start: 28.3)) }
+            return l
+        }
+    }
+
+    static let adCues: [(Double, Sfx)] = [
+        (0.0, .start), (3.0, .reveal), (6.5, .start), (10.8, .complete), (13.5, .click),
+        (16.5, .goal), (20.0, .drama), (21.7, .reveal), (24.0, .unlock), (24.8, .click), (25.6, .click),
+        (27.9, .cycle),
+    ] + (0..<11).map { (26.4 + Double($0) * 0.13, Sfx.click) }
+
     // MARK: Drawing helpers
 
     /// Centered lines, spaced a bit wider than in the app so accents have room.
@@ -463,25 +570,12 @@ enum Promo {
         let frames = Int(duration * Double(fps))
         for f in 0..<frames {
             while !input.isReadyForMoreMediaData { Thread.sleep(forTimeInterval: 0.002) }
-            let (canvas, theme) = frame(at: Double(f) / Double(fps))
             var pb: CVPixelBuffer?
             CVPixelBufferPoolCreatePixelBuffer(nil, adaptor.pixelBufferPool!, &pb)
             guard let buffer = pb else { continue }
             CVPixelBufferLockBaseAddress(buffer, [])
             let base = CVPixelBufferGetBaseAddress(buffer)!.assumingMemoryBound(to: UInt8.self)
-            let stride = CVPixelBufferGetBytesPerRow(buffer)
-            let paper = theme.rgb(.paper)
-            for y in 0..<H {
-                let row = base + y * S * stride
-                for x in 0..<W {
-                    let c = canvas[x, y].map(theme.rgb) ?? paper
-                    for k in 0..<S {
-                        let p = row + (x * S + k) * 4
-                        p[0] = c.b; p[1] = c.g; p[2] = c.r; p[3] = 255
-                    }
-                }
-                for k in 1..<S { memcpy(row + k * stride, row, outW * 4) }
-            }
+            render(at: Double(f) / Double(fps), into: base, stride: CVPixelBufferGetBytesPerRow(buffer))
             CVPixelBufferUnlockBaseAddress(buffer, [])
             adaptor.append(buffer, withPresentationTime: CMTime(value: CMTimeValue(f), timescale: CMTimeScale(fps)))
             if f % 150 == 0 { print("  frame \(f)/\(frames)") }
@@ -490,6 +584,73 @@ enum Promo {
         let done = DispatchSemaphore(value: 0)
         writer.finishWriting { done.signal() }
         done.wait()
+    }
+
+    /// One full-size BGRA frame: the pixel canvas scaled up, then the readable text layer.
+    static func render(at t: Double, into base: UnsafeMutablePointer<UInt8>, stride: Int) {
+        let outW = W * S, outH = H * S
+        let (canvas, theme) = frame(at: t)
+        let paper = theme.rgb(.paper)
+        for y in 0..<H {
+            let row = base + y * S * stride
+            for x in 0..<W {
+                let c = canvas[x, y].map(theme.rgb) ?? paper
+                for k in 0..<S {
+                    let p = row + (x * S + k) * 4
+                    p[0] = c.b; p[1] = c.g; p[2] = c.r; p[3] = 255
+                }
+            }
+            for k in 1..<S { memcpy(row + k * stride, row, outW * 4) }
+        }
+        guard let labels, let ctx = CGContext(
+            data: base, width: outW, height: outH, bitsPerComponent: 8, bytesPerRow: stride,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!,
+            bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+        ) else { return }
+        ctx.translateBy(x: 0, y: CGFloat(outH))
+        ctx.scaleBy(x: 1, y: -1)
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: true)
+        func color(_ tone: Tone, _ alpha: CGFloat) -> NSColor {
+            let c = theme.rgb(tone)
+            return NSColor(srgbRed: CGFloat(c.r) / 255, green: CGFloat(c.g) / 255, blue: CGFloat(c.b) / 255, alpha: alpha)
+        }
+        for l in labels(t) where t >= l.start {
+            let p = min(1, (t - l.start) / 0.15)
+            let ease = 1 - pow(1 - p, 3)  // pops up into place
+            var font = NSFont.systemFont(ofSize: l.size, weight: l.heavy ? .heavy : .semibold)
+            if let d = font.fontDescriptor.withDesign(.rounded), let f = NSFont(descriptor: d, size: l.size) { font = f }
+            let para = NSMutableParagraphStyle()
+            para.alignment = .center
+            para.lineHeightMultiple = 0.95
+            let rect = CGRect(x: 70, y: l.y + CGFloat(1 - ease) * 40, width: CGFloat(outW) - 140, height: 900)
+            func draw(_ tone: Tone, _ offset: CGFloat) {
+                NSAttributedString(string: l.text, attributes: [
+                    .font: font, .paragraphStyle: para, .foregroundColor: color(tone, CGFloat(ease)),
+                ]).draw(with: rect.offsetBy(dx: offset * 0.6, dy: offset), options: .usesLineFragmentOrigin)
+            }
+            if l.heavy { draw(.mid, max(5, l.size * 0.07)) }
+            draw(.ink, 0)
+        }
+        NSGraphicsContext.restoreGraphicsState()
+    }
+
+    /// Full-size frames as PNGs (with the text layer), to check a cut.
+    static func fullStills(_ dir: URL, every step: Double) {
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let outW = W * S, outH = H * S
+        var t = 0.5
+        while t < duration {
+            let data = UnsafeMutablePointer<UInt8>.allocate(capacity: outW * outH * 4)
+            render(at: t, into: data, stride: outW * 4)
+            let ctx = CGContext(data: data, width: outW, height: outH, bitsPerComponent: 8, bytesPerRow: outW * 4,
+                                space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)!
+            let rep = NSBitmapImageRep(cgImage: ctx.makeImage()!)
+            try? rep.representation(using: .png, properties: [:])?.write(to: dir.appendingPathComponent(String(format: "t%04.1f.png", t)))
+            data.deallocate()
+            t += step
+        }
     }
 
     // MARK: Audio
