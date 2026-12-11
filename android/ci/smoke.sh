@@ -14,7 +14,7 @@ adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS 2>/dev/null || tru
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard 2>/dev/null || true
 adb logcat -c
-adb shell am start -W -n $PKG/.MainActivity --ez smoke true
+adb shell am start -W -n $PKG/app.pomooppo.MainActivity --ez smoke true
 
 seen=""
 deadline=$((SECONDS + 300))
@@ -41,7 +41,7 @@ while [ $SECONDS -lt $deadline ]; do
     adb shell cmd statusbar expand-notifications; sleep 2
     adb exec-out screencap -p > "$OUT/07-notification.png"
     adb shell cmd statusbar collapse; sleep 1
-    adb shell am start -n $PKG/.MainActivity   # tap back in
+    adb shell am start -n $PKG/app.pomooppo.MainActivity   # tap back in
   fi
   if echo "$log" | grep -q "SMOKE DONE"; then
     echo "$log" | sed 's/.*SMOKE /SMOKE /' > "$OUT/report.txt"
