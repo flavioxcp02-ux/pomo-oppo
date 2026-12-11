@@ -48,7 +48,7 @@ final class TimerEngine: ObservableObject {
     /// Shows a small always-on-top window (and repeats the sound) when a session ends.
     @Published var endPopup: Bool { didSet { save(endPopup, "endPopup") } }
     @Published var soundsOn: Bool { didSet { save(soundsOn, "soundsOn") } }
-    /// "auto" (OPPO by day, NIGHT when macOS is dark) or a palette id from `Theme.all`.
+    /// "auto" (OPPO by day, COAL when macOS is dark) or a palette id from `Theme.all`.
     @Published var paletteID: String { didSet { save(paletteID, "paletteID") } }
     /// Unlocks every pal for previewing (real progress is untouched) and shows animation previews.
     @Published var devMode: Bool {
@@ -108,7 +108,7 @@ final class TimerEngine: ObservableObject {
         autoStartNext = defaults.bool(forKey: "autoStartNext")
         endPopup = defaults.bool(forKey: "endPopup")
         soundsOn = defaults.bool(forKey: "soundsOn")
-        let legacy = ["light": "oppo", "dark": "night"][defaults.string(forKey: "themeMode") ?? ""]
+        let legacy = ["light": "oppo", "dark": "coal"][defaults.string(forKey: "themeMode") ?? ""]
         paletteID = defaults.string(forKey: "paletteID") ?? legacy ?? "auto"
         devMode = defaults.bool(forKey: "devMode")
         onboarded = defaults.bool(forKey: "onboarded")

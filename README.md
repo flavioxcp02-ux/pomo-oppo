@@ -8,7 +8,7 @@ Set a daily focus goal. If you haven't reached it by your check time, something 
 
 <p>
   <img src="docs/screenshots/ui-light-timer.png" width="250" alt="Timer in the light OPPO palette">
-  <img src="docs/screenshots/ui-dark-timer.png" width="250" alt="Timer in the dark NIGHT palette">
+  <img src="docs/screenshots/ui-dark-timer.png" width="250" alt="Timer in the dark COAL palette">
   <img src="docs/screenshots/ui-stone-timer.png" width="250" alt="Timer in the grayscale STONE palette">
 </p>
 
@@ -21,7 +21,7 @@ Set a daily focus goal. If you haven't reached it by your check time, something 
 - **The drama.** Miss your daily goal by check time and Oppo ends up belly-up, legs in the air. Then the reveal: opossums play dead, Oppo is fine!
 - **Weekly stats.** Bar chart with your goal line, totals, daily average and best streak.
 - **Unlockable pals.** Progress shows in PALS (e.g. 7/10): Rocco the Raccoon (10 pomodoros), Fenn the Fox (goal hit on 3 days) and Nibbles the Mouse (5-day streak).
-- **Fully 8-bit.** A hand-made pixel font, chiptune sound effects and strict 3-color palettes: OPPO, NIGHT, MINT, LAVENDER, CANDY, MATCHA, POCKET, STONE, OCEAN, COCOA, SUNSET and COAL. AUTO follows your Mac's light or dark mode.
+- **Fully 8-bit.** A hand-made pixel font, chiptune sound effects and strict 3-color palettes: OPPO, COAL, MINT, LAVENDER, CANDY, MATCHA, POCKET, STONE, OCEAN, COCOA, SUNSET and PLUM. AUTO follows your light or dark mode (OPPO by day, COAL at night).
 - **Private.** No accounts, no network, no tracking. Your history stays on your Mac.
 
 <p>

@@ -80,7 +80,7 @@
 
     e.set({ paletteID: "night" });
     await wait(600);
-    await shot("11-night");
+    await shot("11-plum");
     e.set({ paletteID: "auto" });
 
     const saved = JSON.parse(N.load() || "{}");

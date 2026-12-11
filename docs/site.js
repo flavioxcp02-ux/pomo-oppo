@@ -172,7 +172,7 @@
   // ---------- Palettes ----------
   const PAL = Object.fromEntries(D.palettes.map((p) => [p.id, p]));
   let palette = PAL[localStorage.getItem("palette")] ||
-    (matchMedia("(prefers-color-scheme: dark)").matches ? PAL.night : PAL.oppo);
+    (matchMedia("(prefers-color-scheme: dark)").matches ? PAL.coal : PAL.oppo);
 
   const lum = (hex) => {
     const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)

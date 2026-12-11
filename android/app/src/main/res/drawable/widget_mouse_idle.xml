@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- mouse (idle) for the home-screen widget, generated from the app's own art. -->
+<!-- mouse (idle) for the home-screen widget, generated from the app's own art by android/make-widget-art.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="192dp" android:height="96dp"
     android:viewportWidth="64" android:viewportHeight="32">
     <path android:fillColor="#FFA44A3F" android:pathData="M25,11h4v1h-4zM32,11h4v1h-4zM24,12h1v1h-1zM29,12h1v1h-1zM31,12h1v1h-1zM36,12h8v1h-8zM24,13h1v1h-1zM29,13h1v1h-1zM31,13h1v1h-1zM36,13h1v1h-1zM45,13h2v1h-2zM24,14h1v1h-1zM29,14h3v1h-3zM36,14h1v1h-1zM48,14h1v1h-1zM25,15h1v1h-1zM28,15h1v1h-1zM32,15h1v1h-1zM35,15h1v1h-1zM49,15h1v1h-1zM25,16h2v1h-2zM49,16h1v1h-1zM24,17h1v1h-1zM49,17h1v1h-1zM23,18h1v1h-1zM27,18h2v1h-2zM31,18h2v1h-2zM49,18h1v1h-1zM23,19h1v1h-1zM49,19h1v1h-1zM22,20h1v1h-1zM49,20h1v1h-1zM21,21h1v1h-1zM48,21h1v1h-1zM22,22h3v1h-3zM47,22h1v1h-1zM25,23h8v1h-8zM46,23h2v1h-2zM32,24h14v1h-14zM2,27h60v1h-60z"/>

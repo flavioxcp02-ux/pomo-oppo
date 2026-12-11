@@ -237,7 +237,7 @@ if let i = args.firstIndex(of: "--snapshot") {
     // Whole screens, rendered through SwiftUI.
     MainActor.assumeIsolated {
         let engine = TimerEngine.shared
-        for (tname, mode) in [("light", "oppo"), ("dark", "night"), ("stone", "stone"), ("coal", "coal")] {
+        for (tname, mode) in [("light", "oppo"), ("dark", "coal"), ("stone", "stone"), ("plum", "night")] {
             engine.paletteID = mode
             engine.devMode = false
             let views: [(String, AnyView)] = [

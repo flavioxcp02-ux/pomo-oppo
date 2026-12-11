@@ -92,7 +92,7 @@ exports.run = async ({ dir, engine, popover, getEnd, getDrama, tray, trayImage, 
     // Palettes and pals.
     engine.set({ paletteID: "night" });
     await wait(600);
-    await shot(popover, "10-night-palette");
+    await shot(popover, "10-plum-palette");
     engine.set({ devMode: true });
     await js(popover, "window.__smoke.setTab('pals')");
     await wait(800);

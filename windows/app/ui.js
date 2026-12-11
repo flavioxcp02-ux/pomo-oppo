@@ -142,7 +142,7 @@
   let palette = D.palettes[0];
   function resolvePalette() {
     const id = S.settings.paletteID;
-    return D.palettes.find((p) => p.id === id) || D.palettes.find((p) => p.id === (S.systemDark ? "night" : "oppo"));
+    return D.palettes.find((p) => p.id === id) || D.palettes.find((p) => p.id === (S.systemDark ? "coal" : "oppo"));
   }
   function applyPalette() {
     const p = resolvePalette();
