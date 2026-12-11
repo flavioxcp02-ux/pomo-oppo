@@ -171,8 +171,13 @@
 
   // ---------- Palettes ----------
   const PAL = Object.fromEntries(D.palettes.map((p) => [p.id, p]));
-  let palette = PAL[localStorage.getItem("palette")] ||
-    (matchMedia("(prefers-color-scheme: dark)").matches ? PAL.coal : PAL.oppo);
+  // Samsung Internet's dark mode recolors light pages (and ignores color-scheme in many versions), so there the
+  // page itself always wears COAL; a light palette picked below recolors only Oppo's drawings, which it leaves alone.
+  const SAMSUNG = /SamsungBrowser/i.test(navigator.userAgent);
+  // Only a palette the visitor picked is remembered (older versions saved whatever was showing, as "palette").
+  let palette = PAL[localStorage.getItem("palettePick")] ||
+    (SAMSUNG || matchMedia("(prefers-color-scheme: dark)").matches ? PAL.coal : PAL.oppo);
+  let page = palette;  // the palette of the page around the drawings
 
   const lum = (hex) => {
     const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -181,9 +186,10 @@
   };
   const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
-  function applyPalette(p) {
-    palette = p;
-    localStorage.setItem("palette", p.id);
+  function applyPalette(chosen, picked = false) {
+    palette = chosen;
+    if (picked) localStorage.setItem("palettePick", chosen.id);
+    const p = (page = SAMSUNG && !chosen.dark ? PAL.coal : chosen);
     const s = document.documentElement.style;
     s.setProperty("--p", p.p); s.setProperty("--m", p.m); s.setProperty("--k", p.k);
     s.setProperty("--sub", contrast(p.m, p.p) >= 4.5 ? p.m : p.k);
@@ -196,7 +202,7 @@
     const scheme = p.dark ? "only dark" : "only light";
     document.querySelector('meta[name="color-scheme"]').content = scheme;
     document.documentElement.style.colorScheme = scheme;
-    document.querySelectorAll(".swatch").forEach((b) => b.setAttribute("aria-checked", b.dataset.id === p.id));
+    document.querySelectorAll(".swatch").forEach((b) => b.setAttribute("aria-checked", b.dataset.id === chosen.id));
     colorCache.clear();
     drawLogo();
     scenes.forEach(drawScene);
@@ -271,7 +277,8 @@
     const px = f.frames[s.frame % f.frames.length];
     // The page's background shows through around the art instead of the palette's paper color: if a browser
     // recolors the page anyway, Oppo doesn't end up in a cream box. (Paper inside the art, like Oppo's face, stays.)
-    const around = backdrop(f, s.frame % f.frames.length);
+    // On a page of another palette (Samsung Internet showing a light one) the drawing keeps its own paper.
+    const around = page === palette ? backdrop(f, s.frame % f.frames.length) : new Uint8Array(px.length);
     const bg = rgbOf(1);
     for (let i = 0; i < px.length; i++) {
       if (around[i]) continue;  // stays transparent
@@ -299,11 +306,30 @@
     const ctx = c.getContext("2d");
     const data = decode(px, w * h);
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = palette.k;
+    ctx.fillStyle = page.k;
     for (let i = 0; i < data.length; i++) if (data[i]) ctx.fillRect(i % w, Math.floor(i / w), 1, 1);
   }
 
   // ---------- Page pieces ----------
+  /**
+   * Draws the page's lines and frames (header and footer lines, cards, outlined buttons, the chosen palette) as
+   * inline SVG instead of CSS borders: browser dark modes (Samsung Internet's) dim borders but leave SVG alone.
+   */
+  function addFrames(root = document) {
+    const NS = "http://www.w3.org/2000/svg";
+    const make = (el, kind) => {
+      if (el.querySelector(":scope > svg.frame")) return;
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("class", "frame " + kind);
+      svg.setAttribute("aria-hidden", "true");
+      const r = document.createElementNS(NS, "rect");
+      r.setAttribute("width", "100%"); r.setAttribute("height", "100%");
+      svg.appendChild(r);
+      el.appendChild(svg);
+    };
+    root.querySelectorAll(".card, #downloads .btn, .swatch").forEach((el) => make(el, "box"));
+    root.querySelectorAll(".bar, footer").forEach((el) => make(el, el.tagName === "FOOTER" ? "top" : "bottom"));
+  }
   function buildPals() {
     const root = document.getElementById("pals");
     root.innerHTML = "";
@@ -316,6 +342,7 @@
       root.append(card);
       addScene(card.querySelector("canvas"), p.id === "opossum" ? "idle" : "pal-" + p.id);
     }
+    addFrames();
   }
 
   function buildSwatches() {
@@ -326,9 +353,10 @@
       b.setAttribute("role", "radio");
       b.innerHTML = `<span class="chips" style="background:${p.k}"><i style="background:${p.k}"></i><i style="background:${p.m}"></i><i style="background:${p.p}"></i></span>
         <span class="px" data-px="${p.name}" data-scale="2"></span>`;
-      b.addEventListener("click", () => applyPalette(p));
+      b.addEventListener("click", () => applyPalette(p, true));
       root.append(b);
     }
+    addFrames();
   }
 
   // The hero's demo timer.
@@ -380,6 +408,7 @@
   });
   buildPals();
   buildSwatches();
+  addFrames();
   applyPalette(palette);
   applyLang();
 

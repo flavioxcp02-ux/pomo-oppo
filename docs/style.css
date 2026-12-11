@@ -32,7 +32,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--m); outline-off
   display: flex; align-items: center; justify-content: space-between;
   padding: 14px clamp(16px, 4vw, 40px);
   background: var(--p);
-  border-bottom: var(--u) solid var(--k);
+  border-bottom: var(--u) solid transparent;  /* drawn by svg.frame (see site.js addFrames) */
 }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
 #logo { width: 54px; height: 30px; }
@@ -78,7 +78,7 @@ p { margin: 0 auto 16px; max-width: 62ch; }
 
 /* Cards */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; margin-top: 28px; }
-.card { padding: 18px; border: var(--u) solid var(--k); text-align: center; }
+.card { position: relative; padding: 18px; border: var(--u) solid transparent; text-align: center; }
 .card p { font-size: 15px; }
 .pals .card .scene { max-width: 240px; }
 .card .req { color: var(--sub); font-size: 14px; }
@@ -91,9 +91,9 @@ p { margin: 0 auto 16px; max-width: 62ch; }
 .swatch {
   display: flex; flex-direction: column; align-items: center; gap: 8px;
   padding: 10px; background: none; cursor: pointer; color: var(--k);
-  border: var(--u) solid transparent;
+  position: relative; border: var(--u) solid transparent;
 }
-.swatch[aria-checked="true"] { border-color: var(--k); }
+.swatch:not([aria-checked="true"]) > .frame { display: none; }
 .swatch .chips { display: flex; padding: 3px; }
 .swatch .chips i { width: 18px; height: 14px; display: block; }
 
@@ -103,7 +103,7 @@ p { margin: 0 auto 16px; max-width: 62ch; }
 .steps li::marker { color: var(--m); font-weight: bold; }
 
 /* Footer */
-footer { text-align: center; padding: 48px 20px 64px; border-top: var(--u) solid var(--k); margin-top: 48px; }
+footer { position: relative; text-align: center; padding: 48px 20px 64px; border-top: var(--u) solid transparent; margin-top: 48px; }
 footer p { margin-bottom: 8px; }
 footer .links { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
@@ -117,7 +117,19 @@ footer .links { display: flex; gap: 10px; justify-content: center; flex-wrap: wr
 /* Downloads for Mac and Windows: the visitor's own system comes first and is filled in. */
 .ctaTitle { margin: 0 auto 16px; display: flex; justify-content: center; }
 .downloads { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
-.downloads .btn.other { background: transparent; color: var(--k); box-shadow: inset 0 0 0 var(--u) var(--k); }
+.downloads .btn { position: relative; }
+.downloads .btn.other { background: transparent; color: var(--k); box-shadow: none; }
+.downloads .btn:not(.other) > .frame { display: none; }
 .installs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 40px; text-align: left; margin-top: 12px; }
 .installs h3 { margin: 18px 0 0; display: flex; justify-content: flex-start; padding-left: 1.6em; }
 .installs .steps { margin-top: 14px; }
+
+/* Lines and frames, drawn as SVG over the transparent borders so browser dark modes don't dim them. */
+svg.frame { position: absolute; pointer-events: none; overflow: hidden; }
+svg.frame.box { inset: calc(-1 * var(--u)); width: calc(100% + 2 * var(--u)); height: calc(100% + 2 * var(--u)); }
+.downloads .btn > svg.frame.box { inset: 0; width: 100%; height: 100%; }
+svg.frame.box rect { fill: none; stroke: var(--k); stroke-width: calc(2 * var(--u)); }
+svg.frame.bottom, svg.frame.top { left: 0; width: 100%; height: var(--u); }
+svg.frame.bottom { bottom: calc(-1 * var(--u)); }
+svg.frame.top { top: calc(-1 * var(--u)); }
+svg.frame.bottom rect, svg.frame.top rect { fill: var(--k); }
