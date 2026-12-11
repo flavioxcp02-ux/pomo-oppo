@@ -32,6 +32,7 @@
       "u.fox": "CUMPLÍ TU META 3 DÍAS", "u.mouse": "LOGRÁ UNA RACHA DE 5 DÍAS",
       "pal.title": "12 PALETAS",
       "pal.p": "Tocá una para pintar esta página. En la app también está AUTO, que sigue el modo claro u oscuro de tu compu.",
+      "pal.samsung": "En Samsung Internet las paletas oscuras pintan toda la página, y las claras solo los dibujos de Oppo: el modo oscuro del navegador invierte los colores claros. En la app se ven todas completas.",
       "inst.title": "INSTALAR",
       "inst.1": "Descargá <b>PomoOppo.zip</b> y descomprimilo.",
       "inst.2": "Arrastrá <b>Pomo Oppo.app</b> a tu carpeta <b>Aplicaciones</b>.",
@@ -78,6 +79,7 @@
       "u.fox": "HIT YOUR GOAL ON 3 DAYS", "u.mouse": "REACH A 5 DAY STREAK",
       "pal.title": "12 PALETTES",
       "pal.p": "Tap one to paint this page. The app also has AUTO, which follows your computer's light or dark mode.",
+      "pal.samsung": "In Samsung Internet the dark palettes paint the whole page and the light ones only Oppo's drawings: the browser's dark mode inverts light colors. In the app they all show in full.",
       "inst.title": "INSTALL",
       "inst.1": "Download <b>PomoOppo.zip</b> and unzip it.",
       "inst.2": "Drag <b>Pomo Oppo.app</b> into your <b>Applications</b> folder.",
@@ -409,6 +411,7 @@
   buildPals();
   buildSwatches();
   addFrames();
+  if (SAMSUNG) document.querySelector(".samsung-note").hidden = false;
   applyPalette(palette);
   applyLang();
 

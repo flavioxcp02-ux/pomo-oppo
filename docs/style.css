@@ -133,3 +133,4 @@ svg.frame.bottom, svg.frame.top { left: 0; width: 100%; height: var(--u); }
 svg.frame.bottom { bottom: calc(-1 * var(--u)); }
 svg.frame.top { top: calc(-1 * var(--u)); }
 svg.frame.bottom rect, svg.frame.top rect { fill: var(--k); }
+.samsung-note { max-width: 560px; margin: 20px auto 0; font-size: 14px; }
