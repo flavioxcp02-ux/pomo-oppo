@@ -1,7 +1,7 @@
 {
   "name": "pomo-oppo",
   "productName": "Pomo Oppo",
-  "version": "1.10.0",
+  "version": "1.10.1",
   "description": "A cute 8-bit Pomodoro timer with a pixel-art opossum who works next to you.",
   "author": "Flavio Castillo Pereira",
   "license": "MIT",
