@@ -17,6 +17,10 @@ jobs:
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [30, 35]  # the oldest Android it supports (11) and a recent one (15)
     steps:
       - uses: actions/checkout@v4
 
@@ -56,6 +60,7 @@ jobs:
         run: gradle --no-daemon assembleDebug assembleRelease
 
       - name: Upload the APKs
+        if: matrix.api-level == 35
         uses: actions/upload-artifact@v4
         with:
           name: android-apk
@@ -70,7 +75,7 @@ jobs:
       - name: Run the app on an Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -82,11 +87,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-smoke
+          name: android-smoke-api${{ matrix.api-level }}
           path: ${{ runner.temp }}/android-smoke
 
       - name: Attach the APK to the release
-        if: github.event_name == 'release'
+        if: github.event_name == 'release' && matrix.api-level == 35
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
