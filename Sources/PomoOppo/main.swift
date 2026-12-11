@@ -168,6 +168,17 @@ if let i = args.firstIndex(of: "--sounds"), args.count > i + 1 {
 }
 #endif
 
+#if DEBUG
+if let i = args.firstIndex(of: "--promo-stills"), args.count > i + 1 {
+    Promo.stills(URL(fileURLWithPath: args[i + 1]))
+    exit(0)
+}
+if let i = args.firstIndex(of: "--promo"), args.count > i + 1 {
+    Promo.run(output: URL(fileURLWithPath: args[i + 1]))
+    exit(0)
+}
+#endif
+
 if let i = args.firstIndex(of: "--icon"), args.count > i + 1 {
     let dir = URL(fileURLWithPath: args[i + 1])
     try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

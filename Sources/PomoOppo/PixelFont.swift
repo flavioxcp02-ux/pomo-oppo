@@ -48,6 +48,15 @@ enum PixelFont {
         ",": ".....|.....|.....|.....|.##..|..#..|.#...",
         "!": "..#..|..#..|..#..|..#..|..#..|.....|..#..",
         "?": ".###.|#...#|....#|...#.|..#..|.....|..#..",
+        "¿": "..#..|.....|..#..|.#...|#....|#...#|.###.",
+        "¡": "..#..|.....|..#..|..#..|..#..|..#..|..#..",
+        "Á": "...#.|..#..|.###.|#...#|#...#|#####|#...#|#...#|#...#",
+        "É": "...#.|..#..|#####|#....|#....|####.|#....|#....|#####",
+        "Í": "...#.|..#..|.###.|..#..|..#..|..#..|..#..|..#..|.###.",
+        "Ó": "...#.|..#..|.###.|#...#|#...#|#...#|#...#|#...#|.###.",
+        "Ú": "...#.|..#..|#...#|#...#|#...#|#...#|#...#|#...#|.###.",
+        "Ü": ".#.#.|#...#|#...#|#...#|#...#|#...#|#...#|.###.",
+        "Ñ": ".##.#|#..#.|#...#|#...#|##..#|#.#.#|#..##|#...#|#...#",
         "'": "..#..|..#..|.#...|.....|.....|.....|.....",
         "-": ".....|.....|.....|.###.|.....|.....|.....",
         "/": "....#|....#|...#.|..#..|.#...|#....|#....",
@@ -106,19 +115,24 @@ enum PixelFont {
         return lines
     }
 
+    /// Glyphs taller than 7 rows are accented capitals: the extra rows on top (the accent) are drawn
+    /// in the gap above the letter.
     static func render(_ lines: [String], align: Align = .leading, tone: Tone = .ink) -> PixelBuffer {
         let maxLen = lines.map(\.count).max() ?? 0
+        let top = lines.first?.contains { (glyphs[$0]?.count ?? 0) > glyphHeight } == true ? 3 : 0
         let w = max(1, maxLen * advance - 1)
-        let h = max(1, lines.count * (glyphHeight + lineGap) - lineGap)
+        let h = max(1, top + lines.count * (glyphHeight + lineGap) - lineGap)
         var b = PixelBuffer(width: w, height: h)
         for (li, line) in lines.enumerated() {
             let lineW = line.count * advance - 1
             var x = align == .leading ? 0 : (align == .center ? (w - lineW) / 2 : w - lineW)
-            let y = li * (glyphHeight + lineGap)
+            let y = top + li * (glyphHeight + lineGap)
             for ch in line {
                 if let g = glyphs[ch] {
+                    let accent = g.count - glyphHeight  // rows above the letter (0, 1 or 2)
                     for (gy, row) in g.enumerated() {
-                        for (gx, on) in row.enumerated() where on { b[x + gx, y + gy] = tone }
+                        let py = y + gy - accent - (gy < accent ? 1 : 0)
+                        for (gx, on) in row.enumerated() where on { b[x + gx, py] = tone }
                     }
                 }
                 x += advance
