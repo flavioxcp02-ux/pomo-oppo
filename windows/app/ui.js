@@ -8,6 +8,15 @@
   // On a phone everything is one screen: the "session done" and drama screens take its place while they're up.
   const PHONE = !!api.phone;
   if (PHONE) document.documentElement.classList.add("phone");
+  // Old WebViews (Chrome < 84, e.g. an un-updated Android 11) lay out flexbox without `gap`: use margins there.
+  (() => {
+    const f = document.createElement("div");
+    f.style.cssText = "display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden";
+    f.appendChild(document.createElement("div")); f.appendChild(document.createElement("div"));
+    document.documentElement.appendChild(f);
+    if (f.scrollHeight !== 1) document.documentElement.classList.add("nogap");
+    f.remove();
+  })();
   const root = document.getElementById("root");
   root.className = view;
 

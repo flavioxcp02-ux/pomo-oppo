@@ -273,7 +273,7 @@ public class MainActivity extends Activity {
                     host.layout(0, 0, w, h);
                     android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
                     host.draw(new android.graphics.Canvas(bmp));
-                    File out = new File(getExternalFilesDir(null), name + ".png");
+                    File out = new File(getFilesDir(), name + ".png");
                     try (FileOutputStream f = new FileOutputStream(out)) { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, f); }
                     result[0] = "ok";
                 } catch (Throwable t) {

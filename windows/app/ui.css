@@ -61,3 +61,23 @@ canvas.scene { image-rendering: pixelated; display: block; flex: none; }
 html.phone, html.phone body { overflow-x: hidden; overflow-y: auto; -webkit-tap-highlight-color: transparent; }
 html.phone #root { justify-content: flex-start; }
 html.phone #root.end, html.phone #root.drama { justify-content: center; }
+
+/* No flexbox gap (old WebViews): the same spacing with margins. */
+html.nogap #root > * + * { margin-top: 14px; }
+html.nogap #root.end > * + * { margin-top: 10px; }
+html.nogap #root.drama > * + * { margin-top: 16px; }
+html.nogap .col.gap2 > * + * { margin-top: 2px; }
+html.nogap .row.gap2 > * + * { margin-left: 2px; }
+html.nogap .col.gap4 > * + * { margin-top: 4px; }
+html.nogap .row.gap4 > * + * { margin-left: 4px; }
+html.nogap .col.gap5 > * + * { margin-top: 5px; }
+html.nogap .row.gap5 > * + * { margin-left: 5px; }
+html.nogap .col.gap6 > * + * { margin-top: 6px; }
+html.nogap .row.gap6 > * + * { margin-left: 6px; }
+html.nogap .col.gap8 > * + * { margin-top: 8px; }
+html.nogap .row.gap8 > * + * { margin-left: 8px; }
+html.nogap .col.gap10 > * + * { margin-top: 10px; }
+html.nogap .row.gap10 > * + * { margin-left: 10px; }
+html.nogap .col.gap16 > * + * { margin-top: 16px; }
+html.nogap .row.gap16 > * + * { margin-left: 16px; }
+html.nogap .check > * + * { margin-left: 8px; }

@@ -50,7 +50,7 @@ while [ $SECONDS -lt $deadline ]; do
   fi
   sleep 0.5
 done
-for f in 12-widget-running 13-widget-idle; do adb pull "/sdcard/Android/data/$PKG/files/$f.png" "$OUT/$f.png" >/dev/null 2>&1 || true; done
+for f in 12-widget-running 13-widget-idle; do adb exec-out run-as $PKG cat "files/$f.png" > "$OUT/$f.png" 2>/dev/null || true; done
 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
 cat "$OUT/report.txt" 2>/dev/null; cat "$OUT/native-checks.txt" 2>/dev/null
 [ $status -eq 0 ] && echo "ANDROID SMOKE TEST PASSED" || echo "ANDROID SMOKE TEST FAILED"
