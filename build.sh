@@ -55,5 +55,6 @@ if [[ "$1" == "--zip" ]]; then
   ZIP="build/PomoOppo-$VERSION.zip"
   rm -f "$ZIP"
   ditto -c -k --keepParent "$APP" "$ZIP"
-  echo "Release archive: $ZIP"
+  cp "$ZIP" build/PomoOppo.zip  # same file with a fixed name, for .../releases/latest/download/PomoOppo.zip
+  echo "Release archive: $ZIP (and build/PomoOppo.zip)"
 fi
