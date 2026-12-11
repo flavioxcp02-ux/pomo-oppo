@@ -18,7 +18,7 @@ Set a daily focus goal. If you haven't reached it by your check time, something 
 - **Pomodoro timer.** Focus, short breaks and long breaks, all adjustable.
 - **Hard to miss.** When a session ends you get a loud chime and a little pop-up in the corner that floats above every app (without stealing your keyboard). The chime repeats twice if you don't react. Turn the pop-up off with POP-UP WHEN DONE in SETUP.
 - **Oppo works with you.** Types at a retro computer while you focus, naps with a cup of tea on breaks, and throws a party when you hit your goal.
-- **The drama.** Miss your daily goal by check time and Oppo plays dead (belly-up, legs in the air) or gets buried under books. Then the reveal: all fine!
+- **The drama.** Miss your daily goal by check time and Oppo ends up belly-up, legs in the air. Then the reveal: opossums play dead, Oppo is fine!
 - **Weekly stats.** Bar chart with your goal line, totals, daily average and best streak.
 - **Unlockable pals.** Progress shows in PALS (e.g. 7/10): Rocco the Raccoon (10 pomodoros), Fenn the Fox (goal hit on 3 days) and Nibbles the Mouse (5-day streak).
 - **Fully 8-bit.** A hand-made pixel font, chiptune sound effects and strict 3-color palettes: OPPO, NIGHT, MINT, LAVENDER, CANDY, MATCHA, POCKET, STONE, OCEAN, COCOA, SUNSET and COAL. AUTO follows your Mac's light or dark mode.
@@ -72,7 +72,7 @@ cd pomo-oppo
 - `.build/debug/PomoOppo --snapshot <folder>` renders every scene and screen to PNGs, handy when drawing.
 - `.build/debug/PomoOppo --sounds <folder>` writes every sound effect as a .wav file.
 - The website lives in `docs/` (GitHub Pages). After changing the art, refresh its data with `.build/debug/PomoOppo --site-data docs/data.js`.
-- `.build/debug/PomoOppo --promo <file.mp4>` renders a vertical promo video (1080x1920) for TikTok / Reels. Add `productive` after the file name for the cut that opens positive instead of with the drama; the shots are in `Promo.swift`.
+- `.build/debug/PomoOppo --promo <file.mp4> [cut]` renders a vertical promo video (1080x1920) for TikTok, Reels and Shorts. Cuts: `drama` (default), `productive`, `pov`, `reasons` and `ai`; the shots are in `Promo.swift`.
 - Code map: `TimerEngine.swift` (timer, goals, unlocks), `Views.swift` + `PixelControls.swift` (UI), `PixelFont.swift` (the font), `Chiptune.swift` (sounds, synthesized as square waves), `Animals.swift` (pals), `Links.swift` (author contact and the support link).
 
 ## How this was made

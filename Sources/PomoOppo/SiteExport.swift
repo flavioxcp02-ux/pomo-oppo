@@ -17,7 +17,7 @@ enum SiteExport {
         add("focus", .focus, frames: 120)
         add("rest", .rest, frames: 60)
         add("celebrate", .celebrate, frames: 40)
-        for (name, kind) in [("playDead", DramaKind.playDead), ("avalanche", .avalanche)] {
+        for (name, kind) in [("playDead", DramaKind.playDead)] {
             add(name, .drama(kind, revealed: false), frames: 60)
             add(name + "-reveal", .drama(kind, revealed: true), frames: 60)
         }

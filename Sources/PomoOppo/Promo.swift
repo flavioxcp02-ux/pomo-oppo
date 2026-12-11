@@ -14,10 +14,20 @@ enum Promo {
     static var shots: [Shot] = dramaShots
     static var cues: [(Double, Sfx)] = dramaCues
 
+    /// Faster music with a kick drum, for the punchier cuts.
+    static var hype = false
+
     static func select(_ name: String) {
+        hype = false
         switch name {
         case "productive":
             shots = productiveShots; cues = productiveCues; duration = 29.5; musicFrom = 0
+        case "pov":
+            shots = povShots; cues = povCues; duration = 16; musicFrom = 0; hype = true
+        case "reasons":
+            shots = reasonsShots; cues = reasonsCues; duration = 20.5; musicFrom = 0; hype = true
+        case "ai":
+            shots = aiShots; cues = aiCues; duration = 18; musicFrom = 0; hype = true
         default:
             shots = dramaShots; cues = dramaCues; duration = 26; musicFrom = 7.2
         }
@@ -30,6 +40,10 @@ enum Promo {
         let start: Double
         let end: Double
         var theme: (Double) -> Theme = { _ in .light }
+        /// Seconds of inverted colors at the start of the shot (a camera flash).
+        var flash = 0.0
+        /// Shakes the whole frame (from this many seconds into the shot).
+        var shakeFrom: Double? = nil
         let draw: (Double, Double, inout PixelBuffer) -> Void  // (local time, global time, canvas)
     }
 
@@ -176,6 +190,159 @@ enum Promo {
         (15.4, .unlock), (18.4, .goal), (20.6, .drama), (22.6, .reveal), (26.2, .cycle),
     ] + (0..<7).map { (24.4 + Double($0) * 0.25, Sfx.click) }
 
+    // MARK: Punchy cuts (TikTok / Reels / Shorts)
+
+    /// The end card shared by the punchy cuts.
+    static func endCard(_ local: Double, _ t: Double, on c: inout PixelBuffer) {
+        scene(.celebrate, .opossum, t, on: &c)
+        let logo = Sprites.silhouette.scaled(2)
+        c.draw(logo, at: (W - logo.width) / 2, 20 - (local < 0.12 ? 4 : 0))
+        bold(["POMO OPPO"], y: 58, scale: 2, on: &c)
+        text(["GRATIS PARA MAC"], y: 84, scale: 1, tone: .mid, on: &c)
+        if Int(local * 3) % 3 != 2 { bold(["LINK EN LA BIO"], y: 172, scale: 1, on: &c) }
+    }
+
+    /// Cut 3, "POV": a fast montage that ends on the play-dead gag.
+    static let povShots: [Shot] = [
+        Shot(start: 0, end: 1.7, flash: 0.1) { local, t, c in
+            closeUp(.idle, .opossum, t, scale: local < 0.12 ? 3 : 4, centerX: 30, on: &c)
+            bold(["POV:"], y: 30, scale: 3, on: &c)
+        },
+        Shot(start: 1.7, end: 3.8) { local, t, c in
+            scene(.idle, .opossum, t, on: &c)
+            if local < 1.05 { bold(["TU COMPI", "DE ESTUDIO", "ES UNA..."], y: 30, scale: 2, on: &c) }
+            else { bold(["ZARIGÜEYA"], y: 40, scale: 2, on: &c) }
+        },
+        Shot(start: 3.8, end: 5.8) { local, t, c in
+            closeUp(.focus, .opossum, t, scale: local < 0.12 ? 2 : 3, centerX: 22, on: &c)
+            bold(["TRABAJA", "CUANDO VOS", "TRABAJÁS"], y: 30, scale: 2, on: &c)
+            timer(max(0, 25 * 60 * (1 - local / 2.0)), on: &c)
+        },
+        Shot(start: 5.8, end: 7.6) { _, t, c in
+            bold(["DUERME", "CUANDO", "DESCANSÁS"], y: 30, scale: 2, on: &c)
+            scene(.rest, .opossum, t, on: &c)
+        },
+        Shot(start: 7.6, end: 9.6, theme: { local in palettes[Int(local / 0.2) % palettes.count] }) { local, t, c in
+            bold(["FESTEJA", "TUS METAS"], y: 30, scale: 2, on: &c)
+            scene(.celebrate, .opossum, t, dark: palettes[Int(local / 0.2) % palettes.count].isDark, on: &c)
+        },
+        Shot(start: 9.6, end: 11.8, flash: 0.12, shakeFrom: 0.5) { local, t, c in
+            bold(["Y SI NO", "CUMPLÍS..."], y: 30, scale: 2, on: &c)
+            if local > 0.5 { closeUp(.drama(.playDead, revealed: false), .opossum, t, scale: 3, centerX: 32, on: &c) }
+            else { scene(.idle, .opossum, t, on: &c) }
+        },
+        Shot(start: 11.8, end: 13.4) { local, t, c in
+            closeUp(.drama(.playDead, revealed: true), .opossum, t, scale: local < 0.12 ? 3 : 4, centerX: 30, on: &c)
+            bold(["...SE HACE", "EL MUERTO"], y: 30, scale: 2, on: &c)
+        },
+        Shot(start: 13.4, end: 16, flash: 0.08) { local, t, c in endCard(local, t, on: &c) },
+    ]
+
+    static let povCues: [(Double, Sfx)] = [
+        (0.0, .start), (1.7, .click), (3.8, .start), (5.8, .complete), (7.6, .goal),
+        (9.6, .click), (10.1, .drama), (11.8, .reveal), (13.4, .cycle),
+    ] + (0..<9).map { (7.6 + Double($0) * 0.2, Sfx.click) }
+
+    /// A big number that fills the screen between reasons.
+    static func bigNumber(_ n: String, on c: inout PixelBuffer) {
+        bold(["#" + n], y: 84, scale: 7, on: &c)
+    }
+
+    /// Cut 4, "3 reasons": a listicle.
+    static let reasonsShots: [Shot] = [
+        Shot(start: 0, end: 2.4, theme: { local in local < 0.6 ? palettes[Int(local / 0.1) % palettes.count] : .light }) { local, t, c in
+            bold(["3 RAZONES", "PARA USAR", "POMO OPPO"], y: 30, scale: 2, on: &c)
+            scene(.idle, .opossum, t, dark: local < 0.6 && palettes[Int(local / 0.1) % palettes.count].isDark, on: &c)
+        },
+        Shot(start: 2.4, end: 2.9, flash: 0.08) { _, _, c in bigNumber("1", on: &c) },
+        Shot(start: 2.9, end: 6.4) { local, t, c in
+            bold(["TRABAJA", "A TU LADO"], y: 30, scale: 2, on: &c)
+            scene(.focus, .opossum, t, on: &c)
+            timer(max(0, 25 * 60 * (1 - local / 3.5)), on: &c)
+        },
+        Shot(start: 6.4, end: 6.9, flash: 0.08) { _, _, c in bigNumber("2", on: &c) },
+        Shot(start: 6.9, end: 10.2) { local, t, c in
+            bold(["TE AVISA", "CUANDO", "TERMINA"], y: 30, scale: 2, on: &c)
+            scene(.focus, .opossum, t, on: &c)
+            if Int(local * 4) % 2 == 0 || local > 1 { timer(0, on: &c) }
+            if local > 0.4 { popup(["¡POMODORO", "TERMINADO!"], on: &c) }
+        },
+        Shot(start: 10.2, end: 10.7, flash: 0.08) { _, _, c in bigNumber("3", on: &c) },
+        Shot(start: 10.7, end: 13.2, shakeFrom: 1.0) { local, t, c in
+            bold(["SI NO", "CUMPLÍS TU", "META..."], y: 30, scale: 2, on: &c)
+            if local > 1.0 { scene(.drama(.playDead, revealed: false), .opossum, t, on: &c) }
+            else { scene(.idle, .opossum, t, on: &c) }
+        },
+        Shot(start: 13.2, end: 15.2) { local, t, c in
+            closeUp(.drama(.playDead, revealed: true), .opossum, t, scale: local < 0.12 ? 3 : 4, centerX: 30, on: &c)
+            bold(["(SE HACE", "EL MUERTO)"], y: 30, scale: 2, on: &c)
+        },
+        Shot(start: 15.2, end: 17.8, flash: 0.08) { local, t, c in
+            bold(["BONUS:", "GANÁS", "AMIGOS"], y: 30, scale: 2, on: &c)
+            let pals: [Animal] = [.raccoon, .fox, .mouse]
+            let a = pals[min(2, Int(local / 0.87))]
+            scene(.idle, a, t, on: &c)
+            bold([a.name], y: 170, scale: 2, on: &c)
+        },
+        Shot(start: 17.8, end: 20.5, flash: 0.08) { local, t, c in endCard(local, t, on: &c) },
+    ]
+
+    static let reasonsCues: [(Double, Sfx)] = [
+        (0.0, .start), (2.4, .click), (2.9, .start), (6.4, .click), (7.3, .complete),
+        (10.2, .click), (11.7, .drama), (13.2, .reveal), (15.2, .unlock), (17.8, .cycle),
+    ] + (0..<6).map { (Double($0) * 0.1, Sfx.click) }
+
+    /// Cut 5, "I made it with AI": the honest backstory.
+    static let aiShots: [Shot] = [
+        Shot(start: 0, end: 2.2, flash: 0.1) { local, t, c in
+            closeUp(.focus, .opossum, t, scale: 3, centerX: 22, on: &c)
+            bold(["HICE UNA", "APP CON IA"], y: 30, scale: 2, on: &c)
+            if local > 0.9 { bold(["SOLO POR", "DIVERSIÓN"], y: 168, scale: 1, on: &c) }
+        },
+        Shot(start: 2.2, end: 4.4) { local, t, c in
+            closeUp(.idle, .opossum, t, scale: local < 0.12 ? 3 : 4, centerX: 30, on: &c)
+            bold(["QUERÍA", "ALGO CUTE"], y: 30, scale: 2, on: &c)
+        },
+        Shot(start: 4.4, end: 6.0) { _, t, c in
+            bold(["PARA MIS", "SESIONES", "DE ESTUDIO"], y: 30, scale: 2, on: &c)
+            scene(.focus, .opossum, t, on: &c)
+        },
+        Shot(start: 6.0, end: 7.8, flash: 0.1) { local, _, c in
+            let logo = Sprites.silhouette.scaled(4)
+            c.draw(logo, at: (W - logo.width) / 2, 50 - (local < 0.15 ? 6 : 0))
+            bold(["POMO OPPO"], y: 122, scale: 2, on: &c)
+            text(["UN POMODORO 8-BIT", "PARA TU MAC"], y: 150, scale: 1, tone: .mid, on: &c)
+        },
+        Shot(start: 7.8, end: 10.0) { local, t, c in
+            bold(["VIVE EN TU", "BARRA DE", "MENÚ"], y: 30, scale: 2, on: &c)
+            scene(.focus, .opossum, t, on: &c)
+            timer(max(0, 25 * 60 * (1 - local / 2.2)), on: &c)
+        },
+        Shot(start: 10.0, end: 11.8) { _, t, c in
+            bold(["SE ECHA", "SIESTITAS"], y: 30, scale: 2, on: &c)
+            scene(.rest, .opossum, t, on: &c)
+        },
+        Shot(start: 11.8, end: 14.0) { local, t, c in
+            bold(["TIENE", "AMIGOS"], y: 30, scale: 2, on: &c)
+            let pals: [Animal] = [.raccoon, .fox, .mouse]
+            let a = pals[min(2, Int(local / 0.74))]
+            scene(.idle, a, t, on: &c)
+            bold([a.name], y: 170, scale: 2, on: &c)
+        },
+        Shot(start: 14.0, end: 15.6, theme: { local in palettes[Int(local / 0.15) % palettes.count] }) { local, t, c in
+            bold(["Y ES", "GRATIS"], y: 30, scale: 3, on: &c)
+            scene(.celebrate, .opossum, t, dark: palettes[Int(local / 0.15) % palettes.count].isDark, on: &c)
+        },
+        Shot(start: 15.6, end: 18, flash: 0.08) { local, t, c in
+            endCard(local, t, on: &c)
+        },
+    ]
+
+    static let aiCues: [(Double, Sfx)] = [
+        (0.0, .start), (2.2, .reveal), (4.4, .click), (6.0, .unlock), (7.8, .start),
+        (9.9, .complete), (11.8, .unlock), (14.0, .goal), (15.6, .cycle),
+    ] + (0..<10).map { (14.0 + Double($0) * 0.15, Sfx.click) }
+
     // MARK: Drawing helpers
 
     /// Centered lines, spaced a bit wider than in the app so accents have room.
@@ -186,6 +353,27 @@ enum Promo {
             b = b.scaled(scale)
             c.draw(b, at: (W - b.width) / 2, y + i * 12 * scale - top * scale)
         }
+    }
+
+    /// Text with a drop shadow in the mid tone, so it pops.
+    static func bold(_ lines: [String], y: Int, scale k: Int, on c: inout PixelBuffer) {
+        let d = max(1, k / 2)
+        for (i, line) in lines.enumerated() {
+            var b = PixelFont.render([PixelFont.normalize(line)], align: .center, tone: .ink)
+            let top = b.height - PixelFont.glyphHeight
+            b = b.scaled(k)
+            if b.width + d > W - 4 { print("  warning: \"\(line)\" is too wide for the frame") }
+            let x = (W - b.width) / 2, yy = y + i * 12 * k - top * k
+            c.draw(b, at: x + d, yy + d, as: .mid)
+            c.draw(b, at: x, yy)
+        }
+    }
+
+    /// The scene zoomed in, centered on scene column `centerX`.
+    static func closeUp(_ mood: Mood, _ animal: Animal, _ t: Double, scale: Int, centerX: Int, dark: Bool = false, on c: inout PixelBuffer) {
+        let s = SceneBuilder.build(mood: mood, animal: animal, frame: Int(t * 5), hour: 12, dark: dark).scaled(scale)
+        let bottom = 100 + 64  // the desk stays where it is in the normal shots
+        c.draw(s, at: W / 2 - centerX * scale, bottom - s.height)
     }
 
     static func caption(_ lines: [String], on c: inout PixelBuffer) {
@@ -217,14 +405,27 @@ enum Promo {
     static func frame(at t: Double) -> (PixelBuffer, Theme) {
         let shot = shots.last { t >= $0.start } ?? shots[0]
         var canvas = PixelBuffer(width: W, height: H, fill: .paper)
-        shot.draw(t - shot.start, t, &canvas)
-        return (canvas, shot.theme(t - shot.start))
+        let local = t - shot.start
+        shot.draw(local, t, &canvas)
+        if let from = shot.shakeFrom, local >= from, local < from + 0.6 {
+            let k = Int((local - from) * 30)
+            let dx = [2, -2, 1, -1, 2, 0, -1, 1, 0][k % 9], dy = [1, -1, 0, 1, -1, 0][k % 6]
+            var moved = PixelBuffer(width: W, height: H, fill: .paper)
+            moved.draw(canvas, at: dx, dy)
+            canvas = moved
+        }
+        if local < shot.flash {
+            for y in 0..<H { for x in 0..<W {
+                canvas[x, y] = canvas[x, y] == .ink ? .paper : (canvas[x, y] == .paper ? .ink : canvas[x, y])
+            } }
+        }
+        return (canvas, shot.theme(local))
     }
 
     /// Key frames as PNGs, to check the layout quickly.
     static func stills(_ dir: URL) {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        for t in stride(from: 1.0, to: duration, by: 2.4) {
+        for t in stride(from: 0.5, to: duration, by: 1.0) {
             let (c, theme) = frame(at: t)
             try? c.pngData(scale: 3, theme: theme)?.write(to: dir.appendingPathComponent(String(format: "t%04.1f.png", t)))
         }
@@ -315,7 +516,7 @@ enum Promo {
     static func chiptuneLoop(from: Double, to: Double) -> [Float] {
         var out = [Float](repeating: 0, count: Int(to * Double(rate)))
         let chords: [[Double]] = [[261.6, 329.6, 392.0], [220.0, 261.6, 329.6], [174.6, 220.0, 261.6], [196.0, 246.9, 293.7]]
-        let step = 0.15  // seconds per arpeggio note
+        let step = hype ? 0.125 : 0.15  // seconds per arpeggio note
         var t = from
         var n = 0
         while t < to {
@@ -332,6 +533,10 @@ enum Promo {
                 let fadeOut = Float(min(1, (to - Double(s0 + i) / Double(rate)) / 1.5))
                 let fadeIn = Float(min(1, (Double(s0 + i) / Double(rate) - from) / 0.5))
                 out[s0 + i] += (sq * env * 0.07 + tri * 0.06) * fadeOut * fadeIn
+                if hype && n % 4 == 0 && tt < 0.12 {  // a kick on every beat: a falling sine thump
+                    let f = 150 * exp(-tt * 30) + 45
+                    out[s0 + i] += Float(sin(2 * .pi * f * tt) * exp(-tt * 28)) * 0.22 * fadeOut
+                }
             }
             t += step
             n += 1

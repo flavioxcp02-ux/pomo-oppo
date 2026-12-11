@@ -1,12 +1,11 @@
 import Foundation
 
 enum DramaKind: String, CaseIterable {
-    case playDead, avalanche
+    case playDead
 
     func tragedy(_ a: Animal) -> String {
         switch self {
         case .playDead: "You missed today's goal... \(a.name) couldn't handle it."
-        case .avalanche: "Goal missed. \(a.name) got buried under unfinished work."
         }
     }
 
@@ -16,7 +15,6 @@ enum DramaKind: String, CaseIterable {
             a == .opossum
                 ? "...psst. Opossums play dead when stressed. Oppo is fine! Tomorrow is a new day."
                 : "...psst. \(a.name) learned to play dead from Oppo. All fine! Tomorrow is a new day."
-        case .avalanche: "\(a.name) dug out! A bit dusty, but ready for tomorrow."
         }
     }
 }
@@ -92,30 +90,11 @@ enum SceneBuilder {
             a.draw(body, at: palX - (animal == .mouse ? 2 : 0), tableY - body.height - twitch)
             a.draw(Sprites.flower, at: palX + 16, tableY - body.height + 7)
 
-        case .drama(.avalanche, revealed: false):
-            if let tail = animal.tail { a.draw(tail, at: palX + 26, tableY - tail.height - 1) }
-            for x in animal.legsX.prefix(2) { a.fill(palX + x - 1, tableY - 1, 2, 1, .mid) }  // little feet
-            let pile: [(Int, Int)] = [(18, 28), (20, 24), (17, 26), (21, 22), (19, 22), (23, 16), (21, 18)]
-            for (i, p) in pile.enumerated() {
-                book(&a, x: p.0, y: tableY - 4 - i * 3, w: p.1, fill: i % 2 == 0 ? .mid : .paper)
-            }
-            if frame % 20 < 10 {
-                for (dx, dy) in [(-2, 0), (-3, -1), (0, -2)] {
-                    a[16 + dx - frame % 10 / 2, tableY - 1 + dy] = .mid
-                    a[47 - dx + frame % 10 / 2, tableY - 1 + dy] = .mid
-                }
-            }
-
         case .drama(.playDead, revealed: true):
             pal(&a, animal, eyes: .wink, dy: (frame / 8) % 2, swish: swish)
             for (i, s) in [(10, 10), (50, 8), (56, 18)].enumerated() where (frame / 3 + i) % 2 == 0 {
                 a.draw(Sprites.sparkle, at: s.0, s.1)
             }
-
-        case .drama(.avalanche, revealed: true):
-            pal(&a, animal, eyes: .happy, swish: swish)
-            a.draw(Sprites.bookClosed, at: palX + 5, palY - 3)  // balanced on the head
-            for i in 0..<3 { book(&a, x: 4 + i % 2, y: tableY - 4 - i * 3, w: 12, fill: i % 2 == 0 ? .mid : .paper) }
         }
 
         base.draw(dark ? a.swappingInkAndPaper() : a, at: 0, 0)
@@ -202,10 +181,6 @@ enum SceneBuilder {
         return out
     }
 
-    private static func book(_ a: inout PixelBuffer, x: Int, y: Int, w: Int, fill: Tone) {
-        a.fill(x, y, w, 3, .ink)
-        a.fill(x + 1, y + 1, w - 2, 1, fill)
-    }
 }
 
 extension PixelBuffer {

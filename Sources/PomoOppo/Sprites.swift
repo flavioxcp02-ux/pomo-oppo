@@ -131,12 +131,6 @@ enum Sprites {
 
     // MARK: Props
 
-    static let paw = PixelBuffer(sprite: [
-        ".KK.",
-        "KLLK",
-        ".KK.",
-    ])
-
     /// Retro computer with a chunky CRT (15 x 13). The screen is rows 3-6, columns 3-11.
     static let computer = PixelBuffer(sprite: [
         ".KKKKKKKKKKKKK.",
@@ -157,13 +151,6 @@ enum Sprites {
     static let keyboard = PixelBuffer(sprite: [
         ".KMKMKMKMKMK.",
         "KKKKKKKKKKKKK",
-    ])
-
-    static let bookClosed = PixelBuffer(sprite: [
-        "KKKKKKKKKKKK",
-        "KLLLLLLLLLMK",
-        "KMMMMMMMMMMK",
-        "KKKKKKKKKKKK",
     ])
 
     static let mug = PixelBuffer(sprite: [

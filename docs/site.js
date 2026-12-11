@@ -22,14 +22,10 @@
       "how.3.t": "CELEBRA TUS METAS",
       "how.3.p": "Elegí tu meta diaria. Cuando la cumplís, Oppo hace una fiesta y tu racha crece. Todo queda en tus estadísticas semanales.",
       "drama.title": "EL DRAMA",
-      "drama.p": "Si a la hora de revisión no llegaste a tu meta, a Oppo le pasa algo terrible. Pero es una zarigüeya: sabe hacerse el muerto.",
+      "drama.p": "Si a la hora de revisión no llegaste a tu meta, Oppo queda patas para arriba. Pero es una zarigüeya: sabe hacerse el muerto.",
       "drama.btn": "¿Y SI NO CUMPLO MI META?", "drama.again": "OTRA VEZ",
       "t.playDead": "No llegaste a tu meta… Oppo no lo soportó.",
       "r.playDead": "¡Mentira! Se estaba haciendo el muerto. 😉",
-      "t.ghost": "Meta no cumplida. Oppo partió a la gran biblioteca del cielo…",
-      "r.ghost": "Esperá… ¡es Oppo con una sábana! Está vivito y coleando.",
-      "t.avalanche": "Meta no cumplida. Oppo quedó enterrado bajo el trabajo pendiente…",
-      "r.avalanche": "¡Oppo salió! Un poco polvoriento, pero listo para mañana.",
       "pals.title": "AMIGOS DESBLOQUEABLES",
       "pals.p": "Sé constante y se suman nuevos compañeros de estudio.",
       "u.opossum": "TU PRIMER AMIGO", "u.raccoon": "COMPLETÁ 10 POMODOROS",
@@ -42,7 +38,7 @@
       "inst.3": "La primera vez, macOS te va a avisar porque la app es gratis y no está firmada con una cuenta paga de Apple. Abrí <b>Ajustes del Sistema → Privacidad y seguridad</b> y tocá <b>Abrir igualmente</b>. Es una sola vez.",
       "inst.4": "Buscá a Oppo en la barra de menú. ¡Listo!",
       "inst.src": "¿Preferís compilarla vos? El código está en <a href=\"https://github.com/" + REPO + "\">GitHub</a>.",
-      "foot.made": "Hecho por diversión por Flavio Castillo, con la ayuda de Claude Code.",
+      "foot.made": "Hecho por diversión por Flavio Castillo Pereira.",
       "foot.support": "Apoyá a Oppo en Cafecito ☕", "foot.code": "Código abierto (MIT) en GitHub",
       "foot.privacy": "Sin cuentas, sin internet, sin rastreo: tus datos quedan en tu Mac.",
       "a.focus": "Oppo tecleando en su computadora retro", "a.rest": "Oppo durmiendo una siesta junto a su taza",
@@ -66,14 +62,10 @@
       "how.3.t": "CELEBRATES YOUR GOALS",
       "how.3.p": "Pick a daily goal. Hit it and Oppo throws a party while your streak grows. It all adds up in your weekly stats.",
       "drama.title": "THE DRAMA",
-      "drama.p": "Miss your goal by check time and something terrible happens to Oppo. But it's an opossum: it knows how to play dead.",
+      "drama.p": "Miss your goal by check time and Oppo ends up belly-up. But it's an opossum: it knows how to play dead.",
       "drama.btn": "WHAT IF I MISS MY GOAL?", "drama.again": "AGAIN",
       "t.playDead": "You missed today's goal… Oppo couldn't handle it.",
       "r.playDead": "Just kidding! Opossums play dead when stressed. 😉",
-      "t.ghost": "Goal missed. Oppo left for the great library in the sky…",
-      "r.ghost": "Wait, that's just Oppo under a bedsheet. Spooky, but alive!",
-      "t.avalanche": "Goal missed. Oppo got buried under unfinished work…",
-      "r.avalanche": "Oppo dug out! A bit dusty, but ready for tomorrow.",
       "pals.title": "UNLOCKABLE PALS",
       "pals.p": "Keep it up and new study buddies join you.",
       "u.opossum": "YOUR FIRST PAL", "u.raccoon": "FINISH 10 POMODOROS",
@@ -86,7 +78,7 @@
       "inst.3": "The first time, macOS will warn you, because the app is free and isn't signed with a paid Apple developer account. Open <b>System Settings → Privacy & Security</b> and click <b>Open Anyway</b>. Only once.",
       "inst.4": "Look for Oppo in your menu bar. Done!",
       "inst.src": "Rather build it yourself? The code is on <a href=\"https://github.com/" + REPO + "\">GitHub</a>.",
-      "foot.made": "Made for fun by Flavio Castillo, with help from Claude Code.",
+      "foot.made": "Made for fun by Flavio Castillo Pereira.",
       "foot.support": "Support Oppo on Cafecito ☕", "foot.code": "Open source (MIT) on GitHub",
       "foot.privacy": "No accounts, no network, no tracking: your data stays on your Mac.",
       "a.focus": "Oppo typing at a retro computer", "a.rest": "Oppo napping next to its mug",
@@ -95,7 +87,8 @@
       palettes: "Palettes",
     },
   };
-  let lang = localStorage.getItem("lang") || (navigator.language || "es").slice(0, 2);
+  const prefersSpanish = (navigator.languages || [navigator.language || ""]).some((l) => l && l.toLowerCase().startsWith("es"));
+  let lang = localStorage.getItem("lang") || (prefersSpanish ? "es" : (navigator.language || "en").slice(0, 2));
   if (!STR[lang]) lang = "en";
   const t = (k) => (STR[lang][k] ?? STR.en[k] ?? k);
 
@@ -232,6 +225,7 @@
     const key = s.name + (palette.dark ? "-dark" : "");
     const f = frames(D.scenes[key] ? key : s.name);
     const c = s.canvas;
+    c.dataset.scene = s.name;
     if (c.width !== f.w) { c.width = f.w; c.height = f.h; }
     const ctx = c.getContext("2d");
     const img = ctx.createImageData(f.w, f.h);
@@ -310,7 +304,7 @@
   }
 
   // The drama demo: tragedy, then the reveal.
-  const DRAMAS = ["playDead", "ghost", "avalanche"];
+  const DRAMAS = ["playDead"];
   let dramaIndex = 0, dramaTimeout = null;
   function playDrama() {
     const kind = DRAMAS[dramaIndex++ % DRAMAS.length];
