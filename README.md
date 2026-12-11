@@ -80,7 +80,7 @@ Made by **Flavio Castillo**. Questions, ideas or work inquiries: [flavioxcp02@gm
 
 ## Support Oppo
 
-Pomo Oppo is free and always will be. If it helps you study and you'd like to say thanks, you can [buy me a cafecito ☕](https://cafecito.app/flavioxcp02). There's also a small **SUPPORT OPPO ♥** link at the bottom of SETUP.
+Pomo Oppo is free and always will be. If it helps you study and you'd like to say thanks, you can [buy me a cafecito ☕](https://cafecito.app/flaviocastillo). There's also a small **SUPPORT OPPO ♥** link at the bottom of SETUP.
 
 ## License
 

@@ -6,7 +6,7 @@ enum Links {
     static let authorEmail = "flavioxcp02@gmail.com"
 
     /// The donation page (Cafecito). Leave empty to hide the SUPPORT button.
-    static let support = "https://cafecito.app/flavioxcp02"
+    static let support = "https://cafecito.app/flaviocastillo"
 
     static var supportURL: URL? { support.isEmpty ? nil : URL(string: support) }
     static var emailURL: URL? { URL(string: "mailto:\(authorEmail)?subject=Pomo%20Oppo") }
