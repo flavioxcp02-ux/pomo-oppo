@@ -7,7 +7,21 @@ import AppKit
 enum Promo {
     // The video is drawn on a small pixel canvas and scaled up 8x, so it stays crisp.
     static let W = 135, H = 240, S = 8, fps = 30
-    static let duration = 26.0
+
+    /// Which cut is being rendered (`--promo <file> [drama|productive]`).
+    static var duration = 26.0
+    static var musicFrom = 7.2
+    static var shots: [Shot] = dramaShots
+    static var cues: [(Double, Sfx)] = dramaCues
+
+    static func select(_ name: String) {
+        switch name {
+        case "productive":
+            shots = productiveShots; cues = productiveCues; duration = 29.5; musicFrom = 0
+        default:
+            shots = dramaShots; cues = dramaCues; duration = 26; musicFrom = 7.2
+        }
+    }
 
     // MARK: Timeline
 
@@ -21,7 +35,8 @@ enum Promo {
 
     static let palettes = Theme.all
 
-    static let shots: [Shot] = [
+    /// Cut 1: opens with the drama.
+    static let dramaShots: [Shot] = [
         // 1. The hook: Oppo "dead".
         Shot(start: 0, end: 2.6) { _, t, c in
             caption(["NO ESTUDIÉ", "HOY Y ESTO", "PASÓ..."], on: &c)
@@ -78,7 +93,7 @@ enum Promo {
             text([palettes[Int(local / 0.3) % palettes.count].name], y: 170, scale: 2, tone: .mid, on: &c)
         },
         // 9. The end card.
-        Shot(start: 22.4, end: duration) { _, t, c in
+        Shot(start: 22.4, end: 26) { _, t, c in
             text(["POMO OPPO"], y: 38, scale: 2, on: &c)
             text(["GRATIS PARA MAC"], y: 66, scale: 1, tone: .mid, on: &c)
             scene(.celebrate, .opossum, t, on: &c)
@@ -87,10 +102,79 @@ enum Promo {
     ]
 
     /// Sound effects and when they play.
-    static let cues: [(Double, Sfx)] = [
+    static let dramaCues: [(Double, Sfx)] = [
         (0.05, .drama), (4.6, .reveal), (7.2, .start), (9.6, .click), (13.4, .complete),
         (17.6, .unlock), (20.6, .goal), (22.4, .cycle),
     ] + (0..<6).map { (20.6 + Double($0) * 0.3, Sfx.click) }
+
+    /// Cut 2: opens positive ("this virtual opossum helps you be more productive"); the drama is a late gag.
+    static let productiveShots: [Shot] = [
+        Shot(start: 0, end: 2.4) { _, t, c in
+            caption(["ESTA", "ZARIGÜEYA", "VIRTUAL..."], on: &c)
+            scene(.idle, .opossum, t, on: &c)
+        },
+        Shot(start: 2.4, end: 5.0) { _, t, c in
+            caption(["TE AYUDA", "A SER MÁS", "PRODUCTIVO"], on: &c)
+            scene(.focus, .opossum, t, on: &c)
+        },
+        Shot(start: 5.0, end: 7.4) { local, _, c in
+            let logo = Sprites.silhouette.scaled(4)
+            c.draw(logo, at: (W - logo.width) / 2, 50 - (local < 0.15 ? 6 : 0))
+            text(["POMO OPPO"], y: 122, scale: 2, on: &c)
+            text(["UN POMODORO 8-BIT", "PARA TU MAC"], y: 150, scale: 1, tone: .mid, on: &c)
+        },
+        Shot(start: 7.4, end: 11.2) { local, t, c in
+            caption(["TRABAJA", "A TU LADO"], on: &c)
+            scene(.focus, .opossum, t, on: &c)
+            timer(max(0, 25 * 60 * (1 - local / 3.8)), on: &c)
+        },
+        Shot(start: 11.2, end: 13.4) { local, t, c in
+            caption(["Y TE AVISA", "CUANDO", "TERMINA"], on: &c)
+            scene(.focus, .opossum, t, on: &c)
+            if Int(local * 4) % 2 == 0 || local > 1 { timer(0, on: &c) }
+            if local > 0.25 { popup(["¡POMODORO", "TERMINADO!"], on: &c) }
+        },
+        Shot(start: 13.4, end: 15.4) { _, t, c in
+            caption(["DESCANSO =", "SIESTITA"], on: &c)
+            scene(.rest, .opossum, t, on: &c)
+        },
+        Shot(start: 15.4, end: 18.4) { local, t, c in
+            caption(["DESBLOQUEÁS", "AMIGOS CON", "TU RACHA"], on: &c)
+            let pals: [Animal] = [.raccoon, .fox, .mouse]
+            let a = pals[min(2, Int(local))]
+            scene(.idle, a, t, on: &c)
+            text([a.name], y: 170, scale: 2, tone: .mid, on: &c)
+        },
+        Shot(start: 18.4, end: 20.6) { _, t, c in
+            caption(["SI CUMPLÍS", "TU META:", "¡FIESTA!"], on: &c)
+            scene(.celebrate, .opossum, t, on: &c)
+        },
+        Shot(start: 20.6, end: 22.6) { _, t, c in
+            caption(["Y SI NO..."], on: &c)
+            scene(.drama(.ghost, revealed: false), .opossum, t, on: &c)
+        },
+        Shot(start: 22.6, end: 24.4) { _, t, c in
+            caption(["(TRANQUI,", "ESTÁ BIEN)"], on: &c)
+            scene(.drama(.ghost, revealed: true), .opossum, t, on: &c)
+        },
+        Shot(start: 24.4, end: 26.2, theme: { local in palettes[Int(local / 0.25) % palettes.count] }) { local, t, c in
+            let th = palettes[Int(local / 0.25) % palettes.count]
+            caption(["12 PALETAS", "DE COLORES"], on: &c)
+            scene(.focus, .opossum, t, dark: th.isDark, on: &c)
+            text([th.name], y: 170, scale: 2, tone: .mid, on: &c)
+        },
+        Shot(start: 26.2, end: 29.5) { _, t, c in
+            text(["POMO OPPO"], y: 38, scale: 2, on: &c)
+            text(["GRATIS PARA MAC"], y: 66, scale: 1, tone: .mid, on: &c)
+            scene(.celebrate, .opossum, t, on: &c)
+            text(["LINK EN LA BIO"], y: 170, scale: 1, on: &c)
+        },
+    ]
+
+    static let productiveCues: [(Double, Sfx)] = [
+        (0.1, .reveal), (2.4, .start), (5.0, .unlock), (7.4, .click), (11.2, .complete),
+        (15.4, .unlock), (18.4, .goal), (20.6, .drama), (22.6, .reveal), (26.2, .cycle),
+    ] + (0..<7).map { (24.4 + Double($0) * 0.25, Sfx.click) }
 
     // MARK: Drawing helpers
 
@@ -140,7 +224,7 @@ enum Promo {
     /// Key frames as PNGs, to check the layout quickly.
     static func stills(_ dir: URL) {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        for t in [1.0, 3.0, 6.0, 8.0, 11.0, 14.5, 16.5, 18.2, 21.0, 24.0] {
+        for t in stride(from: 1.0, to: duration, by: 2.4) {
             let (c, theme) = frame(at: t)
             try? c.pngData(scale: 3, theme: theme)?.write(to: dir.appendingPathComponent(String(format: "t%04.1f.png", t)))
         }
@@ -215,7 +299,7 @@ enum Promo {
     static func mixAudio() -> [Float] {
         var mix = [Float](repeating: 0, count: Int(duration * Double(rate)))
         // Background music, from the title card on.
-        let music = chiptuneLoop(from: 7.2, to: duration)
+        let music = chiptuneLoop(from: musicFrom, to: duration)
         for (i, v) in music.enumerated() where i < mix.count { mix[i] += v }
         for (at, sfx) in cues {
             let samples = decode(Chiptune.shared.render(sfx))

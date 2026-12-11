@@ -170,10 +170,12 @@ if let i = args.firstIndex(of: "--sounds"), args.count > i + 1 {
 
 #if DEBUG
 if let i = args.firstIndex(of: "--promo-stills"), args.count > i + 1 {
+    Promo.select(args.count > i + 2 ? args[i + 2] : "drama")
     Promo.stills(URL(fileURLWithPath: args[i + 1]))
     exit(0)
 }
 if let i = args.firstIndex(of: "--promo"), args.count > i + 1 {
+    Promo.select(args.count > i + 2 ? args[i + 2] : "drama")
     Promo.run(output: URL(fileURLWithPath: args[i + 1]))
     exit(0)
 }
