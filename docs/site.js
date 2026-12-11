@@ -192,6 +192,10 @@
     s.setProperty("--btn", ok ? p.m : p.k);
     s.setProperty("--on-btn", ok ? label : p.p);
     document.querySelector('meta[name="theme-color"]').content = p.p;
+    // Tell the browser which colors these are, so its own dark mode (Samsung Internet's) leaves them alone.
+    const scheme = p.dark ? "only dark" : "only light";
+    document.querySelector('meta[name="color-scheme"]').content = scheme;
+    document.documentElement.style.colorScheme = scheme;
     document.querySelectorAll(".swatch").forEach((b) => b.setAttribute("aria-checked", b.dataset.id === p.id));
     colorCache.clear();
     drawLogo();
@@ -230,6 +234,23 @@
     return colorCache.get(code);
   }
 
+  /** Which pixels of a frame are background: paper reachable from the frame's edge (cached per frame). */
+  function backdrop(f, n) {
+    f.around = f.around || [];
+    if (f.around[n]) return f.around[n];
+    const px = f.frames[n], w = f.w, h = f.h, out = new Uint8Array(w * h), stack = [];
+    const paper = (i) => px[i] <= 1;
+    const push = (x, y) => { const i = y * w + x; if (!out[i] && paper(i)) { out[i] = 1; stack.push(i); } };
+    for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+    for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+    while (stack.length) {
+      const i = stack.pop(), x = i % w, y = (i - x) / w;
+      if (x > 0) push(x - 1, y); if (x < w - 1) push(x + 1, y);
+      if (y > 0) push(x, y - 1); if (y < h - 1) push(x, y + 1);
+    }
+    return (f.around[n] = out);
+  }
+
   const scenes = [];
   function addScene(canvas, name) {
     const s = { canvas, name, frame: 0, visible: true };
@@ -248,8 +269,12 @@
     const ctx = c.getContext("2d");
     const img = ctx.createImageData(f.w, f.h);
     const px = f.frames[s.frame % f.frames.length];
+    // The page's background shows through around the art instead of the palette's paper color: if a browser
+    // recolors the page anyway, Oppo doesn't end up in a cream box. (Paper inside the art, like Oppo's face, stays.)
+    const around = backdrop(f, s.frame % f.frames.length);
     const bg = rgbOf(1);
     for (let i = 0; i < px.length; i++) {
+      if (around[i]) continue;  // stays transparent
       const rgb = rgbOf(px[i]) || bg;
       img.data[i * 4] = rgb[0]; img.data[i * 4 + 1] = rgb[1]; img.data[i * 4 + 2] = rgb[2]; img.data[i * 4 + 3] = 255;
     }
