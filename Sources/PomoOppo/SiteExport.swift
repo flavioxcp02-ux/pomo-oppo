@@ -111,6 +111,26 @@ enum SiteExport {
         print("Wrote \(out.path) (\(js.count / 1024) KB)")
     }
 
+    /// `--itch-art <dir>`: the itch.io cover (630x500), in the light and dark palettes.
+    static func runItch(_ dir: URL) {
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        func scaled(_ b: PixelBuffer, _ f: Int) -> PixelBuffer {
+            var out = PixelBuffer(width: b.width * f, height: b.height * f)
+            for y in 0..<b.height { for x in 0..<b.width { if let t = b[x, y] { out.fill(x * f, y * f, f, f, t) } } }
+            return out
+        }
+        for (name, theme) in [("cover-light", Theme.light), ("cover-dark", Theme.dark)] {
+            var b = PixelBuffer(width: 630, height: 500, fill: .paper)
+            func centered(_ piece: PixelBuffer, _ y: Int) { b.draw(piece, at: (630 - piece.width) / 2, y) }
+            centered(scaled(PixelFont.render("POMO OPPO"), 7), 34)
+            centered(scaled(PixelFont.render("8-BIT POMODORO TIMER"), 3), 102)
+            centered(scaled(SceneBuilder.build(mood: .focus, animal: .opossum, frame: 20, hour: 12, dark: theme.isDark), 7), 150)
+            centered(scaled(PixelFont.render("MAC - WINDOWS - ANDROID"), 3), 432)
+            try! b.pngData(scale: 1, theme: theme)!.write(to: dir.appendingPathComponent(name + ".png"))
+        }
+        print("Wrote the itch.io covers to \(dir.path)")
+    }
+
     /// Run-length encoded pixels: one letter per tone ('.' = empty), followed by a count when it repeats.
     static func rle(_ b: PixelBuffer) -> String {
         let code: [Tone: Character] = [.paper: "p", .mid: "m", .ink: "k", .shadow: "s", .shine: "h", .solid: "j"]

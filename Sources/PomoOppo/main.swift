@@ -228,6 +228,10 @@ if let i = args.firstIndex(of: "--promo-stills"), args.count > i + 1 {
     Promo.stills(URL(fileURLWithPath: args[i + 1]))
     exit(0)
 }
+if let i = args.firstIndex(of: "--itch-art"), args.count > i + 1 {
+    SiteExport.runItch(URL(fileURLWithPath: args[i + 1]))
+    exit(0)
+}
 if let i = args.firstIndex(of: "--app-data"), args.count > i + 1 {
     SiteExport.runApp(URL(fileURLWithPath: args[i + 1]))
     exit(0)

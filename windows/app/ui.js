@@ -334,10 +334,10 @@
   function statsTab() {
     const modes = [["week", false], ["month", true]].map(([id, m]) => {
       const on = statsMonth === m;
-      return `<button class="link${on ? " on" : " dim"}" data-act="statsMode" data-arg="${id}" aria-pressed="${on}">
+      return `<button class="link${on ? " on" : " dim"}" style="margin:0 12px" data-act="statsMode" data-arg="${id}" aria-pressed="${on}">
         <span class="col gap4">${T(t("stats." + id), { scale: 1.5 })}<span class="underline${on ? " on" : ""}"></span></span></button>`;
     }).join("");
-    const head = `<div class="row center" style="gap:24px">${modes}</div>`;
+    const head = `<div class="row center">${modes}</div>`;  // margins, not gap: old Android WebViews ignore gap
     return head + (statsMonth ? monthView() : weekView());
   }
 
