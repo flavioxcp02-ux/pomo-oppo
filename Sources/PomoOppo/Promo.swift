@@ -20,6 +20,8 @@ enum Promo {
     static func select(_ name: String) {
         hype = false
         labels = nil
+        pictures = nil
+        if selectAd(name) { return }
         if selectWeek(name) { return }
         switch name {
         case "productive":
@@ -356,10 +358,20 @@ enum Promo {
         var size: CGFloat
         var start: Double       // when it appears (it pops in)
         var heavy = true        // headlines are heavy with a soft shadow; the rest semibold
+        var follows = false     // placed right under the label before it (ignores y), however many lines that one took
     }
 
     /// The readable text layer for the current cut, as a function of global time (nil: pixel text only).
     static var labels: ((Double) -> [Label])? = nil
+
+    /// A real screenshot of the app, framed, drawn over the pixel art (below the text).
+    struct Picture {
+        var image: NSImage
+        var rect: CGRect        // where it goes, in video pixels (top-left origin)
+        var start: Double       // when it slides in
+        var crisp = true        // pixel art upscaled without blur
+    }
+    static var pictures: ((Double) -> [Picture])? = nil
 
     /// A pop-up box in pixels; its words come from the text layer.
     static func popupBox(on c: inout PixelBuffer) {
@@ -603,7 +615,7 @@ enum Promo {
             }
             for k in 1..<S { memcpy(row + k * stride, row, outW * 4) }
         }
-        guard let labels, let ctx = CGContext(
+        guard labels != nil || pictures != nil, let ctx = CGContext(
             data: base, width: outW, height: outH, bitsPerComponent: 8, bytesPerRow: stride,
             space: CGColorSpace(name: CGColorSpace.sRGB)!,
             bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
@@ -616,7 +628,33 @@ enum Promo {
             let c = theme.rgb(tone)
             return NSColor(srgbRed: CGFloat(c.r) / 255, green: CGFloat(c.g) / 255, blue: CGFloat(c.b) / 255, alpha: alpha)
         }
-        for l in labels(t) where t >= l.start {
+        for p in pictures?(t) ?? [] where t >= p.start {
+            let k = min(1, (t - p.start) / 0.2)
+            let ease = 1 - pow(1 - k, 3)
+            let r = p.rect.offsetBy(dx: 0, dy: CGFloat(1 - ease) * 60)
+            NSGraphicsContext.current?.imageInterpolation = p.crisp ? .none : .high
+            let shadow = NSBezierPath(roundedRect: r.offsetBy(dx: 10, dy: 14), xRadius: 28, yRadius: 28)
+            color(.mid, 0.9 * CGFloat(ease)).setFill(); shadow.fill()
+            NSGraphicsContext.saveGraphicsState()
+            let clip = NSBezierPath(roundedRect: r, xRadius: 28, yRadius: 28)
+            clip.addClip()
+            p.image.draw(in: r, from: .zero, operation: .sourceOver, fraction: CGFloat(ease), respectFlipped: true, hints: nil)
+            NSGraphicsContext.restoreGraphicsState()
+            clip.lineWidth = 8
+            color(.ink, CGFloat(ease)).setStroke(); clip.stroke()
+        }
+        var previousBottom: CGFloat = 0
+        for l in labels?(t) ?? [] {
+            var font0 = NSFont.systemFont(ofSize: l.size, weight: l.heavy ? .heavy : .semibold)
+            if let d = font0.fontDescriptor.withDesign(.rounded), let f = NSFont(descriptor: d, size: l.size) { font0 = f }
+            let para0 = NSMutableParagraphStyle(); para0.alignment = .center; para0.lineHeightMultiple = 0.95
+            let y = l.follows ? previousBottom + 22 : l.y
+            let height = NSAttributedString(string: l.text, attributes: [.font: font0, .paragraphStyle: para0])
+                .boundingRect(with: CGSize(width: CGFloat(outW) - 140, height: 900), options: .usesLineFragmentOrigin).height
+            previousBottom = y + height
+            guard t >= l.start else { continue }
+            var l = l
+            l.y = y
             let p = min(1, (t - l.start) / 0.15)
             let ease = 1 - pow(1 - p, 3)  // pops up into place
             var font = NSFont.systemFont(ofSize: l.size, weight: l.heavy ? .heavy : .semibold)

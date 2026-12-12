@@ -7,7 +7,7 @@ extension Promo {
     typealias L = Label
 
     static func head(_ s: String, _ at: Double, y: CGFloat = 250, size: CGFloat = 104) -> L { L(text: s, y: y, size: size, start: at) }
-    static func sub(_ s: String, _ at: Double, y: CGFloat = 590) -> L { L(text: s, y: y, size: 62, start: at, heavy: false) }
+    static func sub(_ s: String, _ at: Double, y: CGFloat = 0) -> L { L(text: s, y: y, size: 62, start: at, heavy: false, follows: true) }
 
     /// The closing card: name, platforms and a blinking "link en la bio".
     static func endLabels(_ t: Double, from: Double, title: String = "Pomo Oppo", line: String = "Gratis para Mac, Windows y Android") -> [L] {
