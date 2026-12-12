@@ -234,6 +234,10 @@ if let i = args.firstIndex(of: "--promo-stills"), args.count > i + 1 {
     exit(0)
 }
 #if DEBUG
+if let i = args.firstIndex(of: "--promo-week"), args.count > i + 1 {
+    Promo.runWeekStills(URL(fileURLWithPath: args[i + 1]))
+    exit(0)
+}
 if let i = args.firstIndex(of: "--promo-assets"), args.count > i + 1 {
     PromoAssets.run(URL(fileURLWithPath: args[i + 1]))
     exit(0)

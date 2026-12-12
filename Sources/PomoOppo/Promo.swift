@@ -20,6 +20,7 @@ enum Promo {
     static func select(_ name: String) {
         hype = false
         labels = nil
+        if selectWeek(name) { return }
         switch name {
         case "productive":
             shots = productiveShots; cues = productiveCues; duration = 29.5; musicFrom = 0
