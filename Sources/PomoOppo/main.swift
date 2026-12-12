@@ -150,6 +150,56 @@ if args.contains("--selftest") {
     e.devMode = false
     check(e.animal == .opossum && e.unlocked == [.opossum], "turning it off restores real progress")
 
+    print("Languages")
+    let notPixel = ["n.", "tray.", "set.supportHelp", "sig.write", "set.decrease", "set.increase", "set.prev", "set.next",
+                    "timer.remaining", "art", "pal.label", "pal.locked", "stats.prev", "stats.next", "stats.chart", "stats.calendar"]
+    var missing: Set<Character> = []
+    for (key, row) in L10n.table {
+        check(row.count == Lang.allCases.count, "\(key) has \(Lang.allCases.count) languages") ; if row.count != 3 { continue }
+        if notPixel.contains(where: { key.hasPrefix($0) }) { continue }
+        for text in row {
+            let bare = text.replacingOccurrences(of: "\\{[a-z]+\\}", with: "", options: .regularExpression)
+            for ch in bare.uppercased() where ch != " " && PixelFont.source[ch] == nil && !"….’".contains(ch) { missing.insert(ch) }
+        }
+    }
+    for name in L10n.names.values { for ch in name where PixelFont.source[ch] == nil { missing.insert(ch) } }
+    check(missing.isEmpty, "the pixel font can draw every text (missing: \(String(missing.sorted())))")
+    d = freshDefaults(); e = TimerEngine(defaults: d, runsTimer: false)
+    e.language = "es"
+    check(Phase.focus.title == "ENFOQUE" && Animal.raccoon.species == "MAPACHE", "Spanish texts")
+    e.language = "pt"
+    check(Phase.shortBreak.title == "PAUSA CURTA" && Unlock.streak(5).text == "FAÇA UMA SEQUÊNCIA DE 5 DIAS", "Portuguese texts")
+    e.language = "en"
+    check(tr("timer.streak", ["n": 3]) == "STREAK 3", "English texts with a number")
+    check(TimerEngine(defaults: d, runsTimer: false).language == "en", "the language is saved")
+    e.language = "auto"
+    check(L10n.lang == Lang.system, "AUTO follows the system language")
+
+    print("Month calendar")
+    d = freshDefaults()
+    let cal = Calendar.current
+    let dayOfMonth = cal.component(.day, from: Date())
+    if dayOfMonth >= 3 {
+        put(d, daysAgo: 1, focusMinutes: 120)   // goal met yesterday
+        put(d, daysAgo: 2, focusMinutes: 30)    // some focus
+    }
+    e = TimerEngine(defaults: d, runsTimer: false)
+    let m = e.month(offset: 0)
+    check(m.days.count == cal.range(of: .day, in: .month, for: Date())!.count, "every day of this month")
+    check(m.days.filter(\.isToday).count == 1 && m.days[dayOfMonth - 1].isToday, "today is marked")
+    check(m.days.filter(\.isFuture).count == m.days.count - dayOfMonth, "later days are in the future")
+    if dayOfMonth >= 3 {
+        check(m.days[dayOfMonth - 2].record.focusSeconds == 120 * 60, "yesterday's focus is there")
+        let met = m.days.filter { $0.record.focusSeconds >= e.goalSeconds }.count
+        check(met == 1, "one day with the goal met")
+    }
+    let last = e.month(offset: -1)
+    check(cal.component(.month, from: last.start) == cal.component(.month, from: cal.date(byAdding: .month, value: -1, to: Date())!),
+          "last month")
+    let lead = (cal.component(.weekday, from: m.start) + 5) % 7
+    let chart = CalendarChart.build(days: m.days, lead: lead, goalSeconds: e.goalSeconds)
+    check(chart.width == 124 && chart.height == 11 + ((lead + m.days.count + 6) / 7) * 16, "the calendar fits")
+
     UserDefaults.standard.removePersistentDomain(forName: suite)
     print(failures == 0 ? "\nAll checks passed." : "\n\(failures) check(s) FAILED.")
     exit(failures == 0 ? 0 : 1)
@@ -237,11 +287,15 @@ if let i = args.firstIndex(of: "--snapshot") {
     // Whole screens, rendered through SwiftUI.
     MainActor.assumeIsolated {
         let engine = TimerEngine.shared
-        for (tname, mode) in [("light", "oppo"), ("dark", "coal"), ("stone", "stone"), ("plum", "night")] {
+        let shots: [(String, String, String)] = [("light", "oppo", "en"), ("dark", "coal", "en"), ("stone", "stone", "en"),
+                                                  ("plum", "night", "en"), ("es", "oppo", "es"), ("pt", "coal", "pt")]
+        for (tname, mode, language) in shots {
             engine.paletteID = mode
+            engine.language = language
             engine.devMode = false
             let views: [(String, AnyView)] = [
                 ("timer", AnyView(TimerTab(engine: engine))), ("stats", AnyView(StatsTab(engine: engine))),
+                ("stats-month", AnyView(StatsTab(engine: engine, month: true))),
                 ("pals", AnyView(PalsTab(engine: engine))), ("setup", AnyView(SetupTab(engine: engine))),
                 ("setup-edited", AnyView(SetupTab(engine: engine) { $0.focusMinutes += 5 })),
                 ("popup", AnyView(SessionEndView(engine: engine))),
@@ -256,6 +310,7 @@ if let i = args.firstIndex(of: "--snapshot") {
             }
         }
         engine.paletteID = "auto"
+        engine.language = "auto"
         engine.devMode = false
     }
     print("Wrote snapshots to \(dir.path)")

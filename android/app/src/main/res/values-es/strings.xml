@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Oppo en su escritorio, con el tiempo que le queda a tu pomodoro.</string>
+    <string name="ch_timer">Timer en curso</string>
+    <string name="ch_timer_desc">La cuenta regresiva mientras corre una sesión.</string>
+    <string name="ch_focus">Pomodoro terminado</string>
+    <string name="ch_focus_desc">Una campanita cuando termina una sesión de enfoque.</string>
+    <string name="ch_break">Fin del descanso</string>
+    <string name="ch_break_desc">Una campanita cuando termina un descanso.</string>
+    <string name="ch_drama">Revisión de la meta diaria</string>
+    <string name="ch_drama_desc">Si no llegás a tu meta diaria a la hora límite, a Oppo le pasa algo dramático.</string>
+</resources>

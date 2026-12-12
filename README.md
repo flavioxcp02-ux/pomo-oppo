@@ -19,7 +19,8 @@ Set a daily focus goal. If you haven't reached it by your check time, something 
 - **Hard to miss.** When a session ends you get a loud chime and a little pop-up in the corner that floats above every app (without stealing your keyboard). The chime repeats twice if you don't react. Turn the pop-up off with POP-UP WHEN DONE in SETUP.
 - **Oppo works with you.** Types at a retro computer while you focus, naps with a cup of tea on breaks, and throws a party when you hit your goal.
 - **The drama.** Miss your daily goal by check time and Oppo ends up belly-up, legs in the air. Then the reveal: opossums play dead, Oppo is fine!
-- **Weekly stats.** Bar chart with your goal line, totals, daily average and best streak.
+- **Stats.** A weekly bar chart with your goal line, totals, daily average and best streak, plus a **monthly calendar** that fills in every day you hit your goal.
+- **English, Spanish and Portuguese.** AUTO follows your system's language; change it in SETUP → LANGUAGE.
 - **Unlockable pals.** Progress shows in PALS (e.g. 7/10): Rocco the Raccoon (10 pomodoros), Fenn the Fox (goal hit on 3 days) and Nibbles the Mouse (5-day streak).
 - **Fully 8-bit.** A hand-made pixel font, chiptune sound effects and strict 3-color palettes: OPPO, COAL, MINT, LAVENDER, CANDY, MATCHA, POCKET, STONE, OCEAN, COCOA, SUNSET and PLUM. AUTO follows your light or dark mode (OPPO by day, COAL at night).
 - **Private.** No accounts, no network, no tracking. Your history stays on your Mac.

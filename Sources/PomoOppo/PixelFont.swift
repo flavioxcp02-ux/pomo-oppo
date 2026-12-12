@@ -57,6 +57,14 @@ enum PixelFont {
         "Ú": "...#.|..#..|#...#|#...#|#...#|#...#|#...#|#...#|.###.",
         "Ü": ".#.#.|#...#|#...#|#...#|#...#|#...#|#...#|.###.",
         "Ñ": ".##.#|#..#.|#...#|#...#|##..#|#.#.#|#..##|#...#|#...#",
+        // Portuguese
+        "Ã": ".##.#|#..#.|.###.|#...#|#...#|#####|#...#|#...#|#...#",
+        "Õ": ".##.#|#..#.|.###.|#...#|#...#|#...#|#...#|#...#|.###.",
+        "Â": "..#..|.#.#.|.###.|#...#|#...#|#####|#...#|#...#|#...#",
+        "Ê": "..#..|.#.#.|#####|#....|#....|####.|#....|#....|#####",
+        "Ô": "..#..|.#.#.|.###.|#...#|#...#|#...#|#...#|#...#|.###.",
+        "À": ".#...|..#..|.###.|#...#|#...#|#####|#...#|#...#|#...#",
+        "Ç": ".###.|#...#|#....|#....|#...#|.###.|..##.",  // the cedilla fits in the last row
         "'": "..#..|..#..|.#...|.....|.....|.....|.....",
         "-": ".....|.....|.....|.###.|.....|.....|.....",
         "/": "....#|....#|...#.|..#..|.#...|#....|#....",
@@ -115,18 +123,25 @@ enum PixelFont {
         return lines
     }
 
+    static func hasAccent(_ line: String) -> Bool { line.contains { (glyphs[$0]?.count ?? 0) > glyphHeight } }
+
+    /// The rows on top of the first line that only hold accents. PixelText draws them above its frame,
+    /// so words with and without accents line up.
+    static func accentTop(_ lines: [String]) -> Int { lines.first.map(hasAccent) == true ? 3 : 0 }
+
     /// Glyphs taller than 7 rows are accented capitals: the extra rows on top (the accent) are drawn
-    /// in the gap above the letter.
+    /// in the gap above the letter. Lines are spaced wider when a later line has accents, so they never touch.
     static func render(_ lines: [String], align: Align = .leading, tone: Tone = .ink) -> PixelBuffer {
         let maxLen = lines.map(\.count).max() ?? 0
-        let top = lines.first?.contains { (glyphs[$0]?.count ?? 0) > glyphHeight } == true ? 3 : 0
+        let top = accentTop(lines)
+        let pitch = glyphHeight + lineGap + (lines.dropFirst().contains(where: hasAccent) ? 3 : 0)
         let w = max(1, maxLen * advance - 1)
-        let h = max(1, top + lines.count * (glyphHeight + lineGap) - lineGap)
+        let h = max(1, top + (lines.count - 1) * pitch + glyphHeight)
         var b = PixelBuffer(width: w, height: h)
         for (li, line) in lines.enumerated() {
             let lineW = line.count * advance - 1
             var x = align == .leading ? 0 : (align == .center ? (w - lineW) / 2 : w - lineW)
-            let y = top + li * (glyphHeight + lineGap)
+            let y = top + li * pitch
             for ch in line {
                 if let g = glyphs[ch] {
                     let accent = g.count - glyphHeight  // rows above the letter (0, 1 or 2)
@@ -167,13 +182,16 @@ struct PixelText: View {
 
     var body: some View {
         let maxChars = width.map { max(1, Int(($0 / scale + 1) / CGFloat(PixelFont.advance))) } ?? 10_000
-        let buffer = PixelFont.render(PixelFont.wrap(text, maxChars: maxChars), align: align)
+        let lines = PixelFont.wrap(text, maxChars: maxChars)
+        let buffer = PixelFont.render(lines, align: align)
+        let top = CGFloat(PixelFont.accentTop(lines)) * scale
         let color = override ?? theme.textColor(tone)
         let frameAlign: Alignment = align == .center ? .center : (align == .leading ? .leading : .trailing)
         Canvas { ctx, _ in
             ctx.drawPixels(buffer, scale: scale) { _ in color }
         }
         .frame(width: CGFloat(buffer.width) * scale, height: CGFloat(buffer.height) * scale)
+        .padding(.top, -top)
         .frame(width: width, alignment: frameAlign)
         .accessibilityElement()
         .accessibilityLabel(text)

@@ -13,14 +13,14 @@
       "demo.start": "EMPEZAR", "demo.pause": "PAUSAR",
       "demo.note": "Tocá EMPEZAR y Oppo se pone a trabajar con vos.",
       "hero.cta": "DESCARGAR GRATIS PARA",
-      "hero.meta": "Gratis · macOS 13+ · Windows 10 y 11 · Android 11+",
+      "hero.meta": "Gratis · macOS 13+ · Windows 10 y 11 · Android 11+ · En español, inglés y portugués",
       "how.title": "CÓMO FUNCIONA",
       "how.1.t": "TRABAJA A TU LADO",
       "how.1.p": "Iniciá un pomodoro y Oppo se pone a teclear en su compu retro. Vos, concentrate.",
       "how.2.t": "TE AVISA Y DESCANSA",
       "how.2.p": "Al terminar suena una campanita y aparece un aviso flotante que no te roba el teclado. En el descanso, Oppo duerme una siestita.",
       "how.3.t": "CELEBRA TUS METAS",
-      "how.3.p": "Elegí tu meta diaria. Cuando la cumplís, Oppo hace una fiesta y tu racha crece. Todo queda en tus estadísticas semanales.",
+      "how.3.p": "Elegí tu meta diaria. Cuando la cumplís, Oppo hace una fiesta y tu racha crece. Todo queda en tus estadísticas: un gráfico de la semana y un calendario del mes que pinta los días cumplidos.",
       "drama.title": "EL DRAMA",
       "drama.p": "Si a la hora de revisión no llegaste a tu meta, Oppo queda patas para arriba. Pero es una zarigüeya: sabe hacerse el muerto.",
       "drama.btn": "¿Y SI NO CUMPLO MI META?", "drama.again": "OTRA VEZ",
@@ -60,14 +60,14 @@
       "demo.start": "START", "demo.pause": "PAUSE",
       "demo.note": "Press START and Oppo gets to work with you.",
       "hero.cta": "DOWNLOAD FREE FOR",
-      "hero.meta": "Free · macOS 13+ · Windows 10 & 11 · Android 11+",
+      "hero.meta": "Free · macOS 13+ · Windows 10 & 11 · Android 11+ · In English, Spanish and Portuguese",
       "how.title": "HOW IT WORKS",
       "how.1.t": "WORKS NEXT TO YOU",
       "how.1.p": "Start a pomodoro and Oppo starts typing at its retro computer. You just focus.",
       "how.2.t": "TELLS YOU, THEN NAPS",
       "how.2.p": "When time's up you hear a chime and a floating pop-up appears, without stealing your keyboard. On breaks, Oppo takes a nap.",
       "how.3.t": "CELEBRATES YOUR GOALS",
-      "how.3.p": "Pick a daily goal. Hit it and Oppo throws a party while your streak grows. It all adds up in your weekly stats.",
+      "how.3.p": "Pick a daily goal. Hit it and Oppo throws a party while your streak grows. It all adds up in your stats: a weekly chart and a monthly calendar that fills in the days you made it.",
       "drama.title": "THE DRAMA",
       "drama.p": "Miss your goal by check time and Oppo ends up belly-up. But it's an opossum: it knows how to play dead.",
       "drama.btn": "WHAT IF I MISS MY GOAL?", "drama.again": "AGAIN",
@@ -100,11 +100,60 @@
       "a.drama": "Oppo's drama scene", "a.pal": "{name} waiting",
       palettes: "Palettes",
     },
+    pt: {
+      skip: "Pular para o conteúdo",
+      "hero.title": "SEU PARCEIRO DE ESTUDO 8-BIT",
+      "hero.text": "Pomo Oppo é um timer pomodoro para o seu Mac, PC com Windows ou Android. O Oppo, um gambá em pixel art, mora ao lado do seu relógio e trabalha do seu lado enquanto você estuda ou trabalha… e se você não cumprir a meta do dia, algo terrível acontece com ele. (Calma: ele sempre fica bem.)",
+      "demo.start": "INICIAR", "demo.pause": "PAUSAR",
+      "demo.note": "Toque em INICIAR e o Oppo começa a trabalhar com você.",
+      "hero.cta": "BAIXAR GRÁTIS PARA",
+      "hero.meta": "Grátis · macOS 13+ · Windows 10 e 11 · Android 11+ · Em português, inglês e espanhol",
+      "how.title": "COMO FUNCIONA",
+      "how.1.t": "TRABALHA DO SEU LADO",
+      "how.1.p": "Inicie um pomodoro e o Oppo começa a digitar no computador retrô dele. Você só precisa focar.",
+      "how.2.t": "AVISA E DESCANSA",
+      "how.2.p": "No fim, toca um sininho e aparece um aviso flutuante que não rouba o seu teclado. Na pausa, o Oppo tira uma soneca.",
+      "how.3.t": "COMEMORA SUAS METAS",
+      "how.3.p": "Escolha uma meta diária. Quando você cumpre, o Oppo faz uma festa e sua sequência cresce. Tudo fica nas suas estatísticas: um gráfico da semana e um calendário do mês que pinta os dias cumpridos.",
+      "drama.title": "O DRAMA",
+      "drama.p": "Se no horário limite você não tiver cumprido a meta, o Oppo fica de barriga para cima. Mas ele é um gambá: sabe se fingir de morto.",
+      "drama.btn": "E SE EU NÃO CUMPRIR A META?", "drama.again": "DE NOVO",
+      "t.playDead": "Você não cumpriu a meta de hoje… O Oppo não aguentou.",
+      "r.playDead": "Mentira! Ele estava se fingindo de morto. 😉",
+      "pals.title": "AMIGOS DESBLOQUEÁVEIS",
+      "pals.p": "Seja constante e novos parceiros de estudo aparecem.",
+      "u.opossum": "SEU PRIMEIRO AMIGO", "u.raccoon": "COMPLETE 10 POMODOROS",
+      "u.fox": "CUMPRA SUA META EM 3 DIAS", "u.mouse": "FAÇA UMA SEQUÊNCIA DE 5 DIAS",
+      "pal.title": "12 PALETAS",
+      "pal.p": "Toque em uma para pintar esta página. No app também tem AUTO, que segue o modo claro ou escuro do seu computador.",
+      "pal.samsung": "No Samsung Internet as paletas escuras pintam a página inteira, e as claras só os desenhos do Oppo: o modo escuro do navegador inverte as cores claras. No app todas aparecem completas.",
+      "inst.title": "INSTALAR",
+      "inst.1": "Baixe o <b>PomoOppo.zip</b> e descompacte.",
+      "inst.2": "Arraste o <b>Pomo Oppo.app</b> para a pasta <b>Aplicativos</b>.",
+      "inst.3": "Na primeira vez, o macOS vai avisar porque o app é grátis e não é assinado com uma conta paga da Apple. Abra <b>Ajustes do Sistema → Privacidade e Segurança</b> e clique em <b>Abrir Mesmo Assim</b>. É só uma vez.",
+      "inst.4": "Procure o Oppo na barra de menus. Pronto!",
+      "win.1": "Baixe o <b>PomoOppo-Setup.exe</b> e abra. Ele se instala sozinho, sem pedir permissão de administrador.",
+      "win.2": "O Windows pode mostrar <b>“O Windows protegeu o computador”</b>, porque o app é grátis e não é assinado com um certificado pago. Clique em <b>Mais informações → Executar assim mesmo</b>. É só uma vez.",
+      "and.1": "Baixe o <b>PomoOppo.apk</b> no celular e abra.",
+      "and.2": "O Android vai pedir permissão para <b>instalar apps desta fonte</b> (o app é grátis e não está no Google Play). Ative, volte e instale. É só uma vez.",
+      "and.3": "Abra o Pomo Oppo. Você pode sair do app quando quiser: o Oppo continua contando e te avisa com uma notificação. Toque e segure a tela inicial → <b>Widgets</b> para deixar o Oppo lá. Pronto!",
+      "win.3": "O Oppo aparece ao lado do relógio, na barra de tarefas. Não está vendo? Abra a setinha <b>^</b> de ícones ocultos (dá para arrastar ele para a barra). Pronto!",
+      "inst.src": "Prefere compilar você mesmo? O código está no <a href=\"https://github.com/" + REPO + "\">GitHub</a>.",
+      "foot.made": "Feito por diversão por Flavio Castillo Pereira.",
+      "foot.support": "Apoie o Oppo no Cafecito ☕", "foot.code": "Código aberto (MIT) no GitHub",
+      "foot.privacy": "Sem contas, sem internet, sem rastreamento: seus dados ficam no seu computador.",
+      "a.focus": "Oppo digitando no computador retrô", "a.rest": "Oppo tirando uma soneca ao lado da caneca",
+      "a.celebrate": "Oppo comemorando com chapéu de festa", "a.idle": "Oppo esperando, pisca e balança o rabo",
+      "a.drama": "Cena do drama do Oppo", "a.pal": "{name} esperando",
+      palettes: "Paletas",
+    },
   };
-  const prefersSpanish = (navigator.languages || [navigator.language || ""]).some((l) => l && l.toLowerCase().startsWith("es"));
-  let lang = localStorage.getItem("lang") || (prefersSpanish ? "es" : (navigator.language || "en").slice(0, 2));
+  // The first of the visitor's languages that the page speaks (Spanish, English or Portuguese).
+  const preferred = (navigator.languages || [navigator.language || ""]).map((l) => (l || "").slice(0, 2).toLowerCase()).find((l) => STR[l]);
+  let lang = localStorage.getItem("lang") || preferred || "en";
   if (!STR[lang]) lang = "en";
   const t = (k) => (STR[lang][k] ?? STR.en[k] ?? k);
+  const NEXT_LANG = { es: "en", en: "pt", pt: "es" };  // the button shows the next language
 
   // ---------- Pixel font (5x7, accents drawn above) ----------
   const GLYPHS = {};
@@ -396,7 +445,7 @@
   function applyLang() {
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-t]").forEach((el) => { el.innerHTML = t(el.dataset.t); });
-    document.querySelector("#lang .px").dataset.px = lang === "es" ? "EN" : "ES";
+    document.querySelector("#lang .px").dataset.px = NEXT_LANG[lang].toUpperCase();
     document.getElementById("swatches").setAttribute("aria-label", t("palettes"));
     renderAllPx();
     scenes.forEach(drawScene);
@@ -428,7 +477,7 @@
   updateDemoButton();
   document.getElementById("drama-btn").addEventListener("click", playDrama);
   document.getElementById("lang").addEventListener("click", () => {
-    lang = lang === "es" ? "en" : "es";
+    lang = NEXT_LANG[lang];
     localStorage.setItem("lang", lang);
     applyLang();
     updateDemoButton();

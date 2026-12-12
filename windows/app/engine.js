@@ -3,12 +3,12 @@
 // tested with plain Node: storage, the clock, delays and side effects (sounds, windows) are injected.
 "use strict";
 
-const PHASE_TITLES = { focus: "FOCUS", shortBreak: "SHORT BREAK", longBreak: "LONG BREAK" };
+const LANGS = ["en", "es", "pt"];
 
 const DEFAULTS = {
   focusMinutes: 25, shortBreakMinutes: 5, longBreakMinutes: 15, longBreakEvery: 4,
   dailyGoalMinutes: 120, deadlineMinutes: 21 * 60, autoStartNext: false, soundsOn: true, endPopup: true,
-  paletteID: "auto", devMode: false, onboarded: false, animal: "opossum",
+  paletteID: "auto", language: "auto", devMode: false, onboarded: false, animal: "opossum",
 };
 
 const ANIMALS = [
@@ -19,14 +19,6 @@ const ANIMALS = [
 ];
 const animalById = (id) => ANIMALS.find((a) => a.id === id) || ANIMALS[0];
 
-function unlockText(u) {
-  switch (u.kind) {
-    case "free": return "YOUR FIRST PAL";
-    case "pomodoros": return `FINISH ${u.n} POMODOROS`;
-    case "goalDays": return `HIT YOUR GOAL ON ${u.n} DAYS`;
-    default: return `REACH A ${u.n} DAY STREAK`;
-  }
-}
 function unlockProgress(u, s) {
   switch (u.kind) {
     case "free": return { done: 1, needed: 1 };
@@ -36,15 +28,8 @@ function unlockProgress(u, s) {
   }
 }
 
-const DRAMA = {
-  playDead: {
-    tragedy: (a) => `You missed today's goal... ${a.name} couldn't handle it.`,
-    reveal: (a) => a.id === "opossum"
-      ? "...psst. Opossums play dead when stressed. Oppo is fine! Tomorrow is a new day."
-      : `...psst. ${a.name} learned to play dead from Oppo. All fine! Tomorrow is a new day.`,
-  },
-};
-const DRAMA_KINDS = Object.keys(DRAMA);
+const DRAMA_KINDS = ["playDead"];
+const cap = (name) => name[0] + name.slice(1).toLowerCase();
 
 const pad = (n) => String(n).padStart(2, "0");
 const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -74,7 +59,14 @@ class Engine {
    * `phone: true` (Android) changes two things: time keeps counting while the screen is off (a phone sleeps
    * all the time, a computer doesn't), and the running timer is saved, so it survives the app being closed.
    */
-  constructor({ store, now = () => new Date(), later = (ms, fn) => setTimeout(fn, ms), hooks = {}, phone = false }) {
+  /**
+   * `strings` is the texts table from data.js (key: [English, Español, Português]); `systemLang` the system's
+   * language code (e.g. "es-AR"), used when the language setting is "auto".
+   */
+  constructor({ store, now = () => new Date(), later = (ms, fn) => setTimeout(fn, ms), hooks = {}, phone = false,
+    strings = {}, systemLang = "en" }) {
+    this.strings = strings;
+    this.systemLang = String(systemLang || "en").slice(0, 2).toLowerCase();
     this.store = store;
     this.phone = phone;
     this.now = now;
@@ -147,6 +139,24 @@ class Engine {
   play(sfx, loud = false) { if (this.settings.soundsOn && this.hooks.play) this.hooks.play(sfx, loud); }
   notify(title, body) { this.hooks.notify && this.hooks.notify(title, body); }
 
+  /** The language the texts are in: the setting, or the system's language when it's "auto". */
+  get lang() {
+    const l = this.settings.language;
+    return LANGS.includes(l) ? l : LANGS.includes(this.systemLang) ? this.systemLang : "en";
+  }
+  /** A text in the current language, with its {placeholders} filled in. */
+  tr(key, vars = {}) {
+    const row = this.strings[key];
+    let s = row ? row[LANGS.indexOf(this.lang)] : key;
+    for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
+    return s;
+  }
+  phaseTitle(phase) { return this.tr("phase." + phase); }
+  species(a) { return this.tr("species." + a.id); }
+  unlockText(u) {
+    return u.kind === "free" ? this.tr("unlock.free") : this.tr("unlock." + u.kind, { n: u.n });
+  }
+
   // ---------- Settings ----------
 
   /** Applies a batch of settings (SETUP's APPLY, palette, pal, dev mode...). */
@@ -212,13 +222,19 @@ class Engine {
   caption() {
     const name = this.animal.name;
     const m = this.mood;
-    if (m === "playDead") return DRAMA.playDead.tragedy(this.animal);
-    if (m === "playDead-reveal") return DRAMA.playDead.reveal(this.animal);
-    if (m === "focus") return `Shh... ${name} is hard at work.`;
-    if (m === "rest") return `${name} is napping.`;
-    if (m === "celebrate") return "Daily goal reached!";
-    if (this.goalReached) return `Goal done. ${name} is proud of you!`;
-    return this.phase === "focus" ? `${name} is ready when you are.` : "Break time. Start when ready.";
+    if (m === "playDead") return this.tragedy();
+    if (m === "playDead-reveal") return this.animal.id === "opossum" ? this.tr("drama.revealOppo") : this.tr("drama.revealPal", { name });
+    if (m === "focus") return this.tr("cap.focus", { name });
+    if (m === "rest") return this.tr("cap.rest", { name });
+    if (m === "celebrate") return this.tr("cap.party");
+    if (this.goalReached) return this.tr("cap.goalDone", { name });
+    return this.phase === "focus" ? this.tr("cap.ready", { name }) : this.tr("cap.breakIdle");
+  }
+  tragedy() { return this.tr("drama.tragedy", { name: this.animal.name }); }
+  /** The break after this focus session. In a preview the timer is still on focus, so work it out. */
+  get nextBreak() {
+    return this.phase !== "focus" ? this.phase
+      : (this.cycleCount + 1) % Math.max(this.settings.longBreakEvery, 1) === 0 ? "longBreak" : "shortBreak";
   }
 
   // ---------- Stats ----------
@@ -232,6 +248,22 @@ class Engine {
       const k = dayKey(d);
       return { key: k, date: d.toISOString(), record: k === this.dayKey ? { ...this.today } : this.loadRecord(k), isToday: k === this.dayKey };
     });
+  }
+
+  /** Every day of a month, for the calendar. `offset` 0 is this month, -1 last month, and so on. */
+  month(offset) {
+    const now = this.now();
+    const first = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+    const count = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const todayStart = startOfDay(now).getTime();
+    const days = Array.from({ length: count }, (_, i) => {
+      const d = new Date(first.getFullYear(), first.getMonth(), i + 1);
+      const k = dayKey(d);
+      return { key: k, record: k === this.dayKey ? { ...this.today } : this.loadRecord(k), isToday: k === this.dayKey,
+        isFuture: d.getTime() > todayStart };
+    });
+    // lead: blank squares before the 1st (0 when the month starts on a Monday)
+    return { year: first.getFullYear(), month: first.getMonth(), lead: (first.getDay() + 6) % 7, days };
   }
 
   lifetimeStats() {
@@ -373,16 +405,17 @@ class Engine {
     this.sessionFocusSeconds = 0;
     this.endDate = null;
     const finished = this.phase;
-    const name = this.animal.name[0] + this.animal.name.slice(1).toLowerCase();
+    const name = cap(this.animal.name);
     if (this.phase === "focus") {
       this.today.pomodoros++;
       this.cycleCount++;
       this.phase = this.cycleCount % Math.max(this.settings.longBreakEvery, 1) === 0 ? "longBreak" : "shortBreak";
-      this.notify("Pomodoro done!", `Nice work. Time for a ${PHASE_TITLES[this.phase].toLowerCase()}. ${name} needs a nap.`);
+      this.notify(this.tr(this.phase === "longBreak" ? "n.cycle" : "n.pomodoro"),
+        this.tr("n.pomodoroBody", { break: this.phaseTitle(this.phase).toLowerCase(), name }));
       this.play(this.phase === "longBreak" ? "cycle" : "complete", true);
     } else {
       this.phase = "focus";
-      this.notify("Break's over", `${name} is back at the desk. Ready for another round?`);
+      this.notify(this.tr("n.breakOver"), this.tr("n.breakOverBody", { name }));
       this.play("breakOver", true);
     }
     this.saveToday();
@@ -413,7 +446,7 @@ class Engine {
     this.saveToday();
     this.celebrating = true;
     this.play("goal");
-    this.notify("Daily goal reached!", `${this.animal.name[0] + this.animal.name.slice(1).toLowerCase()} is throwing a party. Keep going or call it a day.`);
+    this.notify(this.tr("n.goal"), this.tr("n.goalBody", { name: cap(this.animal.name) }));
     this.later(15000, () => { this.celebrating = false; this.emit(); });
     this.checkUnlocks(true);
   }
@@ -431,7 +464,7 @@ class Engine {
     this.later(1200, () => {
       this.play("unlock");
       for (const a of fresh) {
-        this.notify("New pal unlocked!", `${a.name[0] + a.name.slice(1).toLowerCase()} the ${a.species.toLowerCase()} wants to study with you. Pick them in PALS.`);
+        this.notify(this.tr("n.pal"), this.tr("n.palBody", { name: cap(a.name), species: this.species(a).toLowerCase() }));
       }
     });
   }
@@ -451,7 +484,7 @@ class Engine {
     const kind = DRAMA_KINDS[Math.floor(Math.random() * DRAMA_KINDS.length)];
     this.drama = { kind, revealed: false };
     this.play("drama");
-    this.notify(`Oh no... ${this.animal.name[0] + this.animal.name.slice(1).toLowerCase()}!`, DRAMA[kind].tragedy(this.animal));
+    this.notify(this.tr("n.drama", { name: cap(this.animal.name) }), this.tragedy());
     this.hooks.showDrama && this.hooks.showDrama();
     this.emit();
     this.later(6000, () => {
@@ -478,26 +511,23 @@ class Engine {
     const life = this.lifetimeStats();
     return {
       settings: { ...this.settings },
-      phase: this.phase, phaseTitle: PHASE_TITLES[this.phase], runState: this.runState,
+      lang: this.lang,
+      phase: this.phase, phaseTitle: this.phaseTitle(this.phase), runState: this.runState,
       remainingText: this.remainingText, mood: this.mood, caption: this.caption(),
       animal: this.animal.id, animalName: this.animal.name,
       today: { ...this.today }, goalSeconds: this.goalSeconds, goalReached: this.goalReached, goalProgress: this.goalProgress,
       todayText: `${formatMinutes(this.today.focusSeconds)} / ${formatMinutes(this.goalSeconds)}`,
       streak: this.streak, deadlineText: this.deadlineText,
       cycleCount: this.cycleCount, drama: this.drama, justFinished: this.justFinished,
-      nextBreakText: (() => {  // in a preview the timer is still on focus: name the break that would come next
-        const next = this.phase !== "focus" ? this.phase
-          : (this.cycleCount + 1) % Math.max(this.settings.longBreakEvery, 1) === 0 ? "longBreak" : "shortBreak";
-        return `${formatMinutes(this.duration(next))} ${PHASE_TITLES[next]}`;
-      })(),
+      nextBreakLen: formatMinutes(this.duration(this.nextBreak)), nextBreakTitle: this.phaseTitle(this.nextBreak),
       hasNewPal: this.hasNewPal, previewMood: this.previewMood,
       pals: ANIMALS.map((a) => ({
-        id: a.id, name: a.name, species: a.species, unlocked: this.unlocked.has(a.id),
-        unlockText: unlockText(a.unlock), progress: unlockProgress(a.unlock, life),
+        id: a.id, name: a.name, species: this.species(a), unlocked: this.unlocked.has(a.id),
+        unlockText: this.unlockText(a.unlock), progress: unlockProgress(a.unlock, life),
       })),
       lifetime: life,
     };
   }
 }
 
-module.exports = { Engine, ANIMALS, DEFAULTS, formatMinutes, dayKey };
+module.exports = { Engine, ANIMALS, DEFAULTS, LANGS, formatMinutes, dayKey };

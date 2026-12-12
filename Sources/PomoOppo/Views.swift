@@ -12,11 +12,11 @@ func caption(for mood: Mood, engine: TimerEngine) -> String {
     let name = engine.animal.name
     switch mood {
     case .idle:
-        if engine.goalReached { return "Goal done. \(name) is proud of you!" }
-        return engine.phase == .focus ? "\(name) is ready when you are." : "Break time. Start when ready."
-    case .focus: return "Shh... \(name) is hard at work."
-    case .rest: return "\(name) is napping."
-    case .celebrate: return "Daily goal reached!"
+        if engine.goalReached { return tr("cap.goalDone", ["name": name]) }
+        return engine.phase == .focus ? tr("cap.ready", ["name": name]) : tr("cap.breakIdle")
+    case .focus: return tr("cap.focus", ["name": name])
+    case .rest: return tr("cap.rest", ["name": name])
+    case .celebrate: return tr("cap.party")
     case .drama(let kind, let revealed): return revealed ? kind.reveal(engine.animal) : kind.tragedy(engine.animal)
     }
 }
@@ -78,13 +78,16 @@ struct SceneView: View {
             PixelView(buffer: SceneBuilder.build(mood: mood, animal: animal, frame: frame, hour: hour, dark: theme.isDark),
                       scale: scale)
         }
-        .accessibilityLabel("Pixel art of \(animal.name)")
+        .accessibilityLabel(tr("art", ["name": animal.name]))
     }
 }
 
 // MARK: - Popover
 
-enum Tab: String, CaseIterable { case timer = "TIMER", stats = "STATS", pals = "PALS", setup = "SETUP" }
+enum Tab: String, CaseIterable {
+    case timer, stats, pals, setup
+    var title: String { tr("tab." + rawValue) }
+}
 
 struct PopoverView: View {
     @ObservedObject var engine: TimerEngine
@@ -111,7 +114,7 @@ struct PopoverView: View {
                         if t == .pals { engine.hasNewPal = false }
                     } label: {
                         VStack(spacing: 4) {
-                            PixelText(t == .pals && engine.hasNewPal ? "PALS*" : t.rawValue, scale: 1.5)
+                            PixelText(t.title + (t == .pals && engine.hasNewPal ? "*" : ""), scale: 1.5)
                             Rectangle().fill(tab == t ? theme.color(.ink) : .clear).frame(width: 20, height: 2)
                         }
                         .frame(maxWidth: .infinity)
@@ -144,14 +147,14 @@ struct TimerTab: View {
                 .frame(height: 30, alignment: .top)
 
             if engine.drama?.revealed == true {
-                Button { engine.dismissDrama() } label: { PixelText("PHEW. OKAY!") }
+                Button { engine.dismissDrama() } label: { PixelText(tr("timer.phew")) }
                     .buttonStyle(PixelPrimaryStyle())
             }
 
             VStack(spacing: 8) {
                 PixelText(engine.phase.title, scale: 1.5, tone: .mid)
                 PixelText(engine.remainingText, scale: 6)
-                    .accessibilityLabel("\(engine.remainingText) remaining")
+                    .accessibilityLabel(tr("timer.remaining", ["time": engine.remainingText]))
                 HStack(spacing: 5) {
                     let every = max(engine.longBreakEvery, 1)
                     ForEach(0..<every, id: \.self) { i in
@@ -161,28 +164,28 @@ struct TimerTab: View {
             }
 
             HStack(spacing: 6) {
-                Button(action: engine.reset) { PixelText("RESET", scale: 1.5) }
+                Button(action: engine.reset) { PixelText(tr("timer.reset"), scale: 1.5) }
                     .buttonStyle(PixelLinkStyle(dimmed: true))
                 Button(action: engine.toggle) {
-                    PixelText(engine.runState == .running ? "PAUSE" : "START").frame(width: 64)
+                    PixelText(tr(engine.runState == .running ? "timer.pause" : "timer.start")).frame(width: 84)
                 }
                 .buttonStyle(PixelPrimaryStyle())
                 .keyboardShortcut(.space, modifiers: [])
-                Button(action: engine.skip) { PixelText("SKIP", scale: 1.5) }
+                Button(action: engine.skip) { PixelText(tr("timer.skip"), scale: 1.5) }
                     .buttonStyle(PixelLinkStyle(dimmed: true))
             }
 
             VStack(spacing: 6) {
                 HStack {
-                    PixelText("TODAY", scale: 1.5)
+                    PixelText(tr("timer.today"), scale: 1.5)
                     Spacer()
                     PixelText("\(formatMinutes(engine.today.focusSeconds)) / \(formatMinutes(engine.goalSeconds))", scale: 1.5)
                 }
                 PixelProgress(value: engine.goalProgress)
                 HStack {
-                    PixelText("STREAK \(engine.streak)", scale: 1.5, tone: .mid)
+                    PixelText(tr("timer.streak", ["n": engine.streak]), scale: 1.5, tone: .mid)
                     Spacer()
-                    PixelText(engine.goalReached ? "GOAL MET" : "CHECK \(engine.deadlineText)", scale: 1.5, tone: .mid)
+                    PixelText(engine.goalReached ? tr("timer.goalMet") : tr("timer.check", ["time": engine.deadlineText]), scale: 1.5, tone: .mid)
                 }
             }
         }
@@ -193,9 +196,53 @@ struct TimerTab: View {
 
 struct StatsTab: View {
     @ObservedObject var engine: TimerEngine
+    @State private var showMonth: Bool
     @State private var offset = 0
+    @State private var monthOffset = 0
+    @Environment(\.theme) private var theme
+
+    init(engine: TimerEngine, month: Bool = false) {
+        self.engine = engine
+        _showMonth = State(initialValue: month)
+    }
 
     var body: some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 24) {
+                modeButton(tr("stats.week"), on: !showMonth) { showMonth = false }
+                modeButton(tr("stats.month"), on: showMonth) { showMonth = true }
+            }
+            if showMonth { monthView } else { weekView }
+        }
+    }
+
+    private func modeButton(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                PixelText(title, scale: 1.5)
+                Rectangle().fill(on ? theme.color(.ink) : .clear).frame(width: 20, height: 2)
+            }
+        }
+        .buttonStyle(PixelLinkStyle(dimmed: !on))
+    }
+
+    private func nav(_ title: String, value: Binding<Int>, prev: String, next: String) -> some View {
+        HStack {
+            Button { value.wrappedValue -= 1 } label: { PixelText("<", scale: 1.5) }
+                .buttonStyle(PixelLinkStyle(dimmed: true))
+                .accessibilityLabel(prev)
+            Spacer()
+            PixelText(title, scale: 1.5)
+            Spacer()
+            Button { value.wrappedValue += 1 } label: { PixelText(">", scale: 1.5) }
+                .buttonStyle(PixelLinkStyle(dimmed: true))
+                .disabled(value.wrappedValue >= 0)
+                .opacity(value.wrappedValue >= 0 ? 0 : 1)
+                .accessibilityLabel(next)
+        }
+    }
+
+    @ViewBuilder private var weekView: some View {
         let days = engine.week(offset: offset)
         let total = days.reduce(0) { $0 + $1.record.focusSeconds }
         let pomos = days.reduce(0) { $0 + $1.record.pomodoros }
@@ -203,33 +250,37 @@ struct StatsTab: View {
         let elapsed = offset < 0 ? 7 : (days.firstIndex { $0.isToday } ?? 6) + 1
         let life = engine.lifetimeStats()
 
-        VStack(spacing: 14) {
-            HStack {
-                Button { offset -= 1 } label: { PixelText("<", scale: 1.5) }
-                    .buttonStyle(PixelLinkStyle(dimmed: true))
-                    .accessibilityLabel("Previous week")
-                Spacer()
-                PixelText(offset == 0 ? "THIS WEEK" : weekLabel(days.first!.date, days.last!.date), scale: 1.5)
-                Spacer()
-                Button { offset += 1 } label: { PixelText(">", scale: 1.5) }
-                    .buttonStyle(PixelLinkStyle(dimmed: true))
-                    .disabled(offset >= 0)
-                    .opacity(offset >= 0 ? 0 : 1)
-                    .accessibilityLabel("Next week")
-            }
+        nav(offset == 0 ? tr("stats.thisWeek") : weekLabel(days.first!.date, days.last!.date), value: $offset,
+            prev: tr("stats.prevWeek"), next: tr("stats.nextWeek"))
+        PixelView(buffer: StatsChart.build(days: days, goalSeconds: engine.goalSeconds), scale: 1.8)
+            .accessibilityLabel(tr("stats.chart"))
+        VStack(spacing: 10) {
+            row(tr("stats.total"), formatMinutes(total))
+            row(tr("stats.avg"), formatMinutes(total / Double(max(elapsed, 1))))
+            row(tr("stats.goals"), "\(met)/7")
+            row(tr("stats.pomodoros"), "\(pomos)")
+            Spacer().frame(height: 4)
+            row(tr("stats.allTime"), formatMinutes(life.focusSeconds), dim: true)
+            row(tr("stats.best"), "\(life.bestStreak)", dim: true)
+        }
+    }
 
-            PixelView(buffer: StatsChart.build(days: days, goalSeconds: engine.goalSeconds), scale: 1.8)
-                .accessibilityLabel("Focus time per day")
+    @ViewBuilder private var monthView: some View {
+        let m = engine.month(offset: monthOffset)
+        let lead = (Calendar.current.component(.weekday, from: m.start) + 5) % 7
+        let past = m.days.filter { !$0.isFuture }
+        let met = past.filter { engine.goalSeconds > 0 && $0.record.focusSeconds >= engine.goalSeconds }.count
+        let total = past.reduce(0) { $0 + $1.record.focusSeconds }
+        let pomos = past.reduce(0) { $0 + $1.record.pomodoros }
 
-            VStack(spacing: 10) {
-                row("TOTAL", formatMinutes(total))
-                row("DAILY AVG", formatMinutes(total / Double(max(elapsed, 1))))
-                row("GOALS MET", "\(met)/7")
-                row("POMODOROS", "\(pomos)")
-                Spacer().frame(height: 4)
-                row("ALL TIME", formatMinutes(life.focusSeconds), dim: true)
-                row("BEST STREAK", "\(life.bestStreak)", dim: true)
-            }
+        nav(monthLabel(m.start), value: $monthOffset, prev: tr("stats.prevMonth"), next: tr("stats.nextMonth"))
+        PixelView(buffer: CalendarChart.build(days: m.days, lead: lead, goalSeconds: engine.goalSeconds), scale: 2)
+            .accessibilityLabel(tr("stats.calendar", ["n": met]))
+        PixelText(tr("stats.legend"), scale: 1, tone: .mid)
+        VStack(spacing: 10) {
+            row(tr("stats.goals"), "\(met)/\(past.count)")
+            row(tr("stats.total"), formatMinutes(total))
+            row(tr("stats.pomodoros"), "\(pomos)")
         }
     }
 
@@ -243,9 +294,16 @@ struct StatsTab: View {
 
     private func weekLabel(_ a: Date, _ b: Date) -> String {
         let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "MMM d"
-        return "\(f.string(from: a)) - \(f.string(from: b))"
+        f.locale = engine.lang.locale
+        f.dateFormat = engine.lang == .en ? "MMM d" : "d MMM"
+        return "\(f.string(from: a)) - \(f.string(from: b))".replacingOccurrences(of: ".", with: "")
+    }
+
+    private func monthLabel(_ d: Date) -> String {
+        let f = DateFormatter()
+        f.locale = engine.lang.locale
+        f.dateFormat = "LLLL yyyy"
+        return f.string(from: d)
     }
 }
 
@@ -285,7 +343,7 @@ struct PalsTab: View {
         }
         .buttonStyle(PixelLinkStyle())
         .disabled(!isOpen)
-        .accessibilityLabel(isOpen ? "\(a.name) the \(a.species)" : "Locked. \(a.unlock.text)")
+        .accessibilityLabel(isOpen ? tr("pal.label", ["name": a.name, "species": a.species]) : tr("pal.locked", ["rule": a.unlock.text]))
     }
 }
 
@@ -337,31 +395,32 @@ struct SetupTab: View {
 
     var body: some View {
         VStack(spacing: 6) {
-            PixelStepper("FOCUS", value: $draft.focusMinutes, range: 5...120, step: 5) { "\($0)M" }
-            PixelStepper("SHORT BREAK", value: $draft.shortBreakMinutes, range: 5...60, step: 5) { "\($0)M" }
-            PixelStepper("LONG BREAK", value: $draft.longBreakMinutes, range: 5...90, step: 5) { "\($0)M" }
-            PixelStepper("LONG EVERY", value: $draft.longBreakEvery, range: 2...12) { "\($0)" }
-            PixelStepper("DAILY GOAL", value: $draft.dailyGoalMinutes, range: 15...960, step: 15) {
+            PixelStepper(tr("set.focus"), value: $draft.focusMinutes, range: 5...120, step: 5) { "\($0)M" }
+            PixelStepper(tr("set.short"), value: $draft.shortBreakMinutes, range: 5...60, step: 5) { "\($0)M" }
+            PixelStepper(tr("set.long"), value: $draft.longBreakMinutes, range: 5...90, step: 5) { "\($0)M" }
+            PixelStepper(tr("set.every"), value: $draft.longBreakEvery, range: 2...12) { "\($0)" }
+            PixelStepper(tr("set.goal"), value: $draft.dailyGoalMinutes, range: 15...960, step: 15) {
                 formatMinutes(Double($0 * 60))
             }
-            PixelStepper("CHECK AT", value: $draft.deadlineMinutes, range: 0...(24 * 60 - 15), step: 15) {
+            PixelStepper(tr("set.check"), value: $draft.deadlineMinutes, range: 0...(24 * 60 - 15), step: 15) {
                 String(format: "%02d:%02d", $0 / 60, $0 % 60)
             }
-            PaletteRow(paletteID: $engine.paletteID)
+            PaletteRow(paletteID: $engine.paletteID, lang: engine.lang)
+            LanguageRow(language: $engine.language, lang: engine.lang)
                 .padding(.bottom, 6)
-            PixelCheckbox(label: "AUTO-START NEXT", isOn: $draft.autoStartNext)
-            PixelCheckbox(label: "8-BIT SOUNDS", isOn: $draft.soundsOn)
-            PixelCheckbox(label: "POP-UP WHEN DONE", isOn: $draft.endPopup)
+            PixelCheckbox(label: tr("set.autoStart"), isOn: $draft.autoStartNext)
+            PixelCheckbox(label: tr("set.sounds"), isOn: $draft.soundsOn)
+            PixelCheckbox(label: tr("set.popup"), isOn: $draft.endPopup)
             HStack {
                 Spacer()
-                Button { draft.apply(to: engine) } label: { PixelText("APPLY", scale: 1.5) }
+                Button { draft.apply(to: engine) } label: { PixelText(tr("set.apply"), scale: 1.5) }
                     .buttonStyle(PixelPrimaryStyle())
                     .disabled(!hasChanges)
                     .opacity(hasChanges ? 1 : 0.5)
                     .keyboardShortcut(.return, modifiers: [])
             }
             .padding(.vertical, 6)
-            PixelCheckbox(label: "LAUNCH AT LOGIN", isOn: $launchAtLogin)
+            PixelCheckbox(label: tr("set.login"), isOn: $launchAtLogin)
                 .disabled(!Notifier.isBundledApp)
                 .onChange(of: launchAtLogin) { on in
                     do {
@@ -371,26 +430,26 @@ struct SetupTab: View {
                     }
                 }
             if showDevOption || engine.devMode {
-                PixelCheckbox(label: "DEVELOPER MODE", isOn: $engine.devMode)
+                PixelCheckbox(label: tr("set.dev"), isOn: $engine.devMode)
             }
             if engine.devMode {
-                PixelText("ALL PALS UNLOCKED FOR PREVIEW. USE THE DEV BAR ON TIMER.", scale: 1, width: contentWidth, align: .leading, tone: .mid)
+                PixelText(tr("set.devHint"), scale: 1, width: contentWidth, align: .leading, tone: .mid)
             }
             HStack {
                 if Links.supportURL != nil {
-                    Button { Links.open(Links.supportURL) } label: { PixelText("SUPPORT OPPO ♥", scale: 1.5) }
+                    Button { Links.open(Links.supportURL) } label: { PixelText(tr("set.support"), scale: 1.5) }
                         .buttonStyle(PixelLinkStyle(dimmed: true))
-                        .help("Oppo is free. If it helps you study, you can buy its maker a coffee.")
+                        .help(tr("set.supportHelp"))
                 }
                 Spacer()
                 Button {
                     engine.saveToday()
                     NSApp.terminate(nil)
-                } label: { PixelText("QUIT", scale: 1.5) }
+                } label: { PixelText(tr("set.quit"), scale: 1.5) }
                     .buttonStyle(PixelLinkStyle(dimmed: true))
             }
             .padding(.top, 8)
-            SignatureView()
+            SignatureView(lang: engine.lang)
                 .padding(.top, 10)
         }
     }
@@ -398,15 +457,18 @@ struct SetupTab: View {
 
 /// A small signature at the very bottom of SETUP: version, author and a clickable e-mail.
 struct SignatureView: View {
+    /// Passed in so the view redraws when the language changes.
+    let lang: Lang
+
     var body: some View {
         VStack(spacing: 4) {
-            PixelText(["POMO OPPO", Links.appVersion.map { "V" + $0 }].compactMap { $0 }.joined(separator: " ")
-                      + " - BY \(Links.authorName)", scale: 1, tone: .mid)
+            PixelText(tr("sig.line", ["version": Links.appVersion.map { "V" + $0 } ?? "", "author": Links.authorName])
+                        .replacingOccurrences(of: "  ", with: " "), scale: 1, tone: .mid)
             Button { Links.open(Links.emailURL) } label: { PixelText(Links.authorEmail, scale: 1, tone: .mid) }
                 .buttonStyle(.plain)
                 .onHover { inside in if inside { NSCursor.pointingHand.push() } else { NSCursor.pop() } }
-                .help("Write to \(Links.authorName)")
-                .accessibilityLabel("E-mail \(Links.authorName)")
+                .help(tr("sig.write", ["author": Links.authorName]))
+                .accessibilityLabel(tr("sig.write", ["author": Links.authorName]))
         }
         .frame(maxWidth: .infinity)
     }
@@ -419,17 +481,19 @@ struct WelcomeView: View {
     var body: some View {
         VStack(spacing: 14) {
             SceneView(mood: .idle, animal: .opossum)
-            PixelText("HI! I'M OPPO.")
+            PixelText(tr("wel.hi"))
             VStack(alignment: .leading, spacing: 10) {
-                step("1", "SET A DAILY GOAL AND A CHECK TIME IN SETUP.")
-                step("2", "PRESS START. I'LL WORK RIGHT NEXT TO YOU.")
-                step("3", "MISS YOUR GOAL BY CHECK TIME AND... SOMETHING DRAMATIC HAPPENS TO ME.")
-                step("*", "KEEP IT UP TO UNLOCK NEW PALS!")
+                step("1", tr("wel.1"))
+                step("2", tr("wel.2"))
+                step("3", tr("wel.3"))
+                step("*", tr("wel.4"))
             }
+            // The first screen also lets you pick the language.
+            LanguageRow(language: $engine.language, lang: engine.lang)
             Button {
                 engine.onboarded = true
                 Chiptune.shared.play(.start)
-            } label: { PixelText("LET'S GO!") }
+            } label: { PixelText(tr("wel.go")) }
                 .buttonStyle(PixelPrimaryStyle())
                 .padding(.top, 4)
         }
@@ -446,6 +510,7 @@ struct WelcomeView: View {
 /// "PALETTE   < NAME >" with a swatch of its three colors.
 struct PaletteRow: View {
     @Binding var paletteID: String
+    let lang: Lang
 
     private var ids: [String] { ["auto"] + Theme.all.map(\.id) }
 
@@ -454,15 +519,15 @@ struct PaletteRow: View {
         let current = Theme.all.first { $0.id == paletteID }
         VStack(spacing: 6) {
             HStack(spacing: 0) {
-                PixelText("PALETTE", scale: 1.5)
+                PixelText(tr("set.palette"), scale: 1.5)
                 Spacer(minLength: 4)
                 Button { paletteID = ids[(i - 1 + ids.count) % ids.count] } label: { PixelText("<", scale: 1.5) }
                     .buttonStyle(PixelLinkStyle(dimmed: true))
-                    .accessibilityLabel("Previous palette")
-                PixelText(current?.name ?? "AUTO", scale: 1.5).frame(width: 86)
+                    .accessibilityLabel(tr("set.prev", ["label": tr("set.palette").lowercased()]))
+                PixelText(current?.name ?? tr("set.auto"), scale: 1.5).frame(width: 86)
                 Button { paletteID = ids[(i + 1) % ids.count] } label: { PixelText(">", scale: 1.5) }
                     .buttonStyle(PixelLinkStyle(dimmed: true))
-                    .accessibilityLabel("Next palette")
+                    .accessibilityLabel(tr("set.next", ["label": tr("set.palette").lowercased()]))
             }
             HStack(spacing: 4) {
                 Spacer()
@@ -476,6 +541,29 @@ struct PaletteRow: View {
                     .background(NotchedRect().fill(t.ink.color))
                 }
             }
+        }
+    }
+}
+
+/// "LANGUAGE   < NAME >": AUTO follows the system. Changes the texts right away.
+struct LanguageRow: View {
+    @Binding var language: String
+    let lang: Lang
+
+    private var ids: [String] { ["auto"] + Lang.allCases.map(\.rawValue) }
+
+    var body: some View {
+        let i = ids.firstIndex(of: language) ?? 0
+        HStack(spacing: 0) {
+            PixelText(tr("set.language"), scale: 1.5)
+            Spacer(minLength: 4)
+            Button { language = ids[(i - 1 + ids.count) % ids.count] } label: { PixelText("<", scale: 1.5) }
+                .buttonStyle(PixelLinkStyle(dimmed: true))
+                .accessibilityLabel(tr("set.prev", ["label": tr("set.language").lowercased()]))
+            PixelText(Lang(rawValue: language).flatMap { L10n.names[$0] } ?? tr("set.auto"), scale: 1.5).frame(width: 86)
+            Button { language = ids[(i + 1) % ids.count] } label: { PixelText(">", scale: 1.5) }
+                .buttonStyle(PixelLinkStyle(dimmed: true))
+                .accessibilityLabel(tr("set.next", ["label": tr("set.language").lowercased()]))
         }
     }
 }
@@ -533,7 +621,7 @@ struct DramaView: View {
             SceneView(mood: engine.mood, animal: engine.animal, scale: 5)
             PixelText(caption(for: engine.mood, engine: engine), width: 300)
                 .frame(height: 64, alignment: .top)
-            Button { engine.dismissDrama() } label: { PixelText("PHEW. OKAY!") }
+            Button { engine.dismissDrama() } label: { PixelText(tr("timer.phew")) }
                 .buttonStyle(PixelPrimaryStyle())
                 .opacity(engine.drama?.revealed == true ? 1 : 0)
                 .disabled(engine.drama?.revealed != true)
@@ -558,20 +646,20 @@ struct SessionEndView: View {
     var body: some View {
         VStack(spacing: 10) {
             SceneView(mood: focusDone ? .rest : .focus, animal: engine.animal, scale: 3)
-            PixelText(focusDone ? (engine.phase == .longBreak ? "CYCLE COMPLETE!" : "POMODORO DONE!") : "BREAK'S OVER!")
+            PixelText(tr(focusDone ? (engine.phase == .longBreak ? "end.cycle" : "end.pomodoro") : "end.breakOver"))
             PixelText(focusDone
-                      ? "NICE WORK. TIME FOR A \(formatMinutes(engine.duration(for: nextBreak))) \(nextBreak.title)."
-                      : "\(engine.animal.name) IS BACK AT THE DESK. READY?",
+                      ? tr("end.focusSub", ["len": formatMinutes(engine.duration(for: nextBreak)), "break": nextBreak.title])
+                      : tr("end.breakSub", ["name": engine.animal.name]),
                       scale: 1.5, width: 230, tone: .mid)
             HStack(spacing: 16) {
-                Button { engine.dismissEndPopup(startNext: false) } label: { PixelText("LATER", scale: 1.5) }
+                Button { engine.dismissEndPopup(startNext: false) } label: { PixelText(tr("end.later"), scale: 1.5) }
                     .buttonStyle(PixelLinkStyle(dimmed: true))
                 if engine.runState == .running {
-                    Button { engine.dismissEndPopup(startNext: false) } label: { PixelText("OK", scale: 1.5) }
+                    Button { engine.dismissEndPopup(startNext: false) } label: { PixelText(tr("end.ok"), scale: 1.5) }
                         .buttonStyle(PixelPrimaryStyle())
                 } else {
                     Button { engine.dismissEndPopup(startNext: true) } label: {
-                        PixelText(focusDone ? "START BREAK" : "START FOCUS", scale: 1.5)
+                        PixelText(tr(focusDone ? "end.startBreak" : "end.startFocus"), scale: 1.5)
                     }
                     .buttonStyle(PixelPrimaryStyle())
                 }

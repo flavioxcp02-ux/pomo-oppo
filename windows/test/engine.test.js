@@ -3,7 +3,15 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { Engine, dayKey } = require("../app/engine.js");
+const fs = require("fs");
+const path = require("path");
+const { Engine, dayKey, LANGS } = require("../app/engine.js");
+
+/** The art and texts the apps use (exported from the Mac app). */
+const DATA = (() => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "app", "data.js"), "utf8");
+  return JSON.parse(src.slice(src.indexOf("=") + 1).trim().replace(/;$/, ""));
+})();
 
 /** Throwaway in-memory storage. */
 function memoryStore(initial = null) {
@@ -235,4 +243,51 @@ test("phone: a timer from yesterday doesn't carry over", () => {
   const saved = store.peek(); saved.timer.dayKey = daysAgo(1); store.save(saved);
   const b = phoneEngine(store, clock);
   assert.equal(b.runState, "idle", "starts fresh");
+});
+
+test("languages: every text has English, Spanish and Portuguese", () => {
+  assert.deepEqual(DATA.langs, LANGS);
+  for (const [key, row] of Object.entries(DATA.strings)) assert.equal(row.length, 3, key);
+});
+
+test("languages: the setting, and AUTO following the system", () => {
+  const e = new Engine({ store: memoryStore(), later: () => {}, strings: DATA.strings, systemLang: "pt-BR" });
+  assert.equal(e.lang, "pt", "AUTO uses the system's language");
+  assert.equal(e.snapshot().phaseTitle, "FOCO");
+  e.set({ language: "es" });
+  assert.equal(e.snapshot().phaseTitle, "ENFOQUE");
+  assert.equal(e.snapshot().pals[1].species, "MAPACHE");
+  assert.equal(e.snapshot().pals[3].unlockText, "LOGRÁ UNA RACHA DE 5 DÍAS");
+  e.set({ language: "en" });
+  assert.equal(e.caption(), "OPPO is ready when you are.");
+  const other = new Engine({ store: memoryStore(), later: () => {}, strings: DATA.strings, systemLang: "de-DE" });
+  assert.equal(other.lang, "en", "other system languages get English");
+});
+
+test("languages: notifications are translated", () => {
+  const sent = [];
+  const e = new Engine({ store: memoryStore(), later: () => {}, strings: DATA.strings, systemLang: "es-AR",
+    hooks: { notify: (title, body) => sent.push([title, body]) } });
+  e.start(); e.testFinishPhase();
+  assert.deepEqual(sent[0], ["¡Pomodoro terminado!", "¡Bien hecho! Ahora toca descanso corto. Oppo necesita una siesta."]);
+});
+
+test("month calendar", () => {
+  const now = new Date(2026, 1, 10, 12);  // Tuesday, February 10 2026
+  const key = (d) => dayKey(new Date(2026, 1, d));
+  const store = memoryStore({ days: {
+    [key(9)]: { focusSeconds: 120 * 60, pomodoros: 5, celebrated: true, dramaShown: false },
+    [key(8)]: { focusSeconds: 30 * 60, pomodoros: 1, celebrated: false, dramaShown: false },
+  } });
+  const e = new Engine({ store, now: () => now, later: () => {} });
+  const m = e.month(0);
+  assert.equal(m.days.length, 28, "February 2026 has 28 days");
+  assert.equal(m.lead, 6, "it starts on a Sunday: 6 blanks from Monday");
+  assert.ok(m.days[9].isToday && !m.days[9].isFuture, "the 10th is today");
+  assert.ok(m.days[10].isFuture && !m.days[8].isFuture, "later days are in the future");
+  assert.equal(m.days[8].record.focusSeconds, 120 * 60, "the 9th met the goal");
+  assert.equal(m.days.filter((d) => d.record.focusSeconds >= e.goalSeconds).length, 1);
+  const jan = e.month(-1);
+  assert.equal(jan.month, 0); assert.equal(jan.days.length, 31); assert.equal(jan.lead, 3, "January 2026 starts on a Thursday");
+  assert.ok(!jan.days.some((d) => d.isFuture || d.isToday));
 });

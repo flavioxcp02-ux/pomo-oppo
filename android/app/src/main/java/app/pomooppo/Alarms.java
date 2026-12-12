@@ -35,25 +35,25 @@ final class Alarms {
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
 
-        NotificationChannel timer = new NotificationChannel(CH_TIMER, "Timer running", NotificationManager.IMPORTANCE_LOW);
-        timer.setDescription("The countdown while a session runs.");
+        NotificationChannel timer = new NotificationChannel(CH_TIMER, c.getString(R.string.ch_timer), NotificationManager.IMPORTANCE_LOW);
+        timer.setDescription(c.getString(R.string.ch_timer_desc));
         timer.setShowBadge(false);
         nm.createNotificationChannel(timer);
 
-        NotificationChannel focus = new NotificationChannel(CH_FOCUS, "Pomodoro done", NotificationManager.IMPORTANCE_HIGH);
-        focus.setDescription("A chime when a focus session ends.");
+        NotificationChannel focus = new NotificationChannel(CH_FOCUS, c.getString(R.string.ch_focus), NotificationManager.IMPORTANCE_HIGH);
+        focus.setDescription(c.getString(R.string.ch_focus_desc));
         focus.setSound(sound(c, R.raw.focus_done), audio);
         focus.enableVibration(true);
         nm.createNotificationChannel(focus);
 
-        NotificationChannel brk = new NotificationChannel(CH_BREAK, "Break over", NotificationManager.IMPORTANCE_HIGH);
-        brk.setDescription("A chime when a break ends.");
+        NotificationChannel brk = new NotificationChannel(CH_BREAK, c.getString(R.string.ch_break), NotificationManager.IMPORTANCE_HIGH);
+        brk.setDescription(c.getString(R.string.ch_break_desc));
         brk.setSound(sound(c, R.raw.break_done), audio);
         brk.enableVibration(true);
         nm.createNotificationChannel(brk);
 
-        NotificationChannel drama = new NotificationChannel(CH_DRAMA, "Daily goal check", NotificationManager.IMPORTANCE_DEFAULT);
-        drama.setDescription("If you miss your daily goal by check time, something dramatic happens to Oppo.");
+        NotificationChannel drama = new NotificationChannel(CH_DRAMA, c.getString(R.string.ch_drama), NotificationManager.IMPORTANCE_DEFAULT);
+        drama.setDescription(c.getString(R.string.ch_drama_desc));
         drama.setSound(sound(c, R.raw.drama), audio);
         nm.createNotificationChannel(drama);
     }

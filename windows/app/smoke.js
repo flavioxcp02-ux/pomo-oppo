@@ -30,6 +30,7 @@ exports.run = async ({ dir, engine, popover, getEnd, getDrama, tray, trayImage, 
       check(size.width === Math.round(16 * f), `tray icon is crisp at ${f * 100}% scaling`, JSON.stringify(size));
     }
 
+    engine.set({ language: "en" });  // the checks below read English texts, whatever the system's language
     showPopover();
     await wait(900);
     check(popover.isVisible(), "clicking Oppo opens the pop-over");
@@ -98,6 +99,29 @@ exports.run = async ({ dir, engine, popover, getEnd, getDrama, tray, trayImage, 
     await wait(800);
     await shot(popover, "11-pals-dev");
     engine.set({ devMode: false, paletteID: "auto" });
+
+    // Languages and the month calendar.
+    await js(popover, "window.__smoke.setTab('stats', { month: true })");
+    await wait(800);
+    await shot(popover, "12-stats-month");
+    s = await js(popover, "window.__smoke.summary()");
+    check(s.text.includes("FILLED = GOAL MET"), "STATS shows the month calendar", s.text);
+    engine.set({ language: "es" });
+    await js(popover, "window.__smoke.setTab('timer')");
+    await wait(800);
+    await shot(popover, "13-timer-es");
+    s = await js(popover, "window.__smoke.summary()");
+    check(s.text.includes("EMPEZAR") && s.text.includes("HOY"), "the app speaks Spanish", s.text);
+    engine.set({ language: "pt" });
+    await js(popover, "window.__smoke.setTab('setup')");
+    await wait(800);
+    await shot(popover, "14-setup-pt");
+    s = await js(popover, "window.__smoke.summary()");
+    check(s.text.includes("APLICAR") && s.text.includes("PORTUGUÊS"), "and Portuguese", s.text);
+    await js(popover, "window.__smoke.setTab('stats', { month: true })");
+    await wait(800);
+    await shot(popover, "15-stats-month-pt");
+    engine.set({ language: "en" });
 
     // Saved data survives.
     engine.saveToday();

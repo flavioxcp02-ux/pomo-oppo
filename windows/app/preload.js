@@ -5,6 +5,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("pomo", {
   state: () => ipcRenderer.invoke("state"),
   week: (offset) => ipcRenderer.invoke("week", offset),
+  month: (offset) => ipcRenderer.invoke("month", offset),
   info: () => ipcRenderer.invoke("info"),
   action: (name, ...args) => ipcRenderer.send("action", name, ...args),
   previewMood: (mood) => ipcRenderer.send("preview-mood", mood),

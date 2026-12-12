@@ -41,7 +41,10 @@ public class OppoWidget extends AppWidgetProvider {
         String mood = ended || !running ? "idle" : "focus".equals(phase) ? "focus" : "rest";
         v.setImageViewResource(R.id.widget_art, art(c, animal, mood));
 
-        String label = ended ? "DONE!" : "focus".equals(phase) ? "FOCUS" : "longBreak".equals(phase) ? "LONG BREAK" : "BREAK";
+        JSONObject labels = p.optJSONObject("widgetLabels");
+        String key = ended ? "done" : "focus".equals(phase) ? "focus" : "longBreak".equals(phase) ? "longBreak" : "break";
+        String fallback = ended ? "DONE!" : "focus".equals(phase) ? "FOCUS" : "longBreak".equals(phase) ? "LONG BREAK" : "BREAK";
+        String label = labels != null ? labels.optString(key, fallback) : fallback;
         if (!running && !ended && p.optBoolean("paused")) label = "PAUSED";
         v.setTextViewText(R.id.widget_label, label);
 
@@ -54,7 +57,7 @@ public class OppoWidget extends AppWidgetProvider {
             v.setChronometer(R.id.widget_clock, SystemClock.elapsedRealtime() + left, null, running);
             v.setChronometerCountDown(R.id.widget_clock, true);
         }
-        v.setTextViewText(R.id.widget_today, p.optString("todayText", "TODAY 0M"));
+        v.setTextViewText(R.id.widget_today, p.optString("todayText", "0M"));
         return v;
     }
 

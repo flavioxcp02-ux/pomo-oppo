@@ -11,6 +11,8 @@
   const shot = async (name) => { await wait(900); log("SHOT " + name); await wait(1600); };
 
   try {
+    e.set({ language: "en" });  // the checks read English texts, whatever the phone's language
+    window.__android.resumed();
     await wait(1500);
     check(text().includes("I'M OPPO"), "first launch shows the welcome screen", text().slice(0, 200));
     await shot("01-welcome");
@@ -82,6 +84,26 @@
     await wait(600);
     await shot("11-plum");
     e.set({ paletteID: "auto" });
+
+    // Languages and the month calendar.
+    e.set({ language: "es" });
+    window.__android.resumed();
+    document.querySelector('[data-act="tab"][data-arg="stats"]').click();
+    await wait(700);
+    document.querySelector('[data-act="statsMode"][data-arg="month"]').click();
+    await wait(900);
+    check(text().includes("LLENO = META CUMPLIDA") && text().includes("DATOS"), "STATS shows the month calendar, in Spanish", text().slice(0, 200));
+    check(document.documentElement.scrollWidth <= window.innerWidth + 1, "the calendar fits the screen",
+      `${document.documentElement.scrollWidth} > ${window.innerWidth}`);
+    await shot("14-month-es");
+    e.set({ language: "pt" });
+    window.__android.resumed();
+    document.querySelector('[data-act="tab"][data-arg="timer"]').click();
+    await wait(900);
+    check(text().includes("INICIAR") && text().includes("HOJE"), "and the app speaks Portuguese", text().slice(0, 200));
+    await shot("15-timer-pt");
+    e.set({ language: "en" });
+    window.__android.resumed();
 
     const saved = JSON.parse(N.load() || "{}");
     check(saved.days && Object.values(saved.days).some((d) => d.pomodoros >= 1), "progress is saved");

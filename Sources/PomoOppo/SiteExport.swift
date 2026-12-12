@@ -92,6 +92,8 @@ enum SiteExport {
         for (k, v) in PixelFont.source { glyphs[String(k)] = v }
         let data: [String: Any] = [
             "scenes": scenes, "portraits": portraits, "palettes": palettes, "pals": pals, "glyphs": glyphs,
+            "strings": L10n.table, "langs": Lang.allCases.map(\.rawValue),
+            "langNames": Dictionary(uniqueKeysWithValues: L10n.names.map { ($0.key.rawValue, $0.value) }),
             "sprites": ["silhouette": sprite(Sprites.silhouette), "star": sprite(Sprites.star),
                         "dotFull": sprite(Sprites.dotFull), "dotEmpty": sprite(Sprites.dotEmpty),
                         "checkOn": sprite(Sprites.checkOn), "checkOff": sprite(Sprites.checkOff)],

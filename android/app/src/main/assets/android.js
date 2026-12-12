@@ -17,6 +17,8 @@
   const engine = new Engine({
     store,
     phone: true,
+    strings: window.OPPO.strings,
+    systemLang: navigator.language,
     hooks: {
       play: (sfx, loud) => listeners.play.forEach((f) => f(sfx, loud)),
       notify: () => {},  // in the app the screens say it; when it's closed, the alarms do
@@ -49,7 +51,7 @@
     const running = e.runState === "running" && e.endDate;
     const endAt = running ? e.endDate.getTime() : 0;
     const every = Math.max(e.settings.longBreakEvery, 1);
-    const nextBreak = (e.cycleCount + 1) % every === 0 ? "long break" : "short break";
+    const nextBreak = (e.cycleCount + 1) % every === 0 ? "longBreak" : "shortBreak";
     // The goal check only rings if the goal won't be met by then.
     const deadline = e.deadlineDate.getTime();
     const willMeetGoal = running && e.phase === "focus" && endAt <= deadline && e.today.focusSeconds + e.remaining >= e.goalSeconds;
@@ -64,14 +66,18 @@
       phase: e.phase,
       paused: e.runState === "paused",
       remainingMs: running ? 0 : Math.round(e.remaining * 1000),
-      todayText: `TODAY ${engine.snapshot().todayText}`,
-      ongoingTitle: e.phase === "focus" ? `Focus · ${name} is hard at work` : `${e.phase === "longBreak" ? "Long" : "Short"} break · ${name} is napping`,
+      todayText: `${e.tr("timer.today")} ${engine.snapshot().todayText}`,
+      ongoingTitle: e.phase === "focus" ? e.tr("n.ongoingFocus", { name })
+        : e.tr("n.ongoingBreak", { name, break: cap(e.phaseTitle(e.phase)) }),
       endChannel: e.phase === "focus" ? "focus_done" : "break_done",
-      endTitle: e.phase === "focus" ? (nextBreak === "long break" ? "Cycle complete!" : "Pomodoro done!") : "Break's over!",
-      endBody: e.phase === "focus" ? `Nice work. Time for a ${nextBreak}. ${name} needs a nap.` : `${name} is back at the desk. Ready for another round?`,
+      endTitle: e.phase === "focus" ? e.tr(nextBreak === "longBreak" ? "n.cycle" : "n.pomodoro") : e.tr("n.breakOver"),
+      endBody: e.phase === "focus" ? e.tr("n.pomodoroBody", { break: e.phaseTitle(nextBreak).toLowerCase(), name })
+        : e.tr("n.breakOverBody", { name }),
       deadlineAt,
-      deadlineTitle: `Oh no... ${name}!`,
-      deadlineBody: `You missed today's goal... Tap to check on ${name}.`,
+      deadlineTitle: e.tr("n.drama", { name }),
+      deadlineBody: e.tr("n.dramaBody", { name }),
+      lang: e.lang,
+      widgetLabels: { done: e.tr("w.done"), focus: e.phaseTitle("focus"), longBreak: e.phaseTitle("longBreak"), break: e.tr("w.break") },
     });
     // The countdown's own changes don't matter: only send when the plan really changes.
     const key = plan.replace(/"endAt":\d+/, `"endAt":${Math.round(endAt / 1000)}`);
@@ -89,6 +95,7 @@
     phone: true,
     state: () => Promise.resolve(snapshot()),
     week: (offset) => Promise.resolve(engine.week(Math.min(0, Math.round(Number(offset) || 0)))),
+    month: (offset) => Promise.resolve(engine.month(Math.min(0, Math.round(Number(offset) || 0)))),
     info: () => Promise.resolve({ version: N.version(), isDev: false, smoke: SMOKE }),
     action: (name, ...args) => {
       if (!ACTIONS.has(name)) return;

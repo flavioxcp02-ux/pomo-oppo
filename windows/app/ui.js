@@ -24,6 +24,7 @@
   let info = { version: "", isDev: false, smoke: false };
   let tab = "timer";
   let statsOffset = 0, week = null;
+  let statsMonth = false, monthOffset = 0, month = null;  // STATS: the week chart or the month calendar
   let draft = null;        // SETUP's unsaved settings
   let showDev = false;
   let loginOn = false;
@@ -84,6 +85,17 @@
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+  // ---------- Languages (the texts table comes from the Mac app, through data.js) ----------
+
+  const lang = () => (S && D.langs.includes(S.lang) ? S.lang : "en");
+  /** A text in the current language, with its {placeholders} filled in. */
+  function t(key, vars = {}) {
+    const row = D.strings[key];
+    let s = row ? row[D.langs.indexOf(lang())] : key;
+    for (const [k, v] of Object.entries(vars)) s = s.split(`{${k}}`).join(String(v));
+    return s;
+  }
+
   // ---------- The pixel font (5x7, accents drawn above, as in PixelFont.swift) ----------
 
   const GLYPHS = {};
@@ -102,14 +114,18 @@
     }
     return lines;
   }
+  const hasAccent = (line) => [...line].some((c) => GLYPHS[c] && GLYPHS[c].length > 7);
+  /** Accents sit in the gap above a letter. `top`: rows on top of the first line that only hold accents. */
   function textBuf(lines, align) {
     const maxLen = Math.max(0, ...lines.map((l) => l.length));
-    const top = [...(lines[0] || "")].some((c) => GLYPHS[c] && GLYPHS[c].length > 7) ? 3 : 0;
-    const b = buf(Math.max(1, maxLen * 6 - 1), Math.max(1, top + lines.length * 10 - 3));
+    const top = hasAccent(lines[0] || "") ? 3 : 0;
+    const pitch = 10 + (lines.slice(1).some(hasAccent) ? 3 : 0);  // so a later line's accents never touch the line above
+    const b = buf(Math.max(1, maxLen * 6 - 1), Math.max(1, top + (lines.length - 1) * pitch + 7));
+    b.top = top;
     lines.forEach((line, li) => {
       const lw = line.length * 6 - 1;
       let x = align === "leading" ? 0 : align === "center" ? Math.floor((b.w - lw) / 2) : b.w - lw;
-      const y = top + li * 10;
+      const y = top + li * pitch;
       for (const ch of line) {
         const g = GLYPHS[ch];
         if (g) {
@@ -129,7 +145,10 @@
     const maxChars = width ? Math.max(1, Math.floor((width / scale + 1) / 6)) : 10000;
     const b = textBuf(wrap(text, maxChars), align);
     const cls = tone ? `t-${tone}` : "";
-    return svg(b, scale, { tone: "text", cls }) + `<span class="vh">${esc(text)}</span>`;
+    // The accent rows go above the text's box, so words with and without accents line up.
+    const art = svg(b, scale, { tone: "text", cls });
+    const lifted = b.top ? art.replace("<svg ", `<svg style="margin-top:-${b.top * scale}px" `) : art;
+    return lifted + `<span class="vh">${esc(text)}</span>`;
   }
 
   // ---------- Palettes ----------
@@ -198,7 +217,7 @@
     }
   }
   const scene = (mood, animal, scale, label) =>
-    `<canvas class="scene" role="img" aria-label="${esc(label || "Pixel art of " + S.animalName)}" data-scene="${animal}-${mood}" data-scale="${scale}"></canvas>`;
+    `<canvas class="scene" role="img" aria-label="${esc(label || t("art", { name: S.animalName }))}" data-scene="${animal}-${mood}" data-scale="${scale}"></canvas>`;
 
   // ---------- Pieces ----------
 
@@ -213,10 +232,10 @@
 
   function popoverView() {
     if (!S.settings.onboarded) return PHONE ? `<section class="pane tab-welcome">${welcomeView()}</section>` : welcomeView();
-    const tabs = ["timer", "stats", "pals", "setup"].map((t) => {
-      const label = t === "pals" && S.hasNewPal ? "PALS*" : t.toUpperCase();
-      return `<button class="link${tab === t ? " on" : " dim"}" data-act="tab" data-arg="${t}" aria-pressed="${tab === t}">
-        <span class="col gap4">${T(label, { scale: 1.5 })}<span class="underline${tab === t ? " on" : ""}"></span></span></button>`;
+    const tabs = ["timer", "stats", "pals", "setup"].map((id) => {
+      const label = t("tab." + id) + (id === "pals" && S.hasNewPal ? "*" : "");
+      return `<button class="link${tab === id ? " on" : " dim"}" data-act="tab" data-arg="${id}" aria-pressed="${tab === id}">
+        <span class="col gap4">${T(label, { scale: 1.5 })}<span class="underline${tab === id ? " on" : ""}"></span></span></button>`;
     }).join("");
     const body = { timer: timerTab, stats: statsTab, pals: palsTab, setup: setupTab }[tab]();
     // On a phone the tab's content gets the rest of the screen, spread over its height (see ui.css).
@@ -231,22 +250,22 @@
       ${scene(S.mood, S.animal, 4)}
       ${S.settings.devMode ? devBar() : ""}
       <div class="caption wide">${T(S.caption, { scale: 1.5, width: 256 })}</div>
-      ${S.drama && S.drama.revealed ? primary("dismissDrama", T("PHEW. OKAY!")) : ""}
+      ${S.drama && S.drama.revealed ? primary("dismissDrama", T(t("timer.phew"))) : ""}
       <div class="col gap8">
         ${T(S.phaseTitle, { scale: 1.5, tone: "mid" })}
-        <div role="timer" aria-label="${S.remainingText} remaining">${T(S.remainingText, { scale: 6 })}</div>
+        <div role="timer" aria-label="${esc(t("timer.remaining", { time: S.remainingText }))}">${T(S.remainingText, { scale: 6 })}</div>
         <div class="row center gap5">${dots}</div>
       </div>
       <div class="row center gap6">
-        ${link("reset", T("RESET", { scale: 1.5 }), { dim: true })}
-        ${primary("toggle", `<span style="width:64px;display:flex;justify-content:center">${T(S.runState === "running" ? "PAUSE" : "START")}</span>`)}
-        ${link("skip", T("SKIP", { scale: 1.5 }), { dim: true })}
+        ${link("reset", T(t("timer.reset"), { scale: 1.5 }), { dim: true })}
+        ${primary("toggle", `<span style="width:84px;display:flex;justify-content:center">${T(t(S.runState === "running" ? "timer.pause" : "timer.start"))}</span>`)}
+        ${link("skip", T(t("timer.skip"), { scale: 1.5 }), { dim: true })}
       </div>
       <div class="col gap6">
-        <div class="row between">${T("TODAY", { scale: 1.5 })}${T(S.todayText, { scale: 1.5 })}</div>
+        <div class="row between">${T(t("timer.today"), { scale: 1.5 })}${T(S.todayText, { scale: 1.5 })}</div>
         <div class="progress" role="progressbar" aria-valuenow="${Math.round(S.goalProgress * 100)}" aria-valuemin="0" aria-valuemax="100">
           <div class="track"></div><div class="fill" style="width:${Math.floor((256 * S.goalProgress) / 2) * 2}px"></div></div>
-        <div class="row between">${T(`STREAK ${S.streak}`, { scale: 1.5, tone: "mid" })}${T(S.goalReached ? "GOAL MET" : `CHECK ${S.deadlineText}`, { scale: 1.5, tone: "mid" })}</div>
+        <div class="row between">${T(t("timer.streak", { n: S.streak }), { scale: 1.5, tone: "mid" })}${T(S.goalReached ? t("timer.goalMet") : t("timer.check", { time: S.deadlineText }), { scale: 1.5, tone: "mid" })}</div>
       </div>`;
   }
 
@@ -269,7 +288,7 @@
     const goalY = base - h(goal);
     for (let x = 0; x < 140; x += 4) fill(b, x, goalY, 2, 1, 2);
     fill(b, 0, base, 140, 1, 3);
-    const letters = ["M", "T", "W", "T", "F", "S", "S"];
+    const letters = [...t("stats.days")];
     days.forEach((day, i) => {
       const x = 5 + i * 20;
       const bh = h(day.record.focusSeconds);
@@ -282,30 +301,85 @@
     return b;
   }
 
+  /** The month's calendar, as in the Mac app: a square per day, filled on the days the goal was met. */
+  function calendarChart(m, goal) {
+    const cell = 16, cellH = 14, gap = 2, top = 11;
+    const rows = Math.ceil((m.lead + m.days.length) / 7);
+    const b = buf(7 * cell + 6 * gap, top + rows * (cellH + gap));
+    [...t("stats.days")].forEach((l, i) => blit(b, textBuf([l], "leading"), i * (cell + gap) + 6, 0, 2));
+    m.days.forEach((day, i) => {
+      const slot = m.lead + i, x = (slot % 7) * (cell + gap), y = top + Math.floor(slot / 7) * (cellH + gap);
+      const met = goal > 0 && day.record.focusSeconds >= goal, some = day.record.focusSeconds >= 60;
+      let number = 2;
+      if (day.isFuture) number = 2;
+      else if (met) { fill(b, x, y, cell, cellH, 3); number = 1; }
+      else if (some) { fill(b, x, y, cell, cellH, 2); number = 3; }
+      else { fill(b, x, y, cell, 1, 2); fill(b, x, y + cellH - 1, cell, 1, 2); fill(b, x, y, 1, cellH, 2); fill(b, x + cell - 1, y, 1, cellH, 2); }
+      if (day.isToday) { if (!met) number = 3; fill(b, x, y + cellH + 1, cell, 1, 3); }
+      const n = textBuf([String(i + 1)], "leading");
+      blit(b, n, x + Math.floor((cell - n.w + 1) / 2), y + 4, number);
+    });
+    return b;
+  }
+
+  const statsRow = (l, r, dim = false) => `<div class="row between">${T(l, { scale: 1.5, tone: dim ? "mid" : null })}${T(r, { scale: 1.5, tone: dim ? "mid" : null })}</div>`;
+  function statsNav(title, act, offset, prev, next) {
+    return `<div class="row between">
+        ${link(act, T("<", { scale: 1.5 }), { dim: true, arg: "-1", label: prev })}
+        ${T(title, { scale: 1.5 })}
+        <span style="visibility:${offset >= 0 ? "hidden" : "visible"}">${link(act, T(">", { scale: 1.5 }), { dim: true, arg: "1", label: next, disabled: offset >= 0 })}</span>
+      </div>`;
+  }
+
   function statsTab() {
+    const modes = [["week", false], ["month", true]].map(([id, m]) => {
+      const on = statsMonth === m;
+      return `<button class="link${on ? " on" : " dim"}" data-act="statsMode" data-arg="${id}" aria-pressed="${on}">
+        <span class="col gap4">${T(t("stats." + id), { scale: 1.5 })}<span class="underline${on ? " on" : ""}"></span></span></button>`;
+    }).join("");
+    const head = `<div class="row center" style="gap:24px">${modes}</div>`;
+    return head + (statsMonth ? monthView() : weekView());
+  }
+
+  function weekView() {
     if (!week) { loadWeek(); return `<div style="height:300px"></div>`; }
     const days = week;
     const total = days.reduce((a, d) => a + d.record.focusSeconds, 0);
     const pomos = days.reduce((a, d) => a + d.record.pomodoros, 0);
     const met = days.filter((d) => d.record.focusSeconds >= S.goalSeconds).length;
     const elapsed = statsOffset < 0 ? 7 : (days.findIndex((d) => d.isToday) + 1 || 7);
-    const fmt = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    const row = (l, r, dim = false) => `<div class="row between">${T(l, { scale: 1.5, tone: dim ? "mid" : null })}${T(r, { scale: 1.5, tone: dim ? "mid" : null })}</div>`;
+    const locale = { en: "en-US", es: "es-ES", pt: "pt-BR" }[lang()];
+    const fmt = (iso) => new Date(iso).toLocaleDateString(locale, lang() === "en" ? { month: "short", day: "numeric" } : { day: "numeric", month: "short" }).replace(/\./g, "").replace(/ de /g, " ");
     return `
-      <div class="row between">
-        ${link("week", T("<", { scale: 1.5 }), { dim: true, arg: "-1", label: "Previous week" })}
-        ${T(statsOffset === 0 ? "THIS WEEK" : `${fmt(days[0].date)} - ${fmt(days[6].date)}`, { scale: 1.5 })}
-        <span style="visibility:${statsOffset >= 0 ? "hidden" : "visible"}">${link("week", T(">", { scale: 1.5 }), { dim: true, arg: "1", label: "Next week", disabled: statsOffset >= 0 })}</span>
-      </div>
-      ${svg(statsChart(days, S.goalSeconds), 1.8, { label: "Focus time per day" })}
+      ${statsNav(statsOffset === 0 ? t("stats.thisWeek") : `${fmt(days[0].date)} - ${fmt(days[6].date)}`, "week", statsOffset, t("stats.prevWeek"), t("stats.nextWeek"))}
+      ${svg(statsChart(days, S.goalSeconds), 1.8, { label: t("stats.chart") })}
       <div class="col gap10">
-        ${row("TOTAL", formatMinutes(total))}
-        ${row("DAILY AVG", formatMinutes(total / Math.max(elapsed, 1)))}
-        ${row("GOALS MET", `${met}/7`)}
-        ${row("POMODOROS", `${pomos}`)}
+        ${statsRow(t("stats.total"), formatMinutes(total))}
+        ${statsRow(t("stats.avg"), formatMinutes(total / Math.max(elapsed, 1)))}
+        ${statsRow(t("stats.goals"), `${met}/7`)}
+        ${statsRow(t("stats.pomodoros"), `${pomos}`)}
         <div style="height:4px"></div>
-        ${row("ALL TIME", formatMinutes(S.lifetime.focusSeconds), true)}
-        ${row("BEST STREAK", `${S.lifetime.bestStreak}`, true)}
+        ${statsRow(t("stats.allTime"), formatMinutes(S.lifetime.focusSeconds), true)}
+        ${statsRow(t("stats.best"), `${S.lifetime.bestStreak}`, true)}
+      </div>`;
+  }
+
+  function monthView() {
+    if (!month) { loadMonth(); return `<div style="height:300px"></div>`; }
+    const locale = { en: "en-US", es: "es-ES", pt: "pt-BR" }[lang()];
+    const name = new Date(month.year, month.month, 1).toLocaleDateString(locale, { month: "long" });
+    const past = month.days.filter((d) => !d.isFuture);
+    const met = past.filter((d) => S.goalSeconds > 0 && d.record.focusSeconds >= S.goalSeconds).length;
+    const total = past.reduce((a, d) => a + d.record.focusSeconds, 0);
+    const pomos = past.reduce((a, d) => a + d.record.pomodoros, 0);
+    return `
+      ${statsNav(`${name} ${month.year}`, "month", monthOffset, t("stats.prevMonth"), t("stats.nextMonth"))}
+      ${svg(calendarChart(month, S.goalSeconds), 2, { label: t("stats.calendar", { n: met }) })}
+      ${T(t("stats.legend"), { scale: 1, tone: "mid" })}
+      <div class="col gap10">
+        ${statsRow(t("stats.goals"), `${met}/${past.length}`)}
+        ${statsRow(t("stats.total"), formatMinutes(total))}
+        ${statsRow(t("stats.pomodoros"), `${pomos}`)}
       </div>`;
   }
 
@@ -316,7 +390,7 @@
       const key = `${a.id}-${open ? "open" : "closed"}${palette.dark ? "-dark" : ""}`;
       const portrait = svg(sprite(D.portraits[key]), 2.5, { tone: open ? null : "m" });
       return `<button class="link card" data-act="choose" data-arg="${a.id}"${open ? "" : " disabled"}
-          aria-label="${open ? `${a.name} the ${a.species}` : `Locked. ${a.unlockText}`}">
+          aria-label="${esc(open ? t("pal.label", { name: a.name, species: a.species }) : t("pal.locked", { rule: a.unlockText }))}">
         <span class="portrait">${portrait}</span>
         ${T(open ? a.name : "???", { scale: 1.5, tone: open ? null : "mid" })}
         <span class="underline${selected ? " on" : ""}"></span>
@@ -326,13 +400,13 @@
     return `<div class="grid">${cards}</div>`;
   }
 
-  const STEPPERS = [
-    ["FOCUS", "focusMinutes", 5, 120, 5, (v) => `${v}M`],
-    ["SHORT BREAK", "shortBreakMinutes", 5, 60, 5, (v) => `${v}M`],
-    ["LONG BREAK", "longBreakMinutes", 5, 90, 5, (v) => `${v}M`],
-    ["LONG EVERY", "longBreakEvery", 2, 12, 1, (v) => `${v}`],
-    ["DAILY GOAL", "dailyGoalMinutes", 15, 960, 15, (v) => formatMinutes(v * 60)],
-    ["CHECK AT", "deadlineMinutes", 0, 24 * 60 - 15, 15, hhmm],
+  const STEPPERS = [  // [text key, setting, min, max, step, format]
+    ["set.focus", "focusMinutes", 5, 120, 5, (v) => `${v}M`],
+    ["set.short", "shortBreakMinutes", 5, 60, 5, (v) => `${v}M`],
+    ["set.long", "longBreakMinutes", 5, 90, 5, (v) => `${v}M`],
+    ["set.every", "longBreakEvery", 2, 12, 1, (v) => `${v}`],
+    ["set.goal", "dailyGoalMinutes", 15, 960, 15, (v) => formatMinutes(v * 60)],
+    ["set.check", "deadlineMinutes", 0, 24 * 60 - 15, 15, hhmm],
   ];
   const DRAFT_KEYS = ["focusMinutes", "shortBreakMinutes", "longBreakMinutes", "longBreakEvery", "dailyGoalMinutes", "deadlineMinutes", "autoStartNext", "soundsOn", "endPopup"];
   const hasChanges = () => draft && DRAFT_KEYS.some((k) => draft[k] !== S.settings[k]);
@@ -341,12 +415,15 @@
 
   function setupTab() {
     if (!draft) draft = Object.fromEntries(DRAFT_KEYS.map((k) => [k, S.settings[k]]));
-    const steppers = STEPPERS.map(([label, key, , , , format]) => `
+    const steppers = STEPPERS.map(([labelKey, key, , , , format]) => {
+      const label = t(labelKey);
+      return `
       <div class="row">${T(label, { scale: 1.5 })}<span class="spacer"></span>
-        ${link("step", T("<", { scale: 1.5 }), { dim: true, arg: `${key}:-1`, label: `Decrease ${label}` })}
+        ${link("step", T("<", { scale: 1.5 }), { dim: true, arg: `${key}:-1`, label: t("set.decrease", { label }) })}
         <span class="stepValue">${T(format(draft[key]), { scale: 1.5 })}</span>
-        ${link("step", T(">", { scale: 1.5 }), { dim: true, arg: `${key}:1`, label: `Increase ${label}` })}
-      </div>`).join("");
+        ${link("step", T(">", { scale: 1.5 }), { dim: true, arg: `${key}:1`, label: t("set.increase", { label }) })}
+      </div>`;
+    }).join("");
     const ids = ["auto", ...D.palettes.map((p) => p.id)];
     const cur = D.palettes.find((p) => p.id === S.settings.paletteID);
     const swatches = (cur ? [cur] : [D.palettes[0], D.palettes[1]]).map((t) =>
@@ -355,59 +432,71 @@
     return `<div class="col gap6">
       ${steppers}
       <div class="col gap6" style="margin-bottom:6px">
-        <div class="row">${T("PALETTE", { scale: 1.5 })}<span class="spacer"></span>
-          ${link("palette", T("<", { scale: 1.5 }), { dim: true, arg: "-1", label: "Previous palette" })}
-          <span class="paletteName">${T(cur ? cur.name : "AUTO", { scale: 1.5 })}</span>
-          ${link("palette", T(">", { scale: 1.5 }), { dim: true, arg: "1", label: "Next palette" })}</div>
+        <div class="row">${T(t("set.palette"), { scale: 1.5 })}<span class="spacer"></span>
+          ${link("palette", T("<", { scale: 1.5 }), { dim: true, arg: "-1", label: t("set.prev", { label: t("set.palette").toLowerCase() }) })}
+          <span class="paletteName">${T(cur ? cur.name : t("set.auto"), { scale: 1.5 })}</span>
+          ${link("palette", T(">", { scale: 1.5 }), { dim: true, arg: "1", label: t("set.next", { label: t("set.palette").toLowerCase() }) })}</div>
         <div class="row gap4"><span class="spacer"></span>${swatches}</div>
+        ${languageRow()}
       </div>
-      ${check("AUTO-START NEXT", draft.autoStartNext, "draftToggle", "autoStartNext")}
-      ${check("8-BIT SOUNDS", draft.soundsOn, "draftToggle", "soundsOn")}
-      ${check("POP-UP WHEN DONE", draft.endPopup, "draftToggle", "endPopup")}
-      <div class="row" style="padding:6px 0"><span class="spacer"></span>${primary("apply", T("APPLY", { scale: 1.5 }), { disabled: !changed })}</div>
-      ${PHONE ? "" : check("LAUNCH AT LOGIN", loginOn, "login")}
-      ${showDev || S.settings.devMode || info.isDev ? check("DEVELOPER MODE", S.settings.devMode, "devMode") : ""}
-      ${S.settings.devMode ? `<div class="wide">${T("ALL PALS UNLOCKED FOR PREVIEW. USE THE DEV BAR ON TIMER.", { scale: 1, width: 256, align: "leading", tone: "mid" })}</div>` : ""}
+      ${check(t("set.autoStart"), draft.autoStartNext, "draftToggle", "autoStartNext")}
+      ${check(t("set.sounds"), draft.soundsOn, "draftToggle", "soundsOn")}
+      ${check(t("set.popup"), draft.endPopup, "draftToggle", "endPopup")}
+      <div class="row" style="padding:6px 0"><span class="spacer"></span>${primary("apply", T(t("set.apply"), { scale: 1.5 }), { disabled: !changed })}</div>
+      ${PHONE ? "" : check(t("set.login"), loginOn, "login")}
+      ${showDev || S.settings.devMode || info.isDev ? check(t("set.dev"), S.settings.devMode, "devMode") : ""}
+      ${S.settings.devMode ? `<div class="wide">${T(t("set.devHint"), { scale: 1, width: 256, align: "leading", tone: "mid" })}</div>` : ""}
       <div class="row" style="padding-top:8px">
-        <span title="Oppo is free. If it helps you study, you can buy its maker a coffee.">${link("open", T("SUPPORT OPPO ♥", { scale: 1.5 }), { dim: true, arg: "support" })}</span>
+        <span title="${esc(t("set.supportHelp"))}">${link("open", T(t("set.support"), { scale: 1.5 }), { dim: true, arg: "support" })}</span>
         <span class="spacer"></span>
-        ${PHONE ? "" : link("quit", T("QUIT", { scale: 1.5 }), { dim: true })}
+        ${PHONE ? "" : link("quit", T(t("set.quit"), { scale: 1.5 }), { dim: true })}
       </div>
       <div class="col gap4" style="padding-top:10px">
-        ${T(`POMO OPPO V${info.version} - BY FLAVIO CASTILLO`, { scale: 1, tone: "mid" })}
-        <button class="link" style="padding:0" data-act="open" data-arg="email" title="Write to Flavio Castillo" aria-label="E-mail Flavio Castillo">${T("FLAVIOXCP02@GMAIL.COM", { scale: 1, tone: "mid" })}</button>
+        ${T(t("sig.line", { version: `V${info.version}`, author: "FLAVIO CASTILLO" }), { scale: 1, tone: "mid" })}
+        <button class="link" style="padding:0" data-act="open" data-arg="email" title="${esc(t("sig.write", { author: "Flavio Castillo" }))}" aria-label="${esc(t("sig.write", { author: "Flavio Castillo" }))}">${T("FLAVIOXCP02@GMAIL.COM", { scale: 1, tone: "mid" })}</button>
       </div>
     </div>`;
+  }
+
+  /** "LANGUAGE  < NAME >": AUTO follows the system. Changes the texts right away. */
+  function languageRow() {
+    const cur = S.settings.language;
+    const name = D.langs.includes(cur) ? D.langNames[cur] : t("set.auto");
+    const label = t("set.language").toLowerCase();
+    return `<div class="row">${T(t("set.language"), { scale: 1.5 })}<span class="spacer"></span>
+      ${link("language", T("<", { scale: 1.5 }), { dim: true, arg: "-1", label: t("set.prev", { label }) })}
+      <span class="paletteName">${T(name, { scale: 1.5 })}</span>
+      ${link("language", T(">", { scale: 1.5 }), { dim: true, arg: "1", label: t("set.next", { label }) })}</div>`;
   }
 
   function welcomeView() {
     const step = (n, text) => `<div class="row gap8" style="align-items:flex-start">${T(n, { scale: 1.5, tone: "mid" })}${T(text, { scale: 1.5, width: 236, align: "leading" })}</div>`;
     return `
-      ${scene("idle", "opossum", 4, "Oppo blinking")}
-      ${T("HI! I'M OPPO.")}
+      ${scene("idle", "opossum", 4, t("art", { name: "Oppo" }))}
+      ${T(t("wel.hi"))}
       <div class="col gap10" style="align-items:flex-start">
-        ${step("1", "SET A DAILY GOAL AND A CHECK TIME IN SETUP.")}
-        ${step("2", "PRESS START. I'LL WORK RIGHT NEXT TO YOU.")}
-        ${step("3", "MISS YOUR GOAL BY CHECK TIME AND... SOMETHING DRAMATIC HAPPENS TO ME.")}
-        ${step("*", "KEEP IT UP TO UNLOCK NEW PALS!")}
-        ${PHONE ? step("+", "LEAVE THE APP ANYTIME: I'LL KEEP COUNTING AND PING YOU WHEN IT'S TIME.")
-          : step("+", "I LIVE NEXT TO THE CLOCK, IN THE TASKBAR. NOT THERE? OPEN THE HIDDEN ICONS ARROW.")}
+        ${step("1", t("wel.1"))}
+        ${step("2", t("wel.2"))}
+        ${step("3", t("wel.3"))}
+        ${step("*", t("wel.4"))}
+        ${step("+", t(PHONE ? "wel.phone" : "wel.tray"))}
       </div>
-      <div style="padding-top:4px">${primary("onboard", T("LET'S GO!"))}</div>`;
+      <div class="wide">${languageRow()}</div>
+      <div style="padding-top:4px">${primary("onboard", T(t("wel.go")))}</div>`;
   }
 
   function endView() {
     const focusDone = S.justFinished !== "breakOver" && S.justFinished === "focus";
-    const title = focusDone ? (S.phase === "longBreak" ? "CYCLE COMPLETE!" : "POMODORO DONE!") : "BREAK'S OVER!";
-    const sub = focusDone ? `NICE WORK. TIME FOR A ${S.nextBreakText}.` : `${S.animalName} IS BACK AT THE DESK. READY?`;
+    const title = t(focusDone ? (S.phase === "longBreak" ? "end.cycle" : "end.pomodoro") : "end.breakOver");
+    const sub = focusDone ? t("end.focusSub", { len: S.nextBreakLen, break: S.nextBreakTitle }) : t("end.breakSub", { name: S.animalName });
     const next = S.runState === "running"
-      ? primary("dismissEndPopup", T("OK", { scale: 1.5 }), { arg: "false" })
-      : primary("dismissEndPopup", T(focusDone ? "START BREAK" : "START FOCUS", { scale: 1.5 }), { arg: "true" });
+      ? primary("dismissEndPopup", T(t("end.ok"), { scale: 1.5 }), { arg: "false" })
+      : primary("dismissEndPopup", T(t(focusDone ? "end.startBreak" : "end.startFocus"), { scale: 1.5 }), { arg: "true" });
     return `
       ${scene(focusDone ? "rest" : "focus", S.animal, PHONE ? 4 : 3)}
       ${T(title)}
       ${T(sub, { scale: 1.5, width: 230, tone: "mid" })}
-      <div class="row center gap16" style="padding-top:2px">${link("dismissEndPopup", T("LATER", { scale: 1.5 }), { dim: true, arg: "false" })}${next}</div>`;
+      <div class="row center gap16" style="padding-top:2px">${link("dismissEndPopup", T(t("end.later"), { scale: 1.5 }), { dim: true, arg: "false" })}${next}</div>`;
   }
 
   function dramaView() {
@@ -416,7 +505,7 @@
     return `
       ${scene(mood, S.animal, PHONE ? 4 : 5)}
       <div class="dramaCaption">${T(S.caption, { width: PHONE ? 260 : 300 })}</div>
-      <div style="visibility:${revealed ? "visible" : "hidden"}">${primary("dismissDrama", T("PHEW. OKAY!"), { disabled: !revealed })}</div>`;
+      <div style="visibility:${revealed ? "visible" : "hidden"}">${primary("dismissDrama", T(t("timer.phew")), { disabled: !revealed })}</div>`;
   }
 
   // ---------- Rendering (only what changed is touched, so clicks are never lost) ----------
@@ -457,6 +546,12 @@
     week = await api.week(statsOffset);
     render();
   }
+  async function loadMonth() {
+    month = await api.month(monthOffset);
+    render();
+  }
+
+  function statsMode(showMonth) { statsMonth = showMonth; }
 
   // ---------- Sounds ----------
 
@@ -480,11 +575,19 @@
       case "tab":
         if (arg === "setup" && e.shiftKey) showDev = true;  // hold Shift to reveal developer mode
         if (arg !== "setup") draft = null;
-        if (arg === "stats") { statsOffset = 0; week = null; }
+        if (arg === "stats") { statsOffset = 0; week = null; monthOffset = 0; month = null; }
         if (arg === "pals") api.seenPals();
         if (arg === "setup") loginOn = await api.loginItem();
         tab = arg; break;
       case "week": statsOffset = Math.min(0, statsOffset + +arg); week = null; break;
+      case "month": monthOffset = Math.min(0, monthOffset + +arg); month = null; break;
+      case "statsMode": statsMode(arg === "month"); break;
+      case "language": {
+        const ids = ["auto", ...D.langs];
+        const i = Math.max(0, ids.indexOf(S.settings.language));
+        api.action("set", { language: ids[(i + +arg + ids.length) % ids.length] });
+        break;
+      }
       case "step": {
         const [key, dir] = arg.split(":");
         const [, , min, max, stepBy] = STEPPERS.find((s) => s[1] === key);
@@ -529,7 +632,7 @@
     const settingsChanged = S && JSON.stringify(S.settings) !== JSON.stringify(s.settings);
     S = s;
     if (settingsChanged && tab === "setup" && draft && !hasChanges()) draft = null;  // after APPLY, start fresh
-    if (tab === "stats" && settingsChanged) week = null;
+    if (tab === "stats" && settingsChanged) { week = null; month = null; }
     render();
   });
   api.onShown(() => { tab = "timer"; draft = null; render(); });
@@ -545,7 +648,7 @@
 
   // Used by the automated smoke test (tests/smoke).
   window.__smoke = {
-    setTab: (t) => { tab = t; draft = null; week = null; render(); return true; },
+    setTab: (name, opts = {}) => { tab = name; draft = null; week = null; month = null; statsMonth = !!opts.month; render(); return true; },
     summary: () => ({ view, tab, text: root.innerText.replace(/\s+/g, " ").trim().slice(0, 400), canvases: document.querySelectorAll("canvas.scene").length, height: lastHeight }),
     playTest: () => new Audio("assets/sounds/complete.wav").play().then(() => "played").catch((e) => "no audio device: " + e.message),
   };

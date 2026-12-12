@@ -103,11 +103,11 @@ struct PixelStepper: View {
             Spacer(minLength: 4)
             Button(action: decrement) { PixelText("<", scale: 1.5) }
                 .buttonStyle(PixelLinkStyle(dimmed: true))
-                .accessibilityLabel("Decrease \(label)")
+                .accessibilityLabel(tr("set.decrease", ["label": label]))
             PixelText(value, scale: 1.5).frame(width: 62)
             Button(action: increment) { PixelText(">", scale: 1.5) }
                 .buttonStyle(PixelLinkStyle(dimmed: true))
-                .accessibilityLabel("Increase \(label)")
+                .accessibilityLabel(tr("set.increase", ["label": label]))
         }
     }
 }

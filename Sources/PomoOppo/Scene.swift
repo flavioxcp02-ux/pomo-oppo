@@ -5,16 +5,14 @@ enum DramaKind: String, CaseIterable {
 
     func tragedy(_ a: Animal) -> String {
         switch self {
-        case .playDead: "You missed today's goal... \(a.name) couldn't handle it."
+        case .playDead: tr("drama.tragedy", ["name": a.name])
         }
     }
 
     func reveal(_ a: Animal) -> String {
         switch self {
         case .playDead:
-            a == .opossum
-                ? "...psst. Opossums play dead when stressed. Oppo is fine! Tomorrow is a new day."
-                : "...psst. \(a.name) learned to play dead from Oppo. All fine! Tomorrow is a new day."
+            a == .opossum ? tr("drama.revealOppo") : tr("drama.revealPal", ["name": a.name])
         }
     }
 }
@@ -210,6 +208,47 @@ extension PixelBuffer {
 }
 
 /// The weekly bar chart (140 x 60).
+/// The month's calendar: a square per day, filled on the days the goal was met.
+/// Days with some focus are half-tone, past empty days are outlined, today is underlined.
+enum CalendarChart {
+    static let cell = 16, cellH = 14, gap = 2
+
+    /// `lead`: blank squares before the 1st (0 when the month starts on a Monday).
+    static func build(days: [(date: Date, record: DayRecord, isToday: Bool, isFuture: Bool)], lead: Int,
+                      goalSeconds: Double) -> PixelBuffer {
+        let rows = (lead + days.count + 6) / 7
+        let top = 11
+        var b = PixelBuffer(width: 7 * cell + 6 * gap, height: top + rows * (cellH + gap))
+        for (i, letter) in tr("stats.days").enumerated() {
+            b.draw(PixelFont.render(String(letter)), at: i * (cell + gap) + 6, 0, as: .mid)
+        }
+        for (i, day) in days.enumerated() {
+            let slot = lead + i
+            let x = (slot % 7) * (cell + gap), y = top + (slot / 7) * (cellH + gap)
+            let met = goalSeconds > 0 && day.record.focusSeconds >= goalSeconds
+            let some = day.record.focusSeconds >= 60
+            var number: Tone = .mid
+            if day.isFuture {
+                number = .mid
+            } else if met {
+                b.fill(x, y, cell, cellH, .ink); number = .paper
+            } else if some {
+                b.fill(x, y, cell, cellH, .mid); number = .ink
+            } else {
+                b.fill(x, y, cell, 1, .mid); b.fill(x, y + cellH - 1, cell, 1, .mid)
+                b.fill(x, y, 1, cellH, .mid); b.fill(x + cell - 1, y, 1, cellH, .mid)
+            }
+            if day.isToday {
+                if !met { number = .ink }
+                b.fill(x, y + cellH + 1, cell, 1, .ink)
+            }
+            let n = PixelFont.render("\(i + 1)")
+            b.draw(n, at: x + (cell - n.width + 1) / 2, y + 4, as: number)
+        }
+        return b
+    }
+}
+
 enum StatsChart {
     static func build(days: [(date: Date, record: DayRecord, isToday: Bool)], goalSeconds: Double) -> PixelBuffer {
         var b = PixelBuffer(width: 140, height: 60)
@@ -221,7 +260,7 @@ enum StatsChart {
         for x in stride(from: 0, to: 140, by: 4) { b.fill(x, goalY, 2, 1, .mid) }
         b.fill(0, base, 140, 1, .ink)
 
-        let letters = ["M", "T", "W", "T", "F", "S", "S"]
+        let letters = tr("stats.days").map(String.init)
         for (i, day) in days.enumerated() {
             let x = 5 + i * 20
             let bh = h(day.record.focusSeconds)

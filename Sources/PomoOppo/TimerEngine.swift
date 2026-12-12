@@ -4,13 +4,7 @@ import AppKit
 enum Phase: String {
     case focus, shortBreak, longBreak
 
-    var title: String {
-        switch self {
-        case .focus: "FOCUS"
-        case .shortBreak: "SHORT BREAK"
-        case .longBreak: "LONG BREAK"
-        }
-    }
+    var title: String { tr("phase." + rawValue) }
 }
 
 enum RunState { case idle, running, paused }
@@ -50,6 +44,14 @@ final class TimerEngine: ObservableObject {
     @Published var soundsOn: Bool { didSet { save(soundsOn, "soundsOn") } }
     /// "auto" (OPPO by day, COAL when macOS is dark) or a palette id from `Theme.all`.
     @Published var paletteID: String { didSet { save(paletteID, "paletteID") } }
+    /// "auto" (the system's language) or a `Lang` code. Changes the app's texts right away.
+    @Published var language: String {
+        didSet {
+            save(language, "language")
+            L10n.lang = lang
+        }
+    }
+    var lang: Lang { Lang(rawValue: language) ?? .system }
     /// Unlocks every pal for previewing (real progress is untouched) and shows animation previews.
     @Published var devMode: Bool {
         didSet {
@@ -110,12 +112,14 @@ final class TimerEngine: ObservableObject {
         soundsOn = defaults.bool(forKey: "soundsOn")
         let legacy = ["light": "oppo", "dark": "coal"][defaults.string(forKey: "themeMode") ?? ""]
         paletteID = defaults.string(forKey: "paletteID") ?? legacy ?? "auto"
+        language = defaults.string(forKey: "language") ?? "auto"
         devMode = defaults.bool(forKey: "devMode")
         onboarded = defaults.bool(forKey: "onboarded")
         animal = Animal(rawValue: defaults.string(forKey: "animal") ?? "") ?? .opossum
         let saved = (defaults.stringArray(forKey: "unlocked") ?? []).compactMap(Animal.init(rawValue:))
         unlocked = Set(saved).union([.opossum])
 
+        L10n.lang = Lang(rawValue: language) ?? .system
         dayKey = Self.key(for: Date())
         today = loadRecord(dayKey)
         remaining = duration(for: .focus)
@@ -189,6 +193,21 @@ final class TimerEngine: ObservableObject {
             let k = Self.key(for: d)
             return (d, k == dayKey ? today : loadRecord(k), k == dayKey)
         }
+    }
+
+    /// Every day of a month, for the calendar. `offset` 0 is this month, -1 last month, and so on.
+    func month(offset: Int) -> (start: Date, days: [(date: Date, record: DayRecord, isToday: Bool, isFuture: Bool)]) {
+        let cal = Calendar.current
+        let thisMonth = cal.dateInterval(of: .month, for: Date())!.start
+        let start = cal.date(byAdding: .month, value: offset, to: thisMonth)!
+        let count = cal.range(of: .day, in: .month, for: start)!.count
+        let todayStart = cal.startOfDay(for: Date())
+        let days = (0..<count).map { i -> (date: Date, record: DayRecord, isToday: Bool, isFuture: Bool) in
+            let d = cal.date(byAdding: .day, value: i, to: start)!
+            let k = Self.key(for: d)
+            return (d, k == dayKey ? today : loadRecord(k), k == dayKey, d > todayStart)
+        }
+        return (start, days)
     }
 
     func lifetimeStats() -> LifetimeStats {
@@ -343,11 +362,12 @@ final class TimerEngine: ObservableObject {
             today.pomodoros += 1
             cycleCount += 1
             phase = cycleCount % max(longBreakEvery, 1) == 0 ? .longBreak : .shortBreak
-            Notifier.send(title: "Pomodoro done!", body: "Nice work. Time for a \(phase.title.lowercased()). \(animal.name.capitalized) needs a nap.")
+            Notifier.send(title: tr(phase == .longBreak ? "n.cycle" : "n.pomodoro"),
+                          body: tr("n.pomodoroBody", ["break": phase.title.lowercased(), "name": animal.name.capitalized]))
             Chiptune.shared.play(phase == .longBreak ? .cycle : .complete, loud: true)
         } else {
             phase = .focus
-            Notifier.send(title: "Break's over", body: "\(animal.name.capitalized) is back at the desk. Ready for another round?")
+            Notifier.send(title: tr("n.breakOver"), body: tr("n.breakOverBody", ["name": animal.name.capitalized]))
             Chiptune.shared.play(.breakOver, loud: true)
         }
         saveToday()
@@ -384,7 +404,7 @@ final class TimerEngine: ObservableObject {
         saveToday()
         celebrating = true
         Chiptune.shared.play(.goal)
-        Notifier.send(title: "Daily goal reached!", body: "\(animal.name.capitalized) is throwing a party. Keep going or call it a day.")
+        Notifier.send(title: tr("n.goal"), body: tr("n.goalBody", ["name": animal.name.capitalized]))
         DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in self?.celebrating = false }
         checkUnlocks(announce: true)
     }
@@ -400,7 +420,7 @@ final class TimerEngine: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
             Chiptune.shared.play(.unlock)
             for a in fresh {
-                Notifier.send(title: "New pal unlocked!", body: "\(a.name.capitalized) the \(a.species.lowercased()) wants to study with you. Pick them in PALS.")
+                Notifier.send(title: tr("n.pal"), body: tr("n.palBody", ["name": a.name.capitalized, "species": a.species.lowercased()]))
             }
         }
     }
@@ -420,7 +440,7 @@ final class TimerEngine: ObservableObject {
         let kind = DramaKind.allCases.randomElement()!
         drama = DramaState(kind: kind)
         Chiptune.shared.play(.drama)
-        Notifier.send(title: "Oh no... \(animal.name.capitalized)!", body: kind.tragedy(animal))
+        Notifier.send(title: tr("n.drama", ["name": animal.name.capitalized]), body: kind.tragedy(animal))
         DramaWindowController.shared.show(engine: self)
         DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
             guard let self, self.drama?.kind == kind else { return }

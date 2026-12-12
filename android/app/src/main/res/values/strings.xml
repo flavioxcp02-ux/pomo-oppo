@@ -2,4 +2,12 @@
 <resources>
     <string name="app_name">Pomo Oppo</string>
     <string name="widget_description">Oppo at its desk, with the time left in your pomodoro.</string>
+    <string name="ch_timer">Timer running</string>
+    <string name="ch_timer_desc">The countdown while a session runs.</string>
+    <string name="ch_focus">Pomodoro done</string>
+    <string name="ch_focus_desc">A chime when a focus session ends.</string>
+    <string name="ch_break">Break over</string>
+    <string name="ch_break_desc">A chime when a break ends.</string>
+    <string name="ch_drama">Daily goal check</string>
+    <string name="ch_drama_desc">If you miss your daily goal by check time, something dramatic happens to Oppo.</string>
 </resources>

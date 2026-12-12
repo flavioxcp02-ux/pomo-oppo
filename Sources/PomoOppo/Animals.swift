@@ -13,10 +13,10 @@ enum Unlock {
 
     var text: String {
         switch self {
-        case .free: "YOUR FIRST PAL"
-        case .pomodoros(let n): "FINISH \(n) POMODOROS"
-        case .goalDays(let n): "HIT YOUR GOAL ON \(n) DAYS"
-        case .streak(let n): "REACH A \(n) DAY STREAK"
+        case .free: tr("unlock.free")
+        case .pomodoros(let n): tr("unlock.pomodoros", ["n": n])
+        case .goalDays(let n): tr("unlock.goalDays", ["n": n])
+        case .streak(let n): tr("unlock.streak", ["n": n])
         }
     }
 
@@ -50,7 +50,7 @@ enum Animal: String, CaseIterable, Identifiable {
         }
     }
 
-    var species: String { rawValue.uppercased() }
+    var species: String { tr("species." + rawValue) }
 
     var unlock: Unlock {
         switch self {

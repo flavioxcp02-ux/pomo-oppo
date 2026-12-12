@@ -188,6 +188,8 @@ function broadcast() {
 function buildEngine() {
   engine = new Engine({
     store: fileStore(),
+    strings: OPPO.strings,
+    systemLang: app.getPreferredSystemLanguages()[0] || app.getLocale(),
     hooks: {
       play: (sfx, loud) => popover && !popover.isDestroyed() && popover.webContents.send("play", sfx, loud),
       notify: (title, body) => {
@@ -207,6 +209,7 @@ const ACTIONS = new Set(["start", "pause", "toggle", "reset", "skip", "choose", 
 
 ipcMain.handle("state", () => ({ ...engine.snapshot(), systemDark: nativeTheme.shouldUseDarkColors }));
 ipcMain.handle("week", (_e, offset) => engine.week(Math.min(0, Math.round(Number(offset) || 0))));
+ipcMain.handle("month", (_e, offset) => engine.month(Math.min(0, Math.round(Number(offset) || 0))));
 ipcMain.on("action", (_e, name, ...args) => { if (ACTIONS.has(name)) engine[name](...args); });
 ipcMain.on("preview-mood", (_e, mood) => {
   if (!engine.settings.devMode) return;
@@ -259,10 +262,10 @@ app.whenReady().then(() => {
   tray.on("click", togglePopover);
   tray.on("right-click", () => {
     tray.popUpContextMenu(Menu.buildFromTemplate([
-      { label: "Open Pomo Oppo", click: showPopover },
-      { label: engine.runState === "running" ? "Pause" : "Start", click: () => engine.toggle() },
+      { label: engine.tr("tray.open"), click: showPopover },
+      { label: engine.tr(engine.runState === "running" ? "tray.pause" : "tray.start"), click: () => engine.toggle() },
       { type: "separator" },
-      { label: "Quit", click: () => { engine.saveToday(); app.quit(); } },
+      { label: engine.tr("tray.quit"), click: () => { engine.saveToday(); app.quit(); } },
     ]));
   });
   nativeTheme.on("updated", () => { tray.setImage(trayIcon()); broadcast(); });
