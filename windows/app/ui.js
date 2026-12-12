@@ -337,11 +337,15 @@
         <span class="col gap4">${T(t("stats." + id), { scale: 1.5 })}<span class="underline${on ? " on" : ""}"></span></span></button>`;
     }).join("");
     const head = `<div class="row center">${modes}</div>`;  // margins, not gap: old Android WebViews ignore gap
-    return head + (statsMonth ? monthView() : weekView());
+    const view = statsMonth ? monthView() : weekView();
+    // Phone: the toggle and the chart stay put at the top and the numbers sit at the bottom,
+    // so switching between WEEK and MONTH doesn't make the screen jump.
+    if (PHONE) return `<div class="col gap14 statsTop">${head}${view.top}</div><div class="col statsBottom">${view.bottom}</div>`;
+    return head + view.top + view.bottom;
   }
 
   function weekView() {
-    if (!week) { loadWeek(); return `<div style="height:300px"></div>`; }
+    if (!week) { loadWeek(); return { top: `<div style="height:300px"></div>`, bottom: "" }; }
     const days = week;
     const total = days.reduce((a, d) => a + d.record.focusSeconds, 0);
     const pomos = days.reduce((a, d) => a + d.record.pomodoros, 0);
@@ -349,9 +353,9 @@
     const elapsed = statsOffset < 0 ? 7 : (days.findIndex((d) => d.isToday) + 1 || 7);
     const locale = { en: "en-US", es: "es-ES", pt: "pt-BR" }[lang()];
     const fmt = (iso) => new Date(iso).toLocaleDateString(locale, lang() === "en" ? { month: "short", day: "numeric" } : { day: "numeric", month: "short" }).replace(/\./g, "").replace(/ de /g, " ");
-    return `
+    return { top: `
       ${statsNav(statsOffset === 0 ? t("stats.thisWeek") : `${fmt(days[0].date)} - ${fmt(days[6].date)}`, "week", statsOffset, t("stats.prevWeek"), t("stats.nextWeek"))}
-      ${svg(statsChart(days, S.goalSeconds), 1.8, { label: t("stats.chart") })}
+      ${svg(statsChart(days, S.goalSeconds), 1.8, { label: t("stats.chart") })}`, bottom: `
       <div class="col gap10">
         ${statsRow(t("stats.total"), formatMinutes(total))}
         ${statsRow(t("stats.avg"), formatMinutes(total / Math.max(elapsed, 1)))}
@@ -360,11 +364,11 @@
         <div style="height:4px"></div>
         ${statsRow(t("stats.allTime"), formatMinutes(S.lifetime.focusSeconds), true)}
         ${statsRow(t("stats.best"), `${S.lifetime.bestStreak}`, true)}
-      </div>`;
+      </div>` };
   }
 
   function monthView() {
-    if (!month) { loadMonth(); return `<div style="height:300px"></div>`; }
+    if (!month) { loadMonth(); return { top: `<div style="height:300px"></div>`, bottom: "" }; }
     const locale = { en: "en-US", es: "es-ES", pt: "pt-BR" }[lang()];
     const name = new Date(month.year, month.month, 1).toLocaleDateString(locale, { month: "long" });
     const past = month.days.filter((d) => !d.isFuture);
@@ -372,7 +376,7 @@
     const met = past.filter((d) => S.goalSeconds > 0 && d.record.focusSeconds >= S.goalSeconds).length;
     const total = past.reduce((a, d) => a + d.record.focusSeconds, 0);
     const pomos = past.reduce((a, d) => a + d.record.pomodoros, 0);
-    return `
+    return { top: `
       ${statsNav(`${name} ${month.year}`, "month", monthOffset, t("stats.prevMonth"), t("stats.nextMonth"))}
       ${svg(calendarChart(month), 2, { label: t("stats.calendar", { n: done }) })}
       <div class="col" style="padding:2px 0">
@@ -381,13 +385,13 @@
           ${T(t("stats.quote"), { scale: 1, width: 236, tone: "mid" })}
           ${T(t("stats.quoteBy"), { scale: 1, tone: "mid" })}
         </div>
-      </div>
+      </div>`, bottom: `
       <div class="col gap10">
         ${statsRow(t("stats.daysDone"), `${done}/${past.length}`)}
         ${statsRow(t("stats.goals"), `${met}`)}
         ${statsRow(t("stats.total"), formatMinutes(total))}
         ${statsRow(t("stats.pomodoros"), `${pomos}`)}
-      </div>`;
+      </div>` };
   }
 
   function palsTab() {

@@ -90,8 +90,17 @@
     window.__android.resumed();
     document.querySelector('[data-act="tab"][data-arg="stats"]').click();
     await wait(700);
+    const where = () => {
+      const top = (el) => el ? Math.round(el.getBoundingClientRect().top) : -1;
+      return { toggle: top(document.querySelector('[data-act="statsMode"]')), nav: top(document.querySelector(".statsTop .row.between")) };
+    };
+    const inWeek = where();
     document.querySelector('[data-act="statsMode"][data-arg="month"]').click();
     await wait(900);
+    const inMonth = where();
+    check(inWeek.toggle >= 0 && inWeek.toggle === inMonth.toggle && inWeek.nav === inMonth.nav,
+      "WEEK/MONTH and the arrows stay in place when switching", JSON.stringify({ inWeek, inMonth }));
+    await shot("14b-week-vs-month");
     check(text().toUpperCase().includes("AL COMPLETAR UN POMODORO EN EL D") && text().includes("ROBERT COLLIER") && text().includes("DATOS"), "STATS shows the month calendar, in Spanish", text().slice(0, 200));
     check(document.documentElement.scrollWidth <= window.innerWidth + 1, "the calendar fits the screen",
       `${document.documentElement.scrollWidth} > ${window.innerWidth}`);
