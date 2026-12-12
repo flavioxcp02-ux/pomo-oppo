@@ -375,9 +375,9 @@
     return `
       ${statsNav(`${name} ${month.year}`, "month", monthOffset, t("stats.prevMonth"), t("stats.nextMonth"))}
       ${svg(calendarChart(month), 2, { label: t("stats.calendar", { n: done }) })}
-      <div class="col gap6" style="padding:2px 0">
+      <div class="col" style="padding:2px 0">
         ${T(t("stats.legend"), { scale: 1, width: 256 })}
-        <div class="col gap5" style="margin-top:6px">
+        <div class="col gap5" style="margin-top:12px">
           ${T(t("stats.quote"), { scale: 1, width: 236, tone: "mid" })}
           ${T(t("stats.quoteBy"), { scale: 1, tone: "mid" })}
         </div>
