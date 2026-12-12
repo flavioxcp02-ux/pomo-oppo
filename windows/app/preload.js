@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld("pomo", {
   resize: (height) => ipcRenderer.send("resize", height),
   hide: () => ipcRenderer.send("hide"),
   open: (which) => ipcRenderer.send("open", which),
+  share: (text) => ipcRenderer.invoke("share", text),
   loginItem: () => ipcRenderer.invoke("login-item"),
   setLoginItem: (on) => ipcRenderer.invoke("set-login-item", on),
   quit: () => ipcRenderer.send("quit"),

@@ -454,6 +454,9 @@
       <div class="row" style="padding:6px 0"><span class="spacer"></span>${primary("apply", T(t("set.apply"), { scale: 1.5 }), { disabled: !changed })}</div>
       ${showDev || S.settings.devMode || info.isDev ? check(t("set.dev"), S.settings.devMode, "devMode") : ""}
       ${S.settings.devMode ? `<div class="wide">${T(t("set.devHint"), { scale: 1, width: 256, align: "leading", tone: "mid" })}</div>` : ""}
+      <div class="row" style="padding-top:4px">
+        <span title="${esc(t("set.shareHelp"))}">${link("share", T(shareCopied ? t("set.copied") : t("set.share") + " >", { scale: 1.5 }))}</span>
+      </div>
       <div class="row" style="padding-top:8px">
         <span title="${esc(t("set.supportHelp"))}">${link("open", T(t("set.support"), { scale: 1.5 }), { dim: true, arg: "support" })}</span>
         <span class="spacer"></span>
@@ -560,6 +563,7 @@
   }
 
   function statsMode(showMonth) { statsMonth = showMonth; }
+  let shareCopied = false;
 
   /** APPLY: the timer settings go to the engine, launch at login to the system. */
   async function applyDraft() {
@@ -628,6 +632,12 @@
       case "choose": api.action("choose", arg); break;
       case "dismissEndPopup": api.action("dismissEndPopup", arg === "true"); break;
       case "open": api.open(arg); break;
+      case "share":
+        if (await api.share(t("set.shareText"))) {  // copied (Windows); Android opens its share sheet instead
+          shareCopied = true;
+          setTimeout(() => { shareCopied = false; render(); }, 2000);
+        }
+        break;
       case "quit": api.quit(); break;
       case "onboard": api.onboarded(); break;
       default: api.action(act); break;  // toggle, reset, skip, dismissDrama, previewDrama, previewEndPopup

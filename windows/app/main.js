@@ -1,6 +1,6 @@
 // Pomo Oppo for Windows: a tray app. Oppo lives next to the clock in the taskbar.
 "use strict";
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, screen, Notification, nativeTheme, shell } = require("electron");
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, screen, Notification, nativeTheme, shell, clipboard } = require("electron");
 const fs = require("fs");
 const path = require("path");
 const { Engine } = require("./engine.js");
@@ -234,6 +234,9 @@ ipcMain.on("resize", (e, height) => {
 });
 ipcMain.on("hide", (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.hide(); });
 ipcMain.on("open", (_e, which) => { if (LINKS[which]) shell.openExternal(LINKS[which]); });
+// SHARE: Windows has no share menu for desktop apps, so the message and the link go to the clipboard.
+const SHARE_URL = "https://flavioxcp02-ux.github.io/pomo-oppo/?ref=app-share";
+ipcMain.handle("share", (_e, text) => { clipboard.writeText(`${String(text)} ${SHARE_URL}`); return true; });
 ipcMain.handle("login-item", () => app.getLoginItemSettings().openAtLogin);
 ipcMain.handle("set-login-item", (_e, on) => {
   app.setLoginItemSettings({ openAtLogin: !!on });

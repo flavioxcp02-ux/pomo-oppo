@@ -208,6 +208,21 @@ public class MainActivity extends Activity {
             return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         }
 
+        /** SHARE: Android's own share sheet (WhatsApp, Instagram, copy...), with the message and the link. */
+        @JavascriptInterface
+        public void share(String text) {
+            Intent send = new Intent(Intent.ACTION_SEND)
+                    .setType("text/plain")
+                    .putExtra(Intent.EXTRA_TEXT, text + " https://flavioxcp02-ux.github.io/pomo-oppo/?ref=app-share");
+            runOnUiThread(() -> {
+                try {
+                    startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                } catch (Exception e) {
+                    Log.w(TAG, "no app to share with");
+                }
+            });
+        }
+
         @JavascriptInterface
         public void open(String which) {
             Uri uri = "support".equals(which) ? Uri.parse("https://cafecito.app/flaviocastillo")

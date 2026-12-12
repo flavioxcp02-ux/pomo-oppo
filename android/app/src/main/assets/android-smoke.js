@@ -104,6 +104,13 @@
     await shot("15-timer-pt");
     e.set({ language: "en" });
     window.__android.resumed();
+    document.querySelector('[data-act="tab"][data-arg="setup"]').click();
+    await wait(600);
+    check(!!document.querySelector('[data-act="share"]') && text().includes("SHARE POMO OPPO"), "SETUP has SHARE POMO OPPO",
+      text().slice(0, 300));
+    check(typeof N.share === "function", "and Android's share sheet is wired up");
+    document.querySelector('[data-act="tab"][data-arg="timer"]').click();
+    await wait(400);
 
     const saved = JSON.parse(N.load() || "{}");
     check(saved.days && Object.values(saved.days).some((d) => d.pomodoros >= 1), "progress is saved");

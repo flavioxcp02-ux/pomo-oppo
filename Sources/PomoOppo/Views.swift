@@ -399,7 +399,8 @@ struct SetupTab: View {
         _draft = State(initialValue: d)
     }
 
-    @State private var applied = 0  // bumped on APPLY, so the draft is compared again
+    @State private var applied = 0
+    @State private var shareCopied = false  // bumped on APPLY, so the draft is compared again
     private var hasChanges: Bool { _ = applied; return draft != SettingsDraft(engine) }
     /// Developer mode is hidden in release builds: hold Option while opening SETUP to reveal it.
     @State private var showDevOption: Bool = {
@@ -449,6 +450,17 @@ struct SetupTab: View {
             if engine.devMode {
                 PixelText(tr("set.devHint"), scale: 1, width: contentWidth, align: .leading, tone: .mid)
             }
+            HStack {
+                Button {
+                    Links.share(text: tr("set.shareText"))
+                    shareCopied = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) { shareCopied = false }
+                } label: { PixelText(shareCopied ? tr("set.copied") : tr("set.share") + " >", scale: 1.5) }
+                    .buttonStyle(PixelLinkStyle())
+                    .help(tr("set.shareHelp"))
+                Spacer()
+            }
+            .padding(.top, 4)
             HStack {
                 if Links.supportURL != nil {
                     Button { Links.open(Links.supportURL) } label: { PixelText(tr("set.support"), scale: 1.5) }

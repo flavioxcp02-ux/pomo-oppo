@@ -1,7 +1,7 @@
 // `Pomo Oppo.exe --smoke-test=<dir>`: drives the real app end to end, saves a screenshot of every screen
 // and writes report.json. Used by the Windows build on GitHub Actions to prove the app actually works.
 "use strict";
-const { app, nativeImage } = require("electron");
+const { app, nativeImage, clipboard } = require("electron");
 const fs = require("fs");
 const path = require("path");
 
@@ -122,6 +122,18 @@ exports.run = async ({ dir, engine, popover, getEnd, getDrama, tray, trayImage, 
     await wait(800);
     await shot(popover, "15-stats-month-pt");
     engine.set({ language: "en" });
+
+    // SHARE copies the message and the link.
+    clipboard.writeText("");
+    await js(popover, "window.__smoke.setTab('setup')");
+    await wait(600);
+    await js(popover, "document.querySelector('[data-act=\"share\"]').click()");
+    await wait(600);
+    await shot(popover, "16-share-copied");
+    s = await js(popover, "window.__smoke.summary()");
+    const copied = String(await clipboard.readText());
+    check(copied.includes("Pomo Oppo") && copied.includes("pomo-oppo/?ref=app-share"), "SHARE copies the message and the link", copied);
+    check(s.text.includes("LINK COPIED!"), "and says LINK COPIED!", s.text.slice(0, 300));
 
     // Saved data survives.
     engine.saveToday();

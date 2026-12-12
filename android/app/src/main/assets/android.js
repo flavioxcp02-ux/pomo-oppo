@@ -114,6 +114,7 @@
     resize: () => {},
     hide: () => N.moveToBack(),
     open: (which) => N.open(String(which)),
+    share: (text) => { N.share(String(text)); return Promise.resolve(false); },
     loginItem: () => Promise.resolve(false),
     setLoginItem: () => Promise.resolve(false),
     quit: () => N.moveToBack(),
