@@ -159,7 +159,7 @@ if args.contains("--selftest") {
         if notPixel.contains(where: { key.hasPrefix($0) }) { continue }
         for text in row {
             let bare = text.replacingOccurrences(of: "\\{[a-z]+\\}", with: "", options: .regularExpression)
-            for ch in bare.uppercased() where ch != " " && PixelFont.source[ch] == nil && !"….’".contains(ch) { missing.insert(ch) }
+            for ch in bare.uppercased() where ch != " " && PixelFont.source[ch] == nil && !"….’“”".contains(ch) { missing.insert(ch) }
         }
     }
     for name in L10n.names.values { for ch in name where PixelFont.source[ch] == nil { missing.insert(ch) } }
@@ -181,7 +181,7 @@ if args.contains("--selftest") {
     let dayOfMonth = cal.component(.day, from: Date())
     if dayOfMonth >= 3 {
         put(d, daysAgo: 1, focusMinutes: 120)   // goal met yesterday
-        put(d, daysAgo: 2, focusMinutes: 30)    // some focus
+        put(d, daysAgo: 2, focusMinutes: 25, pomodoros: 1)    // one pomodoro
     }
     e = TimerEngine(defaults: d, runsTimer: false)
     let m = e.month(offset: 0)
@@ -192,12 +192,17 @@ if args.contains("--selftest") {
         check(m.days[dayOfMonth - 2].record.focusSeconds == 120 * 60, "yesterday's focus is there")
         let met = m.days.filter { $0.record.focusSeconds >= e.goalSeconds }.count
         check(met == 1, "one day with the goal met")
+        check(m.days.filter { $0.record.pomodoros >= 1 }.count == 1, "one day with a pomodoro (it fills its square)")
+        let lead0 = (cal.component(.weekday, from: m.start) + 5) % 7
+        let b = CalendarChart.build(days: m.days, lead: lead0)
+        let slot = lead0 + dayOfMonth - 3, x = (slot % 7) * 18, y = 11 + (slot / 7) * 16
+        check(b[x, y] == .ink && b[x + 8, y + 2] == .ink, "a day with one pomodoro is filled in")
     }
     let last = e.month(offset: -1)
     check(cal.component(.month, from: last.start) == cal.component(.month, from: cal.date(byAdding: .month, value: -1, to: Date())!),
           "last month")
     let lead = (cal.component(.weekday, from: m.start) + 5) % 7
-    let chart = CalendarChart.build(days: m.days, lead: lead, goalSeconds: e.goalSeconds)
+    let chart = CalendarChart.build(days: m.days, lead: lead)
     check(chart.width == 124 && chart.height == 11 + ((lead + m.days.count + 6) / 7) * 16, "the calendar fits")
 
     UserDefaults.standard.removePersistentDomain(forName: suite)

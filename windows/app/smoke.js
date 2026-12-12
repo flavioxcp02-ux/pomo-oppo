@@ -105,7 +105,7 @@ exports.run = async ({ dir, engine, popover, getEnd, getDrama, tray, trayImage, 
     await wait(800);
     await shot(popover, "12-stats-month");
     s = await js(popover, "window.__smoke.summary()");
-    check(s.text.includes("FILLED = GOAL MET"), "STATS shows the month calendar", s.text);
+    check(s.text.includes("FILLS IN WITH JUST 1 POMODORO") && s.text.includes("ROBERT COLLIER"), "STATS shows the month calendar", s.text);
     engine.set({ language: "es" });
     await js(popover, "window.__smoke.setTab('timer')");
     await wait(800);

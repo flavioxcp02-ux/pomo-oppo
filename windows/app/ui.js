@@ -100,7 +100,7 @@
 
   const GLYPHS = {};
   for (const [ch, rows] of Object.entries(D.glyphs)) GLYPHS[ch] = rows.split("|").map((r) => [...r].map((c) => c === "#"));
-  const normalize = (s) => String(s).replace(/…/g, "...").replace(/[—–]/g, "-").replace(/[’‘]/g, "'").toUpperCase()
+  const normalize = (s) => String(s).replace(/…/g, "...").replace(/[—–]/g, "-").replace(/[’‘]/g, "'").replace(/[\u201C\u201D]/g, '"').toUpperCase()
     .split("").filter((c) => GLYPHS[c] || c === " " || c === "\n").join("");
   function wrap(text, maxChars) {
     const lines = [];
@@ -301,21 +301,20 @@
     return b;
   }
 
-  /** The month's calendar, as in the Mac app: a square per day, filled on the days the goal was met. */
-  function calendarChart(m, goal) {
+  /** The month's calendar, as in the Mac app: a square per day, filled on the days with at least one pomodoro. */
+  function calendarChart(m) {
     const cell = 16, cellH = 14, gap = 2, top = 11;
     const rows = Math.ceil((m.lead + m.days.length) / 7);
     const b = buf(7 * cell + 6 * gap, top + rows * (cellH + gap));
     [...t("stats.days")].forEach((l, i) => blit(b, textBuf([l], "leading"), i * (cell + gap) + 6, 0, 2));
     m.days.forEach((day, i) => {
       const slot = m.lead + i, x = (slot % 7) * (cell + gap), y = top + Math.floor(slot / 7) * (cellH + gap);
-      const met = goal > 0 && day.record.focusSeconds >= goal, some = day.record.focusSeconds >= 60;
+      const done = day.record.pomodoros >= 1;
       let number = 2;
-      if (day.isFuture) number = 2;
-      else if (met) { fill(b, x, y, cell, cellH, 3); number = 1; }
-      else if (some) { fill(b, x, y, cell, cellH, 2); number = 3; }
+      if (done) { fill(b, x, y, cell, cellH, 3); number = 1; }
+      else if (day.isFuture) number = 2;
       else { fill(b, x, y, cell, 1, 2); fill(b, x, y + cellH - 1, cell, 1, 2); fill(b, x, y, 1, cellH, 2); fill(b, x + cell - 1, y, 1, cellH, 2); }
-      if (day.isToday) { if (!met) number = 3; fill(b, x, y + cellH + 1, cell, 1, 3); }
+      if (day.isToday) { if (!done) number = 3; fill(b, x, y + cellH + 1, cell, 1, 3); }
       const n = textBuf([String(i + 1)], "leading");
       blit(b, n, x + Math.floor((cell - n.w + 1) / 2), y + 4, number);
     });
@@ -369,17 +368,23 @@
     const locale = { en: "en-US", es: "es-ES", pt: "pt-BR" }[lang()];
     const name = new Date(month.year, month.month, 1).toLocaleDateString(locale, { month: "long" });
     const past = month.days.filter((d) => !d.isFuture);
+    const done = past.filter((d) => d.record.pomodoros >= 1).length;
     const met = past.filter((d) => S.goalSeconds > 0 && d.record.focusSeconds >= S.goalSeconds).length;
     const total = past.reduce((a, d) => a + d.record.focusSeconds, 0);
     const pomos = past.reduce((a, d) => a + d.record.pomodoros, 0);
     return `
       ${statsNav(`${name} ${month.year}`, "month", monthOffset, t("stats.prevMonth"), t("stats.nextMonth"))}
-      ${svg(calendarChart(month, S.goalSeconds), 2, { label: t("stats.calendar", { n: met }) })}
-      ${T(t("stats.legend"), { scale: 1, tone: "mid" })}
+      ${svg(calendarChart(month), 2, { label: t("stats.calendar", { n: done }) })}
+      ${T(t("stats.legend"), { scale: 1, width: 256, tone: "mid" })}
       <div class="col gap10">
-        ${statsRow(t("stats.goals"), `${met}/${past.length}`)}
+        ${statsRow(t("stats.daysDone"), `${done}/${past.length}`)}
+        ${statsRow(t("stats.goals"), `${met}`)}
         ${statsRow(t("stats.total"), formatMinutes(total))}
         ${statsRow(t("stats.pomodoros"), `${pomos}`)}
+      </div>
+      <div class="col gap6" style="padding-top:4px">
+        ${T(t("stats.quote"), { scale: 1, width: 236, tone: "mid" })}
+        ${T(t("stats.quoteBy"), { scale: 1, tone: "mid" })}
       </div>`;
   }
 
@@ -409,12 +414,13 @@
     ["set.check", "deadlineMinutes", 0, 24 * 60 - 15, 15, hhmm],
   ];
   const DRAFT_KEYS = ["focusMinutes", "shortBreakMinutes", "longBreakMinutes", "longBreakEvery", "dailyGoalMinutes", "deadlineMinutes", "autoStartNext", "soundsOn", "endPopup"];
-  const hasChanges = () => draft && DRAFT_KEYS.some((k) => draft[k] !== S.settings[k]);
+  // Launch at login isn't an engine setting: the system keeps it. It waits for APPLY like the rest.
+  const hasChanges = () => draft && (DRAFT_KEYS.some((k) => draft[k] !== S.settings[k]) || (!PHONE && draft.login !== loginOn));
   const check = (label, on, act, arg = "") =>
     `<button class="link check" data-act="${act}" data-arg="${arg}" role="checkbox" aria-checked="${on}">${svg(sprite(on ? D.sprites.checkOn : D.sprites.checkOff), 2)}${T(label, { scale: 1.5 })}</button>`;
 
   function setupTab() {
-    if (!draft) draft = Object.fromEntries(DRAFT_KEYS.map((k) => [k, S.settings[k]]));
+    if (!draft) draft = { ...Object.fromEntries(DRAFT_KEYS.map((k) => [k, S.settings[k]])), login: loginOn };
     const steppers = STEPPERS.map(([labelKey, key, , , , format]) => {
       const label = t(labelKey);
       return `
@@ -431,19 +437,19 @@
     const changed = hasChanges();
     return `<div class="col gap6">
       ${steppers}
+      ${languageRow()}
       <div class="col gap6" style="margin-bottom:6px">
         <div class="row">${T(t("set.palette"), { scale: 1.5 })}<span class="spacer"></span>
           ${link("palette", T("<", { scale: 1.5 }), { dim: true, arg: "-1", label: t("set.prev", { label: t("set.palette").toLowerCase() }) })}
           <span class="paletteName">${T(cur ? cur.name : t("set.auto"), { scale: 1.5 })}</span>
           ${link("palette", T(">", { scale: 1.5 }), { dim: true, arg: "1", label: t("set.next", { label: t("set.palette").toLowerCase() }) })}</div>
         <div class="row gap4"><span class="spacer"></span>${swatches}</div>
-        ${languageRow()}
       </div>
       ${check(t("set.autoStart"), draft.autoStartNext, "draftToggle", "autoStartNext")}
       ${check(t("set.sounds"), draft.soundsOn, "draftToggle", "soundsOn")}
       ${check(t("set.popup"), draft.endPopup, "draftToggle", "endPopup")}
+      ${PHONE ? "" : check(t("set.login"), draft.login, "draftToggle", "login")}
       <div class="row" style="padding:6px 0"><span class="spacer"></span>${primary("apply", T(t("set.apply"), { scale: 1.5 }), { disabled: !changed })}</div>
-      ${PHONE ? "" : check(t("set.login"), loginOn, "login")}
       ${showDev || S.settings.devMode || info.isDev ? check(t("set.dev"), S.settings.devMode, "devMode") : ""}
       ${S.settings.devMode ? `<div class="wide">${T(t("set.devHint"), { scale: 1, width: 256, align: "leading", tone: "mid" })}</div>` : ""}
       <div class="row" style="padding-top:8px">
@@ -553,6 +559,14 @@
 
   function statsMode(showMonth) { statsMonth = showMonth; }
 
+  /** APPLY: the timer settings go to the engine, launch at login to the system. */
+  async function applyDraft() {
+    const { login, ...settings } = draft;
+    api.action("set", settings);
+    if (!PHONE && login !== loginOn) loginOn = await api.setLoginItem(login);
+    draft = null;
+  }
+
   // ---------- Sounds ----------
 
   const audio = {};
@@ -595,14 +609,13 @@
         break;
       }
       case "draftToggle": draft[arg] = !draft[arg]; break;
-      case "apply": api.action("set", { ...draft }); break;
+      case "apply": await applyDraft(); break;
       case "palette": {
         const ids = ["auto", ...D.palettes.map((p) => p.id)];
         const i = Math.max(0, ids.indexOf(S.settings.paletteID));
         api.action("set", { paletteID: ids[(i + +arg + ids.length) % ids.length] });
         break;
       }
-      case "login": loginOn = await api.setLoginItem(!loginOn); break;
       case "devMode": api.action("set", { devMode: !S.settings.devMode }); break;
       case "cyclePal": {
         const ids = S.pals.map((p) => p.id);
@@ -623,7 +636,7 @@
     if (e.key === "Escape") { if (view !== "drama") api.hide(); return; }
     if (view !== "popover" || !S || !S.settings.onboarded) return;
     if (e.key === " " && tab === "timer" && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); api.action("toggle"); }
-    if (e.key === "Enter" && tab === "setup" && hasChanges() && !(e.target instanceof HTMLButtonElement)) { api.action("set", { ...draft }); }
+    if (e.key === "Enter" && tab === "setup" && hasChanges() && !(e.target instanceof HTMLButtonElement)) applyDraft().then(render);
   });
 
   // ---------- Start ----------

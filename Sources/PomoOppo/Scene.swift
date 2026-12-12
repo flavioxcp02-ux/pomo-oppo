@@ -208,14 +208,13 @@ extension PixelBuffer {
 }
 
 /// The weekly bar chart (140 x 60).
-/// The month's calendar: a square per day, filled on the days the goal was met.
-/// Days with some focus are half-tone, past empty days are outlined, today is underlined.
+/// The month's calendar: a square per day, filled on the days with at least one pomodoro.
+/// Past days without one are outlined, later days are just their number, today is underlined.
 enum CalendarChart {
     static let cell = 16, cellH = 14, gap = 2
 
     /// `lead`: blank squares before the 1st (0 when the month starts on a Monday).
-    static func build(days: [(date: Date, record: DayRecord, isToday: Bool, isFuture: Bool)], lead: Int,
-                      goalSeconds: Double) -> PixelBuffer {
+    static func build(days: [(date: Date, record: DayRecord, isToday: Bool, isFuture: Bool)], lead: Int) -> PixelBuffer {
         let rows = (lead + days.count + 6) / 7
         let top = 11
         var b = PixelBuffer(width: 7 * cell + 6 * gap, height: top + rows * (cellH + gap))
@@ -225,21 +224,18 @@ enum CalendarChart {
         for (i, day) in days.enumerated() {
             let slot = lead + i
             let x = (slot % 7) * (cell + gap), y = top + (slot / 7) * (cellH + gap)
-            let met = goalSeconds > 0 && day.record.focusSeconds >= goalSeconds
-            let some = day.record.focusSeconds >= 60
+            let done = day.record.pomodoros >= 1
             var number: Tone = .mid
-            if day.isFuture {
-                number = .mid
-            } else if met {
+            if done {
                 b.fill(x, y, cell, cellH, .ink); number = .paper
-            } else if some {
-                b.fill(x, y, cell, cellH, .mid); number = .ink
+            } else if day.isFuture {
+                number = .mid
             } else {
                 b.fill(x, y, cell, 1, .mid); b.fill(x, y + cellH - 1, cell, 1, .mid)
                 b.fill(x, y, 1, cellH, .mid); b.fill(x + cell - 1, y, 1, cellH, .mid)
             }
             if day.isToday {
-                if !met { number = .ink }
+                if !done { number = .ink }
                 b.fill(x, y + cellH + 1, cell, 1, .ink)
             }
             let n = PixelFont.render("\(i + 1)")

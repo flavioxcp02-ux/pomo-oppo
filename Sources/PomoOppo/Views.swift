@@ -269,19 +269,26 @@ struct StatsTab: View {
         let m = engine.month(offset: monthOffset)
         let lead = (Calendar.current.component(.weekday, from: m.start) + 5) % 7
         let past = m.days.filter { !$0.isFuture }
+        let done = past.filter { $0.record.pomodoros >= 1 }.count
         let met = past.filter { engine.goalSeconds > 0 && $0.record.focusSeconds >= engine.goalSeconds }.count
         let total = past.reduce(0) { $0 + $1.record.focusSeconds }
         let pomos = past.reduce(0) { $0 + $1.record.pomodoros }
 
         nav(monthLabel(m.start), value: $monthOffset, prev: tr("stats.prevMonth"), next: tr("stats.nextMonth"))
-        PixelView(buffer: CalendarChart.build(days: m.days, lead: lead, goalSeconds: engine.goalSeconds), scale: 2)
-            .accessibilityLabel(tr("stats.calendar", ["n": met]))
-        PixelText(tr("stats.legend"), scale: 1, tone: .mid)
+        PixelView(buffer: CalendarChart.build(days: m.days, lead: lead), scale: 2)
+            .accessibilityLabel(tr("stats.calendar", ["n": done]))
+        PixelText(tr("stats.legend"), scale: 1, width: contentWidth, tone: .mid)
         VStack(spacing: 10) {
-            row(tr("stats.goals"), "\(met)/\(past.count)")
+            row(tr("stats.daysDone"), "\(done)/\(past.count)")
+            row(tr("stats.goals"), "\(met)")
             row(tr("stats.total"), formatMinutes(total))
             row(tr("stats.pomodoros"), "\(pomos)")
         }
+        VStack(spacing: 6) {
+            PixelText(tr("stats.quote"), scale: 1, width: contentWidth - 20, tone: .mid)
+            PixelText(tr("stats.quoteBy"), scale: 1, tone: .mid)
+        }
+        .padding(.top, 4)
     }
 
     private func row(_ l: String, _ r: String, dim: Bool = false) -> some View {
@@ -354,8 +361,10 @@ struct SettingsDraft: Equatable {
     var focusMinutes, shortBreakMinutes, longBreakMinutes, longBreakEvery: Int
     var dailyGoalMinutes, deadlineMinutes: Int
     var autoStartNext, soundsOn, endPopup: Bool
+    var launchAtLogin: Bool
 
     init(_ e: TimerEngine) {
+        launchAtLogin = SMAppService.mainApp.status == .enabled
         focusMinutes = e.focusMinutes; shortBreakMinutes = e.shortBreakMinutes
         longBreakMinutes = e.longBreakMinutes; longBreakEvery = e.longBreakEvery
         dailyGoalMinutes = e.dailyGoalMinutes; deadlineMinutes = e.deadlineMinutes
@@ -367,6 +376,11 @@ struct SettingsDraft: Equatable {
         e.longBreakMinutes = longBreakMinutes; e.longBreakEvery = longBreakEvery
         e.dailyGoalMinutes = dailyGoalMinutes; e.deadlineMinutes = deadlineMinutes
         e.autoStartNext = autoStartNext; e.soundsOn = soundsOn; e.endPopup = endPopup
+        if launchAtLogin != (SMAppService.mainApp.status == .enabled) {
+            do {
+                if launchAtLogin { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+            } catch {}
+        }
     }
 }
 
@@ -382,8 +396,8 @@ struct SetupTab: View {
         _draft = State(initialValue: d)
     }
 
-    private var hasChanges: Bool { draft != SettingsDraft(engine) }
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var applied = 0  // bumped on APPLY, so the draft is compared again
+    private var hasChanges: Bool { _ = applied; return draft != SettingsDraft(engine) }
     /// Developer mode is hidden in release builds: hold Option while opening SETUP to reveal it.
     @State private var showDevOption: Bool = {
         #if DEBUG
@@ -405,30 +419,27 @@ struct SetupTab: View {
             PixelStepper(tr("set.check"), value: $draft.deadlineMinutes, range: 0...(24 * 60 - 15), step: 15) {
                 String(format: "%02d:%02d", $0 / 60, $0 % 60)
             }
-            PaletteRow(paletteID: $engine.paletteID, lang: engine.lang)
             LanguageRow(language: $engine.language, lang: engine.lang)
+            PaletteRow(paletteID: $engine.paletteID, lang: engine.lang)
                 .padding(.bottom, 6)
             PixelCheckbox(label: tr("set.autoStart"), isOn: $draft.autoStartNext)
             PixelCheckbox(label: tr("set.sounds"), isOn: $draft.soundsOn)
             PixelCheckbox(label: tr("set.popup"), isOn: $draft.endPopup)
+            PixelCheckbox(label: tr("set.login"), isOn: $draft.launchAtLogin)
+                .disabled(!Notifier.isBundledApp)
             HStack {
                 Spacer()
-                Button { draft.apply(to: engine) } label: { PixelText(tr("set.apply"), scale: 1.5) }
+                Button {
+                    draft.apply(to: engine)
+                    draft = SettingsDraft(engine)  // what really happened (launch at login can be refused)
+                    applied += 1
+                } label: { PixelText(tr("set.apply"), scale: 1.5) }
                     .buttonStyle(PixelPrimaryStyle())
                     .disabled(!hasChanges)
                     .opacity(hasChanges ? 1 : 0.5)
                     .keyboardShortcut(.return, modifiers: [])
             }
             .padding(.vertical, 6)
-            PixelCheckbox(label: tr("set.login"), isOn: $launchAtLogin)
-                .disabled(!Notifier.isBundledApp)
-                .onChange(of: launchAtLogin) { on in
-                    do {
-                        if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-                    } catch {
-                        launchAtLogin = SMAppService.mainApp.status == .enabled
-                    }
-                }
             if showDevOption || engine.devMode {
                 PixelCheckbox(label: tr("set.dev"), isOn: $engine.devMode)
             }
