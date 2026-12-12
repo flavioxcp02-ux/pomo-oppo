@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import ImageIO
 import UniformTypeIdentifiers
@@ -185,3 +186,4 @@ enum PromoAssets {
         try? data?.write(to: dir.appendingPathComponent(name))
     }
 }
+#endif
