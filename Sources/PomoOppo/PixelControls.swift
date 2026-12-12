@@ -104,7 +104,7 @@ struct PixelStepper: View {
             Button(action: decrement) { PixelText("<", scale: 1.5) }
                 .buttonStyle(PixelLinkStyle(dimmed: true))
                 .accessibilityLabel(tr("set.decrease", ["label": label]))
-            PixelText(value, scale: 1.5).frame(width: 62)
+            PixelText(value, scale: 1.5).frame(width: 86)  // as wide as LANGUAGE and PALETTE, so the arrows line up
             Button(action: increment) { PixelText(">", scale: 1.5) }
                 .buttonStyle(PixelLinkStyle(dimmed: true))
                 .accessibilityLabel(tr("set.increase", ["label": label]))

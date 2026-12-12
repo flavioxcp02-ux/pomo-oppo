@@ -92,7 +92,7 @@
     await wait(700);
     document.querySelector('[data-act="statsMode"][data-arg="month"]').click();
     await wait(900);
-    check(text().includes("SE LLENA CON SOLO 1 POMODORO") && text().includes("ROBERT COLLIER") && text().includes("DATOS"), "STATS shows the month calendar, in Spanish", text().slice(0, 200));
+    check(text().toUpperCase().includes("AL COMPLETAR UN POMODORO EN EL D") && text().includes("ROBERT COLLIER") && text().includes("DATOS"), "STATS shows the month calendar, in Spanish", text().slice(0, 200));
     check(document.documentElement.scrollWidth <= window.innerWidth + 1, "the calendar fits the screen",
       `${document.documentElement.scrollWidth} > ${window.innerWidth}`);
     await shot("14-month-es");

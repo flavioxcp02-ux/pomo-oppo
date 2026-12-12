@@ -309,9 +309,11 @@ if let i = args.firstIndex(of: "--snapshot") {
                 ("setup-edited", AnyView(SetupTab(engine: engine) { $0.focusMinutes += 5 })),
                 ("popup", AnyView(SessionEndView(engine: engine))),
                 ("welcome", AnyView(WelcomeView(engine: engine))),
+                ("whole", AnyView(PopoverView(engine: engine))),  // with the tab bar
             ]
             for (vname, v) in views {
-                let r = ImageRenderer(content: ThemedRoot(engine: engine) { v.padding(.horizontal, 20).padding(.vertical, 16).frame(width: contentWidth + 40) })
+                let framed = vname == "whole" ? AnyView(v) : AnyView(v.padding(.horizontal, 20).padding(.vertical, 16).frame(width: contentWidth + 40))
+                let r = ImageRenderer(content: ThemedRoot(engine: engine) { framed })
                 r.scale = 2
                 if let cg = r.cgImage {
                     write(NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:]), "ui-\(tname)-\(vname).png")

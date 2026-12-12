@@ -109,6 +109,7 @@ struct PopoverView: View {
         VStack(spacing: 14) {
             HStack(spacing: 0) {
                 ForEach(Tab.allCases, id: \.self) { t in
+                    if t != Tab.allCases.first { Spacer(minLength: 8) }
                     Button {
                         tab = t
                         if t == .pals { engine.hasNewPal = false }
@@ -117,7 +118,6 @@ struct PopoverView: View {
                             PixelText(t.title + (t == .pals && engine.hasNewPal ? "*" : ""), scale: 1.5)
                             Rectangle().fill(tab == t ? theme.color(.ink) : .clear).frame(width: 20, height: 2)
                         }
-                        .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(PixelLinkStyle(dimmed: tab != t))
                 }
@@ -277,18 +277,21 @@ struct StatsTab: View {
         nav(monthLabel(m.start), value: $monthOffset, prev: tr("stats.prevMonth"), next: tr("stats.nextMonth"))
         PixelView(buffer: CalendarChart.build(days: m.days, lead: lead), scale: 2)
             .accessibilityLabel(tr("stats.calendar", ["n": done]))
-        PixelText(tr("stats.legend"), scale: 1, width: contentWidth, tone: .mid)
+        VStack(spacing: 12) {
+            PixelText(tr("stats.legend"), scale: 1, width: contentWidth, tone: .ink)
+            VStack(spacing: 5) {
+                PixelText(tr("stats.quote"), scale: 1, width: contentWidth - 20, tone: .mid)
+                PixelText(tr("stats.quoteBy"), scale: 1, tone: .mid)
+            }
+        }
+        .padding(.vertical, 2)
         VStack(spacing: 10) {
             row(tr("stats.daysDone"), "\(done)/\(past.count)")
             row(tr("stats.goals"), "\(met)")
             row(tr("stats.total"), formatMinutes(total))
             row(tr("stats.pomodoros"), "\(pomos)")
         }
-        VStack(spacing: 6) {
-            PixelText(tr("stats.quote"), scale: 1, width: contentWidth - 20, tone: .mid)
-            PixelText(tr("stats.quoteBy"), scale: 1, tone: .mid)
-        }
-        .padding(.top, 4)
+
     }
 
     private func row(_ l: String, _ r: String, dim: Bool = false) -> some View {

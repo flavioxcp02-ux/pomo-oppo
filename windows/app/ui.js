@@ -375,16 +375,18 @@
     return `
       ${statsNav(`${name} ${month.year}`, "month", monthOffset, t("stats.prevMonth"), t("stats.nextMonth"))}
       ${svg(calendarChart(month), 2, { label: t("stats.calendar", { n: done }) })}
-      ${T(t("stats.legend"), { scale: 1, width: 256, tone: "mid" })}
+      <div class="col gap6" style="padding:2px 0">
+        ${T(t("stats.legend"), { scale: 1, width: 256 })}
+        <div class="col gap5" style="margin-top:6px">
+          ${T(t("stats.quote"), { scale: 1, width: 236, tone: "mid" })}
+          ${T(t("stats.quoteBy"), { scale: 1, tone: "mid" })}
+        </div>
+      </div>
       <div class="col gap10">
         ${statsRow(t("stats.daysDone"), `${done}/${past.length}`)}
         ${statsRow(t("stats.goals"), `${met}`)}
         ${statsRow(t("stats.total"), formatMinutes(total))}
         ${statsRow(t("stats.pomodoros"), `${pomos}`)}
-      </div>
-      <div class="col gap6" style="padding-top:4px">
-        ${T(t("stats.quote"), { scale: 1, width: 236, tone: "mid" })}
-        ${T(t("stats.quoteBy"), { scale: 1, tone: "mid" })}
       </div>`;
   }
 
