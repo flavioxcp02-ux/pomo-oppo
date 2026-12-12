@@ -234,6 +234,12 @@ if let i = args.firstIndex(of: "--promo-stills"), args.count > i + 1 {
     exit(0)
 }
 #if DEBUG
+if let i = args.firstIndex(of: "--music"), args.count > i + 2 {  // --music <out.f32> <seconds>: the promo chiptune bed, 44.1 kHz mono float
+    Promo.hype = true
+    let loop = Promo.chiptuneLoop(from: 0, to: Double(args[i + 2]) ?? 30)
+    try? loop.withUnsafeBufferPointer { Data(buffer: $0) }.write(to: URL(fileURLWithPath: args[i + 1]))
+    exit(0)
+}
 if let i = args.firstIndex(of: "--demo"), args.count > i + 1 {
     MainActor.assumeIsolated { DemoShots.run(URL(fileURLWithPath: args[i + 1])) }
     exit(0)
