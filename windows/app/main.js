@@ -234,9 +234,9 @@ ipcMain.on("resize", (e, height) => {
 });
 ipcMain.on("hide", (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.hide(); });
 ipcMain.on("open", (_e, which) => { if (LINKS[which]) shell.openExternal(LINKS[which]); });
-// SHARE: Windows has no share menu for desktop apps, so the message and the link go to the clipboard.
+// SHARE: copies the website's link.
 const SHARE_URL = "https://flavioxcp02-ux.github.io/pomo-oppo/?ref=app-share";
-ipcMain.handle("share", (_e, text) => { clipboard.writeText(`${String(text)} ${SHARE_URL}`); return true; });
+ipcMain.handle("share", () => { clipboard.writeText(SHARE_URL); return true; });
 ipcMain.handle("login-item", () => app.getLoginItemSettings().openAtLogin);
 ipcMain.handle("set-login-item", (_e, on) => {
   app.setLoginItemSettings({ openAtLogin: !!on });

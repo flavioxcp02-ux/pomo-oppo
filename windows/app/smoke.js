@@ -132,7 +132,7 @@ exports.run = async ({ dir, engine, popover, getEnd, getDrama, tray, trayImage, 
     await shot(popover, "16-share-copied");
     s = await js(popover, "window.__smoke.summary()");
     const copied = String(await clipboard.readText());
-    check(copied.includes("Pomo Oppo") && copied.includes("pomo-oppo/?ref=app-share"), "SHARE copies the message and the link", copied);
+    check(copied === "https://flavioxcp02-ux.github.io/pomo-oppo/?ref=app-share", "SHARE copies just the link", copied);
     check(s.text.includes("LINK COPIED!"), "and says LINK COPIED!", s.text.slice(0, 300));
 
     // Saved data survives.

@@ -151,7 +151,7 @@ if args.contains("--selftest") {
     check(e.animal == .opossum && e.unlocked == [.opossum], "turning it off restores real progress")
 
     print("Languages")
-    let notPixel = ["n.", "tray.", "set.supportHelp", "set.shareHelp", "set.shareText", "sig.write", "set.decrease", "set.increase", "set.prev", "set.next",
+    let notPixel = ["n.", "tray.", "set.supportHelp", "set.shareHelp", "sig.write", "set.decrease", "set.increase", "set.prev", "set.next",
                     "timer.remaining", "art", "pal.label", "pal.locked", "stats.prev", "stats.next", "stats.chart", "stats.calendar"]
     var missing: Set<Character> = []
     for (key, row) in L10n.table {

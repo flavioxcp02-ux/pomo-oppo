@@ -14,15 +14,10 @@ enum Links {
     /// The website, tagged so the visit counter can tell visits that came from a share.
     static let shareURL = URL(string: "https://flavioxcp02-ux.github.io/pomo-oppo/?ref=app-share")!
 
-    /// SHARE: the share menu (Messages, Mail, AirDrop...) next to the mouse, and the text and link copied.
-    static func share(text: String) {
-        let message = "\(text) \(shareURL.absoluteString)"
+    /// SHARE: copies the website's link.
+    static func copyShareLink() {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(message, forType: .string)
-        guard let window = NSApp.keyWindow, let view = window.contentView else { return }
-        let p = view.convert(window.mouseLocationOutsideOfEventStream, from: nil)
-        NSSharingServicePicker(items: [text, shareURL])
-            .show(relativeTo: NSRect(x: p.x, y: p.y, width: 1, height: 1), of: view, preferredEdge: .minY)
+        NSPasteboard.general.setString(shareURL.absoluteString, forType: .string)
     }
 
     static var appVersion: String? { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String }

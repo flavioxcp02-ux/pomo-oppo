@@ -454,13 +454,16 @@
       <div class="row" style="padding:6px 0"><span class="spacer"></span>${primary("apply", T(t("set.apply"), { scale: 1.5 }), { disabled: !changed })}</div>
       ${showDev || S.settings.devMode || info.isDev ? check(t("set.dev"), S.settings.devMode, "devMode") : ""}
       ${S.settings.devMode ? `<div class="wide">${T(t("set.devHint"), { scale: 1, width: 256, align: "leading", tone: "mid" })}</div>` : ""}
-      <div class="row" style="padding-top:4px">
-        <span title="${esc(t("set.shareHelp"))}">${link("share", T(shareCopied ? t("set.copied") : t("set.share") + " >", { scale: 1.5 }))}</span>
+      <div class="col gap10" style="padding-top:8px">
+      <div class="row">
+        <span title="${esc(t("set.shareHelp"))}">${link("share", T(shareCopied ? t("set.copied") : t("set.share"), { scale: 1.5 }), { dim: true })}</span>
+        <span class="spacer"></span>
       </div>
-      <div class="row" style="padding-top:8px">
+      <div class="row">
         <span title="${esc(t("set.supportHelp"))}">${link("open", T(t("set.support"), { scale: 1.5 }), { dim: true, arg: "support" })}</span>
         <span class="spacer"></span>
         ${PHONE ? "" : link("quit", T(t("set.quit"), { scale: 1.5 }), { dim: true })}
+      </div>
       </div>
       <div class="col gap4" style="padding-top:10px">
         ${T(t("sig.line", { version: `V${info.version}`, author: "FLAVIO CASTILLO" }), { scale: 1, tone: "mid" })}
@@ -633,7 +636,7 @@
       case "dismissEndPopup": api.action("dismissEndPopup", arg === "true"); break;
       case "open": api.open(arg); break;
       case "share":
-        if (await api.share(t("set.shareText"))) {  // copied (Windows); Android opens its share sheet instead
+        if (await api.share()) {  // the link is copied
           shareCopied = true;
           setTimeout(() => { shareCopied = false; render(); }, 2000);
         }

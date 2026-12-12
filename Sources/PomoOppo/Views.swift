@@ -450,17 +450,17 @@ struct SetupTab: View {
             if engine.devMode {
                 PixelText(tr("set.devHint"), scale: 1, width: contentWidth, align: .leading, tone: .mid)
             }
+            VStack(spacing: 12) {  // SHARE and SUPPORT / QUIT, as one block
             HStack {
                 Button {
-                    Links.share(text: tr("set.shareText"))
+                    Links.copyShareLink()
                     shareCopied = true
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2) { shareCopied = false }
-                } label: { PixelText(shareCopied ? tr("set.copied") : tr("set.share") + " >", scale: 1.5) }
-                    .buttonStyle(PixelLinkStyle())
+                } label: { PixelText(shareCopied ? tr("set.copied") : tr("set.share"), scale: 1.5) }
+                    .buttonStyle(PixelLinkStyle(dimmed: true))
                     .help(tr("set.shareHelp"))
                 Spacer()
             }
-            .padding(.top, 4)
             HStack {
                 if Links.supportURL != nil {
                     Button { Links.open(Links.supportURL) } label: { PixelText(tr("set.support"), scale: 1.5) }
@@ -473,6 +473,7 @@ struct SetupTab: View {
                     NSApp.terminate(nil)
                 } label: { PixelText(tr("set.quit"), scale: 1.5) }
                     .buttonStyle(PixelLinkStyle(dimmed: true))
+            }
             }
             .padding(.top, 8)
             SignatureView(lang: engine.lang)

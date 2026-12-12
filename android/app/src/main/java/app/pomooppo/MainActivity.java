@@ -208,19 +208,17 @@ public class MainActivity extends Activity {
             return (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         }
 
-        /** SHARE: Android's own share sheet (WhatsApp, Instagram, copy...), with the message and the link. */
+        /** SHARE: copies the website's link. */
         @JavascriptInterface
-        public void share(String text) {
-            Intent send = new Intent(Intent.ACTION_SEND)
-                    .setType("text/plain")
-                    .putExtra(Intent.EXTRA_TEXT, text + " https://flavioxcp02-ux.github.io/pomo-oppo/?ref=app-share");
-            runOnUiThread(() -> {
-                try {
-                    startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                } catch (Exception e) {
-                    Log.w(TAG, "no app to share with");
-                }
-            });
+        public boolean copyLink() {
+            try {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("Pomo Oppo", "https://flavioxcp02-ux.github.io/pomo-oppo/?ref=app-share"));
+                return true;
+            } catch (Exception e) {
+                Log.w(TAG, "could not copy the link");
+                return false;
+            }
         }
 
         @JavascriptInterface

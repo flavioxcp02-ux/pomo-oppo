@@ -108,7 +108,7 @@
     await wait(600);
     check(!!document.querySelector('[data-act="share"]') && text().includes("SHARE POMO OPPO"), "SETUP has SHARE POMO OPPO",
       text().slice(0, 300));
-    check(typeof N.share === "function", "and Android's share sheet is wired up");
+    check(N.copyLink() === true, "and it copies the link");
     document.querySelector('[data-act="tab"][data-arg="timer"]').click();
     await wait(400);
 
