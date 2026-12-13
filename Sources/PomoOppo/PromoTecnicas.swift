@@ -36,16 +36,56 @@ extension Promo {
         }
     }
 
+    /// Active recall: a closed book, and a page that fills with notes from memory.
+    static func recallPicture(on c: inout PixelBuffer, local: Double) {
+        let pop = local < 0.12 ? 4 : 0
+        // The closed book.
+        let bx = 14, by = 118 - pop, bw = 40, bh = 48
+        c.fill(bx, by, bw, bh, .ink)
+        c.fill(bx + 2, by + 2, bw - 4, bh - 4, .mid)
+        c.fill(bx + 6, by + 2, 2, bh - 4, .ink)          // spine line
+        c.fill(bx + 14, by + 12, 18, 3, .paper)          // title
+        c.fill(bx + 14, by + 18, 12, 2, .paper)
+        c.fill(bx + 4, by + bh, bw - 2, 2, .mid)         // pages under the cover
+        // The page being written, line by line.
+        let px = 66, py = 104 - pop, pw = 54, ph = 66
+        c.fill(px, py, pw, ph, .ink)
+        c.fill(px + 2, py + 2, pw - 4, ph - 4, .paper)
+        let lines = [40, 32, 44, 26, 38, 30, 20]
+        let shown = min(lines.count, Int(local * 2.2) + 1)
+        for i in 0..<shown {
+            let full = i < shown - 1, w = full ? lines[i] : Int(Double(lines[i]) * min(1, (local * 2.2).truncatingRemainder(dividingBy: 1) + 0.2))
+            c.fill(px + 6, py + 8 + i * 8, w, 3, .mid)
+        }
+        // The pencil, at the end of the line being written.
+        let i = shown - 1, tipX = px + 6 + min(lines[i], Int(Double(lines[i]) * min(1, (local * 2.2).truncatingRemainder(dividingBy: 1) + 0.2)))
+        let tipY = py + 8 + i * 8
+        for k in 0..<12 { c.fill(tipX + k, tipY - k - 2, 3, 3, .ink) }
+        c.fill(tipX, tipY - 1, 2, 2, .ink)
+    }
+
+    /// Feynman: a speech bubble, explaining it simply to a pal.
+    static func speechBubble(on c: inout PixelBuffer, local: Double) {
+        let w = 46, h = 22, x = 44, y = 76
+        c.fill(x, y, w, h, .ink)
+        c.fill(x + 2, y + 2, w - 4, h - 4, .paper)
+        for k in 0..<6 { c.fill(x + 4 + k, y + h + k - 1, 6 - k, 2, .ink) }   // the tail, down to the speaker
+        let dots = Int(local * 3) % 4                                           // "..." while explaining
+        for d in 0..<dots { c.fill(x + 12 + d * 8, y + 9, 4, 4, .mid) }
+    }
+
     static func techShot(_ tech: Tech, _ start: Double, _ end: Double) -> Shot {
         Shot(start: start, end: end, flash: 0.06) { local, t, c in
             switch tech.visual {
-            case .reading: scene(.focus, .opossum, t, dark: tecDark, on: &c)
+            case .reading: recallPicture(on: &c, local: local)
             case .calendar:
                 scene(.focus, .opossum, t, dark: tecDark, on: &c)
                 week(filled: min(7, Int(local * 2.4) + 1), y: 80, on: &c)
             case .phone:
                 if local < 2.6 { quietPhone(on: &c, local: local) } else { scene(.focus, .opossum, t, dark: tecDark, on: &c) }
-            case .explain: scene(.idle, local < 2.2 ? .opossum : .raccoon, t, dark: tecDark, on: &c)
+            case .explain:
+                scene(.idle, local < 2.2 ? .opossum : .raccoon, t, dark: tecDark, on: &c)
+                speechBubble(on: &c, local: local)
             }
         }
     }
