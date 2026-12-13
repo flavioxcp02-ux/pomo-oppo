@@ -4,6 +4,7 @@ build/
 .DS_Store
 versions/
 promo/
+Pubicidad/
 
 # Windows app
 windows/node_modules/

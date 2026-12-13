@@ -75,6 +75,8 @@ p { margin: 0 auto 16px; max-width: 62ch; }
 .btn.big { padding: 20px 34px; }
 .cta { margin-top: 36px; }
 .cta .sub { margin-top: 14px; }
+.cta .play { margin-top: 10px; }
+.cta .play a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Cards */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; margin-top: 28px; }

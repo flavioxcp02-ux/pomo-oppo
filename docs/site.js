@@ -14,6 +14,9 @@
       "demo.note": "Tocá EMPEZAR y Oppo se pone a trabajar con vos.",
       "hero.cta": "DESCARGAR GRATIS PARA",
       "hero.meta": "Gratis · macOS 13+ · Windows 10 y 11 · Android 11+ · En español, inglés y portugués",
+      "play.ask": "¿Querés Pomo Oppo en Google Play? Avisame y sé de los primeros en probarla →",
+      "play.subject": "Quiero Pomo Oppo en Google Play",
+      "play.body": "¡Hola! Quiero Pomo Oppo en Google Play y me ofrezco para probarla antes.\n\nMi Gmail (el de mi Play Store): \nUso: Mac / Windows / Android / todavía no la probé\nLo que más me gusta o lo que cambiaría: \n",
       "how.title": "CÓMO FUNCIONA",
       "how.1.t": "TRABAJA A TU LADO",
       "how.1.p": "Iniciá un pomodoro y Oppo se pone a teclear en su compu retro. Vos, concentrate.",
@@ -61,6 +64,9 @@
       "demo.note": "Press START and Oppo gets to work with you.",
       "hero.cta": "DOWNLOAD FREE FOR",
       "hero.meta": "Free · macOS 13+ · Windows 10 & 11 · Android 11+ · In English, Spanish and Portuguese",
+      "play.ask": "Want Pomo Oppo on Google Play? Let me know and be one of the first testers →",
+      "play.subject": "I want Pomo Oppo on Google Play",
+      "play.body": "Hi! I want Pomo Oppo on Google Play and I'd like to test it early.\n\nMy Gmail (the one on my Play Store): \nI use: Mac / Windows / Android / haven't tried it yet\nWhat I like most or would change: \n",
       "how.title": "HOW IT WORKS",
       "how.1.t": "WORKS NEXT TO YOU",
       "how.1.p": "Start a pomodoro and Oppo starts typing at its retro computer. You just focus.",
@@ -108,6 +114,9 @@
       "demo.note": "Toque em INICIAR e o Oppo começa a trabalhar com você.",
       "hero.cta": "BAIXAR GRÁTIS PARA",
       "hero.meta": "Grátis · macOS 13+ · Windows 10 e 11 · Android 11+ · Em português, inglês e espanhol",
+      "play.ask": "Quer o Pomo Oppo no Google Play? Me avise e seja um dos primeiros a testar →",
+      "play.subject": "Quero o Pomo Oppo no Google Play",
+      "play.body": "Oi! Quero o Pomo Oppo no Google Play e topo testar antes.\n\nMeu Gmail (o da minha Play Store): \nUso: Mac / Windows / Android / ainda não testei\nO que mais gosto ou o que mudaria: \n",
       "how.title": "COMO FUNCIONA",
       "how.1.t": "TRABALHA DO SEU LADO",
       "how.1.p": "Inicie um pomodoro e o Oppo começa a digitar no computador retrô dele. Você só precisa focar.",
@@ -445,6 +454,8 @@
   function applyLang() {
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-t]").forEach((el) => { el.innerHTML = t(el.dataset.t); });
+    const play = document.getElementById("play-ask");
+    if (play) play.href = "mailto:flavioxcp02@gmail.com?subject=" + encodeURIComponent(t("play.subject")) + "&body=" + encodeURIComponent(t("play.body"));
     document.querySelector("#lang .px").dataset.px = NEXT_LANG[lang].toUpperCase();
     document.getElementById("swatches").setAttribute("aria-label", t("palettes"));
     renderAllPx();
