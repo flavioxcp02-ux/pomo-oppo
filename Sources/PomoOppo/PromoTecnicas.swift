@@ -57,9 +57,9 @@ extension Promo {
             },
             techShot(a, 3, 7.5),
             techShot(b, 7.5, 12),
-            Shot(start: 12, end: 14.5, flash: 0.06) { _, t, c in scene(.focus, .opossum, t, dark: tecDark, on: &c) },
-            Shot(start: 14.5, end: 16.5, flash: 0.06) { _, t, c in scene(.rest, .opossum, t, dark: tecDark, on: &c) },
-            Shot(start: 16.5, end: 20.5, flash: 0.08) { local, t, c in
+            Shot(start: 12, end: 17, flash: 0.06) { _, t, c in scene(.focus, .opossum, t, dark: tecDark, on: &c) },
+            Shot(start: 17, end: 20, flash: 0.06) { _, t, c in scene(.rest, .opossum, t, dark: tecDark, on: &c) },
+            Shot(start: 20, end: 24, flash: 0.08) { local, t, c in
                 scene(.celebrate, .opossum, t, dark: tecDark, on: &c)
                 let logo = Sprites.silhouette.scaled(2)
                 c.draw(logo, at: (W - logo.width) / 2, 18 - (local < 0.12 ? 4 : 0))
@@ -77,30 +77,16 @@ extension Promo {
             case ..<3: return [head("Mejores técnicas de estudio para concentrarse", 0, y: 170, size: 96), sub(hookSub, 0.5)]
             case ..<7.5: return [head(numbered(1, a), 3, y: 200, size: 96), sub(a.how, 3.4)]
             case ..<12: return [head(numbered(2, b), 7.5, y: 200, size: 96), sub(b.how, 7.9)]
-            case ..<14.5: return [head("3. Pomodoro con Oppo", 12, y: 200, size: 96), sub("25 minutos de foco y una zarigüeya estudia con vos", 12.3),
-                                  plumClock(max(0, 25 * 60 * (1 - (t - 12) / 2.5)))]
-            case ..<16.5: return [head("5 de descanso", 14.5, y: 220, size: 100), sub("Oppo duerme la siesta. Vos también", 14.8)]
-            default: return plumEnd(t, from: 16.5, ask: ask, answer: answer)
+            case ..<17: return [head("3. Pomodoro con Oppo", 12, y: 200, size: 96), sub("25 minutos de foco y una zarigüeya estudia con vos", 12.3),
+                                  plumClock(max(0, 25 * 60 * (1 - (t - 12) / 5)))]
+            case ..<20: return [head("5 de descanso", 17, y: 220, size: 100), sub("Oppo duerme la siesta. Vos también", 17.3)]
+            default: return plumEnd(t, from: 20, ask: ask, answer: answer)
             }
         }
     }
 
-    static let tecCues: [(Double, Sfx)] = [(0, .start), (3, .click), (7.5, .click), (12, .start), (14.5, .breakOver), (16.5, .goal)]
+    static let tecCues: [(Double, Sfx)] = [(0, .start), (3, .click), (7.5, .click), (12, .start), (17, .breakOver), (20, .goal)]
 
-
-    /// Slows a whole cut down by `f` (more time to read every line): shots, labels, sound cues and music all stretch.
-    /// Pop-ins and camera flashes keep their real speed.
-    static func stretch(_ f: Double) {
-        shots = shots.map { s in
-            let draw = s.draw, theme = s.theme
-            return Shot(start: s.start * f, end: s.end * f, theme: { theme($0 / f) }, flash: s.flash,
-                        shakeFrom: s.shakeFrom.map { $0 * f }) { local, t, c in draw(local / f, t / f, &c) }
-        }
-        cues = cues.map { ($0.0 * f, $0.1) }
-        if let l = labels { labels = { t in l(t / f).map { var x = $0; x.start *= f; return x } } }
-        if let p = pictures { pictures = { t in p(t / f).map { var x = $0; x.start *= f; return x } } }
-        duration *= f; musicFrom *= f
-    }
 
     static func selectTecnicas(_ name: String) -> Bool {
         let theme: (String) -> Theme = { id in Theme.all.first { $0.id == id } ?? .light }
@@ -112,10 +98,9 @@ extension Promo {
         case "tecnicas-4": v = (spaced, feynman, .light, "guardalo para tu próximo examen", "¿Cuál vas a probar primero?", "Comentá 1, 2 o 3")
         default: return false
         }
-        shots = tecShots(v.0, v.1); cues = tecCues; duration = 20.5
+        shots = tecShots(v.0, v.1); cues = tecCues; duration = 24
         labels = tecLabels(v.0, v.1, hookSub: v.3, ask: v.4, answer: v.5)
         baseTheme = v.2; musicFrom = 0; hype = true
-        stretch(1.35)
         return true
     }
 }
