@@ -1,7 +1,8 @@
 // `Pomo Oppo.exe --smoke-test=<dir>`: drives the real app end to end, saves a screenshot of every screen
 // and writes report.json. Used by the Windows build on GitHub Actions to prove the app actually works.
 "use strict";
-const { app, nativeImage, clipboard } = require("electron");
+const { app, nativeImage, clipboard, screen } = require("electron");
+const { execFile } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
@@ -15,6 +16,22 @@ exports.run = async ({ dir, engine, popover, getEnd, getDrama, tray, trayImage, 
     const img = await win.webContents.capturePage();
     fs.writeFileSync(path.join(dir, name + ".png"), img.toPNG());
     return img.getSize();
+  };
+  /** Moves the real mouse pointer to an element of a window and clicks it, like a person would (on Windows, through the system). */
+  const realClick = async (win, selector) => {
+    const r = await js(win, `(() => { const b = document.querySelector(${JSON.stringify(selector)}); if (!b) return null;
+      const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+    if (!r) return false;
+    if (process.platform !== "win32") {  // elsewhere (a local run on a Mac): a click sent to the page
+      for (const type of ["mouseDown", "mouseUp"]) win.webContents.sendInputEvent({ type, x: Math.round(r.x), y: Math.round(r.y), button: "left", clickCount: 1 });
+      return true;
+    }
+    const c = win.getContentBounds();
+    const f = screen.getDisplayMatching(c).scaleFactor;
+    const x = Math.round((c.x + r.x) * f), y = Math.round((c.y + r.y) * f);
+    const ps = `Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(int f, int x, int y, int d, int e);'; [W.U]::SetProcessDPIAware() | Out-Null; [W.U]::SetCursorPos(${x}, ${y}) | Out-Null; Start-Sleep -Milliseconds 150; [W.U]::mouse_event(2, 0, 0, 0, 0); Start-Sleep -Milliseconds 60; [W.U]::mouse_event(4, 0, 0, 0, 0)`;
+    await new Promise((res) => execFile("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], () => res()));
+    return true;
   };
   const loaded = (win) => (win.webContents.isLoading() ? new Promise((r) => win.webContents.once("did-finish-load", r)) : Promise.resolve());
 
@@ -75,9 +92,32 @@ exports.run = async ({ dir, engine, popover, getEnd, getDrama, tray, trayImage, 
     check(engine.today.pomodoros === 1, "the pomodoro is counted", engine.today.pomodoros);
     check(engine.phase === "shortBreak", "next comes a short break", engine.phase);
     if (end) { await shot(end, "07-end-popup"); s = await js(end, "window.__smoke.summary()"); check(s.text.includes("POMODORO DONE"), "the pop-up says POMODORO DONE", s.text); }
-    engine.dismissEndPopup(false);
-    await wait(300);
+    // A real mouse click (through Windows itself, like a person), not a call into the engine.
+    if (end) {
+      check(await realClick(end, "button.primary"), "clicking START BREAK with the mouse lands on the button");
+      await wait(800);
+      check(engine.runState === "running" && engine.phase === "shortBreak", "START BREAK starts the break", `${engine.runState} ${engine.phase}`);
+      check(!end.isVisible(), "START BREAK closes the pop-up");
+    }
+    // The break ends: the pop-up now offers START FOCUS (A TRABAJAR).
+    engine.completePhase(true);
+    await wait(1500);
+    check(end && end.isVisible(), "the 'break over' pop-up appears");
+    if (end) {
+      await shot(end, "07b-break-over-popup");
+      check(await realClick(end, "button.primary"), "clicking START FOCUS with the mouse lands on the button");
+      await wait(800);
+      check(engine.runState === "running" && engine.phase === "focus", "START FOCUS starts a pomodoro", `${engine.runState} ${engine.phase}`);
+      check(!end.isVisible(), "START FOCUS closes the pop-up");
+    }
+    engine.skip();  // to a break without counting a pomodoro, then end it: the pop-up again, this time for LATER
+    engine.completePhase(true);
+    await wait(1500);
+    if (end) check(await realClick(end, "button.link"), "clicking LATER with the mouse lands on the button");
+    await wait(800);
+    if (engine.justFinished) engine.dismissEndPopup(false);
     check(!end || !end.isVisible(), "LATER closes the pop-up");
+    check(engine.runState === "idle", "LATER doesn't start anything", engine.runState);
 
     // The drama.
     engine.previewDrama();

@@ -6,8 +6,9 @@ body { font: 12px system-ui, sans-serif; }
 #root { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px 20px; }
 #root.end { padding: 16px; gap: 10px; }
 #root.drama { padding: 34px 20px 20px; gap: 16px; }
-/* Frameless windows: drag them from anywhere that isn't a control. */
-#root.end, #root.drama { -webkit-app-region: drag; }
+/* Frameless windows: drag them by the picture only. On Windows a drag area around the buttons can swallow
+   their clicks (its no-drag holes go stale after the window resizes, and shift at 125%/150% scaling). */
+#root.end > canvas.scene, #root.drama > canvas.scene { -webkit-app-region: drag; }
 button, .noDrag { -webkit-app-region: no-drag; }
 
 svg.px { display: block; flex: none; }
