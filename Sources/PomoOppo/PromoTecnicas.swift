@@ -11,25 +11,28 @@ extension Promo {
 
     static let recall = Tech(name: "Recuerdo activo", how: "Cerrá el libro y escribí todo lo que te acordás", visual: .reading)
     static let spaced = Tech(name: "Repetición espaciada", how: "Repasá al otro día, a los 3 días y a la semana", visual: .calendar)
-    static let phoneAway = Tech(name: "Celular en otra habitación", how: "Aunque esté apagado, tenerlo cerca te distrae", visual: .phone)
+    static let doNotDisturb = Tech(name: "Modo No molestar", how: "Silenciá las notificaciones: cada aviso te saca del foco", visual: .phone)
     static let feynman = Tech(name: "Técnica Feynman", how: "Explicalo simple, como a alguien de 10 años", visual: .explain)
 
     static var tecDark: Bool { baseTheme.isDark }
 
-    /// A little pixel phone, crossed out.
-    static func noPhone(on c: inout PixelBuffer, pop: Bool) {
-        let w = 30, h = 52, x = (W - w) / 2, y = 108 - (pop ? 4 : 0)
+    /// A little pixel phone: notifications pile up, then they go quiet (a moon, "do not disturb").
+    static func quietPhone(on c: inout PixelBuffer, local: Double) {
+        let w = 30, h = 52, x = (W - w) / 2, y = 108 - (local < 0.12 ? 4 : 0)
         c.fill(x, y, w, h, .ink)
         c.fill(x + 2, y + 5, w - 4, h - 11, .paper)
         c.fill(x + 11, y + 2, 8, 1, .paper)            // speaker
         c.fill(x + 13, y + h - 4, 4, 2, .paper)        // button
-        c.fill(x + 6, y + 10, 18, 3, .mid)             // notifications
-        c.fill(x + 6, y + 16, 14, 3, .mid)
-        c.fill(x + 6, y + 22, 16, 3, .mid)
-        for i in 0..<44 {                               // the cross, thick, in the mid tone
-            let a = x - 6 + i, b = y + 4 + i
-            c.fill(a, b, 4, 4, .mid)
-            c.fill(x + w + 2 - i, b, 4, 4, .mid)
+        if local < 1.2 {                                // notifications popping in, one after another
+            for (i, len) in [18, 14, 16, 12].enumerated() where local > Double(i) * 0.25 {
+                c.fill(x + 6, y + 9 + i * 6, len, 3, .mid)
+            }
+        } else {                                        // silenced: a crescent moon in the middle
+            let cx = x + w / 2, cy = y + 22
+            for dy in -9...9 { for dx in -9...9 where dx * dx + dy * dy <= 81 {
+                let ox = dx - 5, oy = dy + 3
+                if ox * ox + oy * oy > 56 { c.fill(cx + dx, cy + dy, 1, 1, .mid) }
+            } }
         }
     }
 
@@ -41,7 +44,7 @@ extension Promo {
                 scene(.focus, .opossum, t, dark: tecDark, on: &c)
                 week(filled: min(7, Int(local * 2.4) + 1), y: 80, on: &c)
             case .phone:
-                if local < 2.2 { noPhone(on: &c, pop: local < 0.12) } else { scene(.focus, .opossum, t, dark: tecDark, on: &c) }
+                if local < 2.6 { quietPhone(on: &c, local: local) } else { scene(.focus, .opossum, t, dark: tecDark, on: &c) }
             case .explain: scene(.idle, local < 2.2 ? .opossum : .raccoon, t, dark: tecDark, on: &c)
             }
         }
@@ -89,8 +92,8 @@ extension Promo {
         let v: (Tech, Tech, Theme, String, String, String)
         switch name {
         case "tecnicas-1": v = (recall, spaced, plum, "la #3 es mi favorita", "¿Cuál vas a probar primero?", "Comentá 1, 2 o 3")
-        case "tecnicas-2": v = (phoneAway, recall, theme("matcha"), "guardalo para tu próximo examen", "¿Cuál usás vos?", "Comentá 1, 2 o 3")
-        case "tecnicas-3": v = (feynman, phoneAway, theme("ocean"), "la #3 es mi favorita", "¿Qué técnica me faltó?", "Te leo en los comentarios")
+        case "tecnicas-2": v = (doNotDisturb, recall, theme("matcha"), "guardalo para tu próximo examen", "¿Cuál usás vos?", "Comentá 1, 2 o 3")
+        case "tecnicas-3": v = (feynman, doNotDisturb, theme("ocean"), "la #3 es mi favorita", "¿Qué técnica me faltó?", "Te leo en los comentarios")
         case "tecnicas-4": v = (spaced, feynman, .light, "guardalo para tu próximo examen", "¿Cuál vas a probar primero?", "Comentá 1, 2 o 3")
         default: return false
         }
