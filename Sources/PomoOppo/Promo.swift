@@ -16,6 +16,8 @@ enum Promo {
 
     /// Faster music with a kick drum, for the punchier cuts.
     static var hype = false
+    /// The palette of every shot that doesn't pick its own (the PLUM ads use a dark one).
+    static var baseTheme: Theme = .light
 
     static func select(_ name: String) {
         hype = false
@@ -23,6 +25,8 @@ enum Promo {
         pictures = nil
         voiceOver = nil
         noMusic = false
+        baseTheme = .light
+        if selectPlum(name) { return }
         if selectAd(name) { return }
         if selectWeek(name) { return }
         switch name {
@@ -47,7 +51,7 @@ enum Promo {
     struct Shot {
         let start: Double
         let end: Double
-        var theme: (Double) -> Theme = { _ in .light }
+        var theme: (Double) -> Theme = { _ in Promo.baseTheme }
         /// Seconds of inverted colors at the start of the shot (a camera flash).
         var flash = 0.0
         /// Shakes the whole frame (from this many seconds into the shot).
