@@ -27,6 +27,7 @@ enum Promo {
         noMusic = false
         baseTheme = .light
         if selectPlum(name) { return }
+        if selectTecnicas(name) { return }
         if selectAd(name) { return }
         if selectWeek(name) { return }
         switch name {
