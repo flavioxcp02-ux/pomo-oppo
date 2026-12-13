@@ -301,8 +301,42 @@ extension Promo {
     static let vozCues: [(Double, Sfx)] = [(0, .start), (3.4, .click), (7.8, .click), (11.7, .complete), (15.4, .click), (17.0, .click),
                                             (19.7, .goal), (22.4, .unlock), (24.9, .click), (27.4, .cycle)]
 
+    // MARK: "Explica" (16.5 s): follows the user's own intro clip. What Pomo Oppo is, why to get it, where.
+
+    static let explicaShots: [Shot] = [
+        Shot(start: 0, end: 2.6, flash: 0.12) { local, t, c in
+            closeUp(.idle, .opossum, t, scale: local < 0.12 ? 3 : 4, centerX: 30, on: &c)
+        },
+        Shot(start: 2.6, end: 5.4, flash: 0.06) { _, t, c in scene(.focus, .opossum, t, on: &c) },
+        blank(5.4, 8.0),
+        blank(8.0, 10.6),
+        blank(10.6, 12.8),
+        endShot(12.8, 16.5),
+    ]
+    static func explicaLabels(_ t: Double) -> [L] {
+        switch t {
+        case ..<2.6: return [head("Pomo Oppo", 0.1, y: 230, size: 124), sub("un pomodoro con una zarigüeya pixel art", 0.4)]
+        case ..<5.4: return [head("Estudiás 25 minutos", 2.6, y: 230, size: 100), sub("y Oppo estudia con vos", 2.9),
+                             clockLabel(max(0, 25 * 60 * (1 - (t - 2.6) / 2.8)))]
+        case ..<8.0: return [head("Te avisa cuando termina", 5.4, y: 220, size: 96)]
+        case ..<10.6: return [head("Ves tu progreso cada día", 8.0, y: 170, size: 92)]
+        case ..<12.8: return [head("Y desbloqueás amigos", 10.6, y: 170, size: 96)]
+        default: return adEnd(t, from: 12.8)
+        }
+    }
+    static func explicaPictures(_ t: Double) -> [Picture] {
+        switch t {
+        case 5.4..<8.0: return [pic(notification, 5.6, y: 620, width: 940, crisp: false)]
+        case 8.0..<10.6: return [pic(macMonth, 8.2, y: 420, width: 760)]
+        case 10.6..<12.8: return [pic(macPals, 10.8, y: 420, width: 780)]
+        default: return []
+        }
+    }
+    static let explicaCues: [(Double, Sfx)] = [(0, .start), (2.6, .click), (5.6, .complete), (8.0, .click), (10.6, .unlock), (12.8, .cycle)]
+
     static func selectAd(_ name: String) -> Bool {
         switch name {
+        case "explica": shots = explicaShots; cues = explicaCues; duration = 16.5; labels = explicaLabels; pictures = explicaPictures
         case "voz":
             shots = vozShots; cues = []; duration = 30.5; labels = vozLabels; pictures = vozPictures
             let file = ProcessInfo.processInfo.environment["POMO_VOICE"].map { URL(fileURLWithPath: $0) }
