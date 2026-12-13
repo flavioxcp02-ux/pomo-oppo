@@ -176,6 +176,7 @@ extension Promo {
         default: return false
         }
         baseTheme = plum; musicFrom = 0; hype = true
+        stretch(1.5)  // more time to read each line
         return true
     }
 }

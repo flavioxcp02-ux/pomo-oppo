@@ -87,6 +87,21 @@ extension Promo {
 
     static let tecCues: [(Double, Sfx)] = [(0, .start), (3, .click), (7.5, .click), (12, .start), (14.5, .breakOver), (16.5, .goal)]
 
+
+    /// Slows a whole cut down by `f` (more time to read every line): shots, labels, sound cues and music all stretch.
+    /// Pop-ins and camera flashes keep their real speed.
+    static func stretch(_ f: Double) {
+        shots = shots.map { s in
+            let draw = s.draw, theme = s.theme
+            return Shot(start: s.start * f, end: s.end * f, theme: { theme($0 / f) }, flash: s.flash,
+                        shakeFrom: s.shakeFrom.map { $0 * f }) { local, t, c in draw(local / f, t / f, &c) }
+        }
+        cues = cues.map { ($0.0 * f, $0.1) }
+        if let l = labels { labels = { t in l(t / f).map { var x = $0; x.start *= f; return x } } }
+        if let p = pictures { pictures = { t in p(t / f).map { var x = $0; x.start *= f; return x } } }
+        duration *= f; musicFrom *= f
+    }
+
     static func selectTecnicas(_ name: String) -> Bool {
         let theme: (String) -> Theme = { id in Theme.all.first { $0.id == id } ?? .light }
         let v: (Tech, Tech, Theme, String, String, String)
@@ -100,6 +115,7 @@ extension Promo {
         shots = tecShots(v.0, v.1); cues = tecCues; duration = 20.5
         labels = tecLabels(v.0, v.1, hookSub: v.3, ask: v.4, answer: v.5)
         baseTheme = v.2; musicFrom = 0; hype = true
+        stretch(1.35)
         return true
     }
 }
