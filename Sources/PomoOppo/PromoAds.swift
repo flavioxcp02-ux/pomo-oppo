@@ -255,8 +255,58 @@ extension Promo {
     static let anuncioCues: [(Double, Sfx)] = [(0, .start), (3, .click), (6, .start), (9.7, .complete), (12.5, .breakOver),
                                                 (15, .click), (18, .goal), (20.5, .drama), (22, .reveal), (24, .unlock), (26.4, .click), (28, .cycle)]
 
+    // MARK: "Voz" (30.5 s): the user's own voice-over (promo/Audio/PomoOppo-voz-mejorada.wav), one scene per phrase.
+
+    static let vozShots: [Shot] = [
+        Shot(start: 0, end: 3.4, flash: 0.1) { local, t, c in
+            closeUp(.idle, .opossum, t, scale: local < 0.12 ? 3 : 4, centerX: 30, on: &c)
+        },
+        Shot(start: 3.4, end: 7.8, flash: 0.06) { _, t, c in scene(.focus, .opossum, t, on: &c) },
+        blank(7.8, 11.5),
+        blank(11.5, 15.4),
+        Shot(start: 15.4, end: 17.0, flash: 0.06) { _, t, c in scene(.rest, .opossum, t, on: &c) },
+        blank(17.0, 19.7),
+        Shot(start: 19.7, end: 22.4, flash: 0.06) { local, t, c in
+            scene(.celebrate, .opossum, t, on: &c)
+            week(filled: min(7, Int(local * 3) + 1), y: 72, on: &c)
+        },
+        blank(22.4, 24.9),
+        Shot(start: 24.9, end: 27.4, theme: { local in palettes[Int(local / 0.2) % palettes.count] }, flash: 0.06) { local, t, c in
+            scene(.focus, .opossum, t, dark: palettes[Int(local / 0.2) % palettes.count].isDark, on: &c)
+        },
+        endShot(27.4, 30.5),
+    ]
+    static func vozLabels(_ t: Double) -> [L] {
+        switch t {
+        case ..<3.4: return [head("Pomo Oppo", 0.15, y: 250, size: 124), sub("tu compañero de estudio", 0.5)]
+        case ..<7.8: return [head("Estudiá en bloques de 25 minutos", 3.4, y: 200, size: 90), clockLabel(max(0, 25 * 60 * (1 - (t - 3.4) / 4.4)))]
+        case ..<11.5: return [head("Tocás EMPEZAR y Oppo trabaja con vos", 7.8, y: 160, size: 84)]
+        case ..<15.4: return [head("Te avisa cuando termina", 11.5, y: 220, size: 92), sub("aunque estés en otra app", 11.8)]
+        case ..<17.0: return [head("Descansos con siestita", 15.4, y: 250, size: 96)]
+        case ..<19.7: return [head("Mirá tu progreso", 17.0, y: 170, size: 96), sub("cada pomodoro llena el cuadrito del día", 17.3)]
+        case ..<22.4: return [head("Cumplí tu meta y armá tu racha", 19.7, y: 230, size: 92)]
+        case ..<24.9: return [head("Desbloqueá amigos", 22.4, y: 170, size: 96)]
+        case ..<27.4: return [head("12 paletas de colores", 24.9, y: 250, size: 100), sub("en español, inglés y portugués", 25.2)]
+        default: return adEnd(t, from: 27.4)
+        }
+    }
+    static func vozPictures(_ t: Double) -> [Picture] {
+        switch t {
+        case 7.8..<11.5: return [pic(macTimer, 8.0, y: 420, width: 780)]
+        case 11.5..<15.4: return [pic(notification, 11.7, y: 700, width: 940, crisp: false)]
+        case 17.0..<19.7: return [pic(macMonth, 17.2, y: 560, width: 720)]
+        case 22.4..<24.9: return [pic(macPals, 22.6, y: 420, width: 780)]
+        default: return []
+        }
+    }
+    static let vozCues: [(Double, Sfx)] = [(0, .start), (3.4, .click), (7.8, .click), (11.7, .complete), (15.4, .click), (17.0, .click),
+                                            (19.7, .goal), (22.4, .unlock), (24.9, .click), (27.4, .cycle)]
+
     static func selectAd(_ name: String) -> Bool {
         switch name {
+        case "voz":
+            shots = vozShots; cues = vozCues; duration = 30.5; labels = vozLabels; pictures = vozPictures
+            voiceOver = (shotsDir.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Audio/PomoOppo-voz-mejorada.wav"), 0.3)
         case "anuncio": shots = anuncioShots; cues = anuncioCues; duration = 31; labels = anuncioLabels; pictures = anuncioPictures
         case "porque": shots = porqueShots; cues = porqueCues; duration = 30; labels = porqueLabels; pictures = porquePictures
         case "estudiante": shots = estudianteShots; cues = estudianteCues; duration = 21.5; labels = estudianteLabels; pictures = estudiantePictures

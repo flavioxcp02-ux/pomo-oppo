@@ -21,6 +21,7 @@ enum Promo {
         hype = false
         labels = nil
         pictures = nil
+        voiceOver = nil
         if selectAd(name) { return }
         if selectWeek(name) { return }
         switch name {
@@ -372,6 +373,20 @@ enum Promo {
         var crisp = true        // pixel art upscaled without blur
     }
     static var pictures: ((Double) -> [Picture])? = nil
+    /// A recorded voice-over (any format AVFoundation reads) and when it starts. The music ducks under it.
+    static var voiceOver: (url: URL, at: Double)? = nil
+
+    static func loadVoice(_ url: URL) -> [Float] {
+        guard let f = try? AVAudioFile(forReading: url),
+              let b = AVAudioPCMBuffer(pcmFormat: f.processingFormat, frameCapacity: AVAudioFrameCount(f.length)),
+              (try? f.read(into: b)) != nil, let ch = b.floatChannelData else { print("  warning: can't read \(url.path)"); return [] }
+        let src = Array(UnsafeBufferPointer(start: ch[0], count: Int(b.frameLength)))
+        let ratio = f.processingFormat.sampleRate / Double(rate)
+        return (0..<Int(Double(src.count) / ratio)).map { i in
+            let p = Double(i) * ratio, k = Int(p), t = Float(p - Double(k))
+            return k + 1 < src.count ? src[k] * (1 - t) + src[k + 1] * t : src[min(k, src.count - 1)]
+        }
+    }
 
     /// A pop-up box in pixels; its words come from the text layer.
     static func popupBox(on c: inout PixelBuffer) {
@@ -701,13 +716,31 @@ enum Promo {
         var mix = [Float](repeating: 0, count: Int(duration * Double(rate)))
         // Background music, from the title card on.
         let music = chiptuneLoop(from: musicFrom, to: duration)
-        for (i, v) in music.enumerated() where i < mix.count { mix[i] += v }
+        var voice = [Float](repeating: 0, count: mix.count)
+        if let v = voiceOver {
+            let start = Int(v.at * Double(rate))
+            for (i, s) in loadVoice(v.url).enumerated() where start + i < voice.count { voice[start + i] = s }
+        }
+        let hasVoice = voiceOver != nil
+        // Under a voice the music sits low and ducks a bit more while someone is speaking.
+        var env: Float = 0, duck: Float = 1
+        let envRelease = Float(exp(-1 / (0.4 * Double(rate)))), duckSmooth = Float(exp(-1 / (0.12 * Double(rate))))
+        for (i, v) in music.enumerated() where i < mix.count {
+            var g: Float = 1
+            if hasVoice {
+                let a = abs(voice[i]); env = a > env ? a : env * envRelease
+                duck = duckSmooth * duck + (1 - duckSmooth) * (env > 0.05 ? 0.45 : 1)
+                g = 0.32 * duck
+            }
+            mix[i] += v * g
+        }
         for (at, sfx) in cues {
             let samples = decode(Chiptune.shared.render(sfx))
-            let gain: Float = sfx == .click ? 0.25 : 0.85
+            let gain: Float = (sfx == .click ? 0.25 : 0.85) * (hasVoice ? 0.35 : 1)
             let start = Int(at * Double(rate))
             for (i, v) in samples.enumerated() where start + i < mix.count { mix[start + i] += v * gain }
         }
+        for i in 0..<mix.count { mix[i] += voice[i] }
         let peak = mix.map(abs).max() ?? 1
         return mix.map { $0 / max(peak, 1) * 0.9 }
     }
