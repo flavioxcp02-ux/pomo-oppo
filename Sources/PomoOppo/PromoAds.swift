@@ -3,9 +3,9 @@ import AppKit
 
 /// Persuasive ads: why a student needs Pomo Oppo and what it does (`--promo <file> porque|estudiante|funciones|corto`).
 /// Honest persuasion only: a real problem, the benefit first, small steps, visible progress, zero risk and a clear call
-/// to action. No invented reviews, user counts or statistics. Real screenshots come from promo/assets/7-screenshots.
+/// to action. No invented reviews, user counts or statistics. Real screenshots come from promo/4-kit-de-marca/7-screenshots.
 extension Promo {
-    static let shotsDir = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("promo/assets/7-screenshots")
+    static let shotsDir = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("promo/4-kit-de-marca/7-screenshots")
 
     static func shotImage(_ path: String, crop: CGRect? = nil) -> NSImage {
         guard let img = NSImage(contentsOf: shotsDir.appendingPathComponent(path)) else {
@@ -255,7 +255,9 @@ extension Promo {
     static let anuncioCues: [(Double, Sfx)] = [(0, .start), (3, .click), (6, .start), (9.7, .complete), (12.5, .breakOver),
                                                 (15, .click), (18, .goal), (20.5, .drama), (22, .reveal), (24, .unlock), (26.4, .click), (28, .cycle)]
 
-    // MARK: "Voz" (30.5 s): the user's own voice-over (promo/Audio/PomoOppo-voz-mejorada.wav), one scene per phrase.
+    // MARK: "Voz" (30.5 s): the user's own voice-over (promo/2-voz/PomoOppo-voz-mejorada.wav), one scene per phrase.
+    // The voice explains everything: no music, no sound effects and almost no text, just the app on screen.
+    // It uses the untouched recording; its speech starts 0.87 s in, so it starts 0.57 s early to land at 0.3 s.
 
     static let vozShots: [Shot] = [
         Shot(start: 0, end: 3.4, flash: 0.1) { local, t, c in
@@ -278,16 +280,13 @@ extension Promo {
     ]
     static func vozLabels(_ t: Double) -> [L] {
         switch t {
-        case ..<3.4: return [head("Pomo Oppo", 0.15, y: 250, size: 124), sub("tu compañero de estudio", 0.5)]
-        case ..<7.8: return [head("Estudiá en bloques de 25 minutos", 3.4, y: 200, size: 90), clockLabel(max(0, 25 * 60 * (1 - (t - 3.4) / 4.4)))]
-        case ..<11.5: return [head("Tocás EMPEZAR y Oppo trabaja con vos", 7.8, y: 160, size: 84)]
-        case ..<15.4: return [head("Te avisa cuando termina", 11.5, y: 220, size: 92), sub("aunque estés en otra app", 11.8)]
-        case ..<17.0: return [head("Descansos con siestita", 15.4, y: 250, size: 96)]
-        case ..<19.7: return [head("Mirá tu progreso", 17.0, y: 170, size: 96), sub("cada pomodoro llena el cuadrito del día", 17.3)]
-        case ..<22.4: return [head("Cumplí tu meta y armá tu racha", 19.7, y: 230, size: 92)]
-        case ..<24.9: return [head("Desbloqueá amigos", 22.4, y: 170, size: 96)]
-        case ..<27.4: return [head("12 paletas de colores", 24.9, y: 250, size: 100), sub("en español, inglés y portugués", 25.2)]
-        default: return adEnd(t, from: 27.4)
+        case ..<3.4: return [head("Pomo Oppo", 0.15, y: 250, size: 124)]
+        case 3.4..<7.8: return [clockLabel(max(0, 25 * 60 * (1 - (t - 3.4) / 4.4)))]
+        case 27.4...:
+            var l = [L(text: "Pomo Oppo", y: 410, size: 120, start: 27.4)]
+            if Int((t - 27.4) * 3) % 3 != 2 { l.append(L(text: "Link en la bio", y: 1350, size: 76, start: 27.7)) }
+            return l
+        default: return []
         }
     }
     static func vozPictures(_ t: Double) -> [Picture] {
@@ -305,8 +304,11 @@ extension Promo {
     static func selectAd(_ name: String) -> Bool {
         switch name {
         case "voz":
-            shots = vozShots; cues = vozCues; duration = 30.5; labels = vozLabels; pictures = vozPictures
-            voiceOver = (shotsDir.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Audio/PomoOppo-voz-mejorada.wav"), 0.3)
+            shots = vozShots; cues = []; duration = 30.5; labels = vozLabels; pictures = vozPictures
+            let file = ProcessInfo.processInfo.environment["POMO_VOICE"].map { URL(fileURLWithPath: $0) }
+                ?? shotsDir.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("2-voz/PomoOppo-voz-original-sin-procesar.wav")
+            voiceOver = (file, -0.57)
+            noMusic = true
         case "anuncio": shots = anuncioShots; cues = anuncioCues; duration = 31; labels = anuncioLabels; pictures = anuncioPictures
         case "porque": shots = porqueShots; cues = porqueCues; duration = 30; labels = porqueLabels; pictures = porquePictures
         case "estudiante": shots = estudianteShots; cues = estudianteCues; duration = 21.5; labels = estudianteLabels; pictures = estudiantePictures

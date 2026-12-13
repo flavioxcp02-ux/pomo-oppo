@@ -22,6 +22,7 @@ enum Promo {
         labels = nil
         pictures = nil
         voiceOver = nil
+        noMusic = false
         if selectAd(name) { return }
         if selectWeek(name) { return }
         switch name {
@@ -375,6 +376,7 @@ enum Promo {
     static var pictures: ((Double) -> [Picture])? = nil
     /// A recorded voice-over (any format AVFoundation reads) and when it starts. The music ducks under it.
     static var voiceOver: (url: URL, at: Double)? = nil
+    static var noMusic = false
 
     static func loadVoice(_ url: URL) -> [Float] {
         guard let f = try? AVAudioFile(forReading: url),
@@ -718,8 +720,8 @@ enum Promo {
         let music = chiptuneLoop(from: musicFrom, to: duration)
         var voice = [Float](repeating: 0, count: mix.count)
         if let v = voiceOver {
-            let start = Int(v.at * Double(rate))
-            for (i, s) in loadVoice(v.url).enumerated() where start + i < voice.count { voice[start + i] = s }
+            let start = Int(v.at * Double(rate))  // negative: the recording's first moments are skipped
+            for (i, s) in loadVoice(v.url).enumerated() where start + i >= 0 && start + i < voice.count { voice[start + i] = s }
         }
         let hasVoice = voiceOver != nil
         // Under a voice the music sits low and ducks a bit more while someone is speaking.
@@ -732,7 +734,7 @@ enum Promo {
                 duck = duckSmooth * duck + (1 - duckSmooth) * (env > 0.05 ? 0.45 : 1)
                 g = 0.32 * duck
             }
-            mix[i] += v * g
+            if !noMusic { mix[i] += v * g }
         }
         for (at, sfx) in cues {
             let samples = decode(Chiptune.shared.render(sfx))
@@ -742,7 +744,8 @@ enum Promo {
         }
         for i in 0..<mix.count { mix[i] += voice[i] }
         let peak = mix.map(abs).max() ?? 1
-        return mix.map { $0 / max(peak, 1) * 0.9 }
+        // A voice on its own is only turned up as a whole (like the volume knob): its loudest peak reaches -0.9 dB.
+        return mix.map { $0 / (noMusic ? max(peak, 1e-6) : max(peak, 1)) * 0.9 }
     }
 
     /// A gentle loop: square-wave arpeggios over a triangle bass (C - Am - F - G).
