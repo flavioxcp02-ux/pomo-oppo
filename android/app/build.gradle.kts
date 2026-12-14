@@ -38,6 +38,8 @@ android {
         // The test build installs next to the real app ("Pomo Oppo TEST"), so trying it never touches your data.
         debug {
             applicationIdSuffix = ".test"
+            // Signed with the release key when there is one (in CI), so each new test build installs over the last.
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
         release {
             isMinifyEnabled = false
