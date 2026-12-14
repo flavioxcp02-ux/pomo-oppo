@@ -75,7 +75,6 @@ enum SceneBuilder {
         case .celebrate:
             let hop = frame % 4 < 2 ? 0 : -3
             pal(&a, animal, eyes: .happy, dy: hop, swish: swish)
-            a.draw(Sprites.partyHat, at: palX + 8, palY - 4 + hop)
             for i in 0..<3 {
                 let t = (frame + i * 7) % 21
                 a.draw(Sprites.heart, at: [6, 52, 58][i] + (t / 5) % 2, 24 - t)

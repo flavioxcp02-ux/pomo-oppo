@@ -258,13 +258,6 @@ enum Sprites {
         ".M.",
     ])
 
-    static let partyHat = PixelBuffer(sprite: [
-        "..M..",
-        "..K..",
-        ".KMK.",
-        ".KLK.",
-        "KMMMK",
-    ])
 
 
 
