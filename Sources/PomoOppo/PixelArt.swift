@@ -125,7 +125,7 @@ struct PixelBuffer {
 
     /// Characters used in sprite strings.
     static let charMap: [Character: Tone] = [
-        "K": .ink, "M": .mid, "L": .paper, "D": .shadow, "I": .shine,
+        "K": .ink, "M": .mid, "L": .paper, "D": .shadow, "I": .shine, "N": .snout,
         // Older sprite letters, mapped into the 3-tone palette.
         "k": .ink, "G": .mid, "g": .ink, "W": .paper, "H": .paper, "h": .mid, "E": .ink,
         "P": .paper, "p": .mid, "R": .mid, "B": .mid, "b": .ink, "w": .paper, "l": .mid,

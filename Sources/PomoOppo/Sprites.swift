@@ -106,12 +106,12 @@ enum Sprites {
         ".....KMMMMKMKKMMMMMMMKK",
         "...KKMMMMMMKJMMMMMMMMMMK",
         ".KKMMMMMMMMMMMMMMMMMMMMMK",
-        "KJJJJMMMMMMMMMMMMMMMMMMMK",
-        "KMJMJMMMLLMMMMMMMMMMMMMMK",  // the lines on the snout are fur-colored, so they show in both modes
-        "KJMJJMMMMMMMMMMMMMMMMMMMK",
-        "KJMJJMMMMMMMMMMMMMMMMMMMK",
-        "KJMJJMMMMMMMMMMMMMMMMMMMK",
-        ".KJMJMMMMMMMMMMMMMMMMMMK",
+        "KNNNNMMMMMMMMMMMMMMMMMMMK",
+        "KDNDNMMMLLMMMMMMMMMMMMMMK",  // the snout: N (snout color) with dark lines (D), in both modes
+        "KNDNNMMMMMMMMMMMMMMMMMMMK",
+        "KNDNNMMMMMMMMMMMMMMMMMMMK",
+        "KNDNNMMMMMMMMMMMMMMMMMMMK",
+        ".KNDNMMMMMMMMMMMMMMMMMMK",
         "..KKKKKKKMMMMMMMMMMMMMMK",
         "........KKKKKKKKKKKKKKK",
     ])
