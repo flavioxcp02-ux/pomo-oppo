@@ -57,6 +57,44 @@
   syncPals();
   enforcePremium();
 
+  // ---------- Test build (debug APK, "Pomo Oppo TEST") ----------
+  // It starts with everything: premium, every pal and developer mode. The dev bar on TIMER has the tools.
+  const TEST = !!(N.isTestBuild && N.isTestBuild());
+  const keyOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  function unlockAll() {
+    ANIMALS.forEach((a) => engine.unlocked.add(a.id));
+    engine.saveToday();
+  }
+  function testTool(what) {
+    const e = engine;
+    switch (what) {
+      case "premium": N.debugPremium(hasPremium() ? "none" : "owned"); break;  // the app hears back in premiumChanged
+      case "unlockAll": unlockAll(); break;
+      case "lockPals":
+        e.unlocked = new Set(["opossum"]);
+        e.set({ animal: "opossum" });
+        e.saveToday();
+        break;
+      case "addDay": {  // one more studied day (goal met), just before the oldest one: pals are earned as in real use
+        const keys = Object.keys(e.days).sort();
+        const d = keys.length ? new Date(keys[0] + "T12:00:00") : new Date();
+        d.setDate(d.getDate() - 1);
+        e.days[keyOf(d)] = { focusSeconds: e.goalSeconds, pomodoros: 4, celebrated: true, dramaShown: true };
+        e.saveToday();
+        e.checkUnlocks(true);
+        break;
+      }
+      case "clearDays": e.days = {}; e.saveToday(); break;
+      case "endSoon":  // the session ends in 5 seconds: try the end screen, or leave the app for the alarm
+        if (e.runState !== "running") e.start();
+        e.endDate = new Date(Date.now() + 5000);
+        e.remaining = 5;
+        lastPlan = "";
+        break;
+      case "intro": e.set({ onboarded: false }); break;
+    }
+  }
+
   function snapshot() {
     const s = engine.snapshot();
     const has = hasPremium();
@@ -142,7 +180,7 @@
     state: () => Promise.resolve(snapshot()),
     week: (offset) => Promise.resolve(engine.week(Math.min(0, Math.round(Number(offset) || 0)))),
     month: (offset) => Promise.resolve(engine.month(Math.min(0, Math.round(Number(offset) || 0)))),
-    info: () => Promise.resolve({ version: N.version(), isDev: false, smoke: SMOKE }),
+    info: () => Promise.resolve({ version: N.version(), isDev: TEST, smoke: SMOKE }),
     action: (name, ...args) => {
       if (!ACTIONS.has(name)) return;
       // Ask for notifications the first time a timer starts, when it's clear why they're needed.
@@ -165,15 +203,8 @@
     share: () => Promise.resolve(N.copyLink()),
     reportBug: (subject, body) => N.reportBug(String(subject), String(body)),
     buyPremium: () => Promise.resolve(N.buyPremium()),
-    // Test build only (debug APK): premium on/off and every pal at once, to try the full version on a phone.
-    ...(N.isTestBuild && N.isTestBuild() ? {
-      testPremium: () => N.debugPremium(hasPremium() ? "none" : "owned"),
-      testUnlockAll: () => {
-        engine.pals.forEach((a) => engine.unlocked.add(a.id));
-        engine.saveToday();
-        push();
-      },
-    } : {}),
+    // Test build only (debug APK): the developer tools on TIMER's dev bar.
+    ...(TEST ? { test: (what) => { testTool(what); push(); } } : {}),
     loginItem: () => Promise.resolve(false),
     setLoginItem: () => Promise.resolve(false),
     quit: () => N.moveToBack(),
@@ -182,6 +213,13 @@
     onPlay: (f) => listeners.play.push(f),
     onShown: (f) => listeners.shown.push(f),
   };
+
+  // The test build's first start turns everything on (after sync and push exist: saving calls them).
+  if (TEST && N.testFirstRun() && !SMOKE) {  // the automated test starts like a fresh install
+    N.debugPremium("owned");
+    unlockAll();
+    engine.set({ devMode: true });
+  }
 
   // ---------- The phone's life cycle (called by MainActivity) ----------
 

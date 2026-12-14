@@ -278,7 +278,16 @@
         ${link("cyclePal", T(">", { scale: 1.5 }), { dim: true, arg: "1", label: "Next pal" })}</div>
       <div class="row between">${moods.map(([l, m]) => link("previewMood", T(l, { scale: 1 }), { dim: (S.previewMood || "") !== m, arg: m })).join("")}
         ${link("previewDrama", T("DRAMA", { scale: 1 }), { dim: true })}${link("previewEndPopup", T("DONE", { scale: 1 }), { dim: true })}</div>
+      ${api.test ? testBar() : ""}
     </div>`;
+  }
+
+  /** Android test build only: tools for trying everything on a phone. */
+  function testBar() {
+    const b = (arg, label) => link("test", T(label, { scale: 1 }), { dim: true, arg });
+    const prem = S.premium && S.premium.has;
+    return `<div class="row between">${b("premium", prem ? "PREMIUM:ON" : "PREMIUM:OFF")}${b("unlockAll", "ALL PALS")}${b("lockPals", "LOCK PALS")}</div>
+      <div class="row between">${b("addDay", "+1 DAY")}${b("clearDays", "NO DAYS")}${b("endSoon", "END IN 5S")}${b("intro", "INTRO")}</div>`;
   }
 
   function statsChart(days, goal) {
@@ -484,14 +493,6 @@
         <span title="${esc(t("set.reportHelp"))}">${link("report", T(t("set.report"), { scale: 1.5 }), { dim: true })}</span>
         <span class="spacer"></span>
       </div>` : ""}
-      ${api.testPremium ? `<div class="row">
-        ${link("testPremium", T(S.premium && S.premium.has ? "TEST: PREMIUM ON" : "TEST: PREMIUM OFF", { scale: 1.5 }), { dim: true })}
-        <span class="spacer"></span>
-      </div>
-      <div class="row">
-        ${link("testUnlockAll", T("TEST: EARN EVERY PAL", { scale: 1.5 }), { dim: true })}
-        <span class="spacer"></span>
-      </div>` : ""}
       ${PHONE ? "" : `<div class="row">
         <span title="${esc(t("set.supportHelp"))}">${link("open", T(t("set.support"), { scale: 1.5 }), { dim: true, arg: "support" })}</span>
         <span class="spacer"></span>
@@ -663,8 +664,7 @@
         break;
       }
       case "buyPremium": if (api.buyPremium) api.buyPremium(); break;
-      case "testPremium": if (api.testPremium) api.testPremium(); break;
-      case "testUnlockAll": if (api.testUnlockAll) api.testUnlockAll(); break;
+      case "test": if (api.test) api.test(arg); break;
       case "report": if (api.reportBug) api.reportBug(t("report.subject"), t("report.body")); break;
       case "devMode": api.action("set", { devMode: !S.settings.devMode }); break;
       case "cyclePal": {

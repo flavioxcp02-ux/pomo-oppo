@@ -301,6 +301,16 @@ public class MainActivity extends Activity {
             return (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         }
 
+        /** Test builds only: true the first time the test build starts (it then turns everything on). */
+        @JavascriptInterface
+        public boolean testFirstRun() {
+            if (!isTestBuild()) return false;
+            android.content.SharedPreferences p = getSharedPreferences("test", MODE_PRIVATE);
+            if (p.getBoolean("started", false)) return false;
+            p.edit().putBoolean("started", true).apply();
+            return true;
+        }
+
         /** Test builds only: "owned", "founder" or "none". */
         @JavascriptInterface
         public void debugPremium(String mode) {
