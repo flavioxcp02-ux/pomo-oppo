@@ -69,7 +69,8 @@ enum SiteExport {
             for open in [true, false] {
                 let p = SceneBuilder.standing(a, eyes: open ? .open : .closed)
                 portraits["\(a.rawValue)-\(open ? "open" : "closed")"] = sprite(p)
-                portraits["\(a.rawValue)-\(open ? "open" : "closed")-dark"] = sprite(p.swappingInkAndPaper())
+                let pd = SceneBuilder.inDark(true) { SceneBuilder.standing(a, eyes: open ? .open : .closed) }
+                portraits["\(a.rawValue)-\(open ? "open" : "closed")-dark"] = sprite(pd.swappingInkAndPaper())
             }
         }
         func hex(_ c: RGB) -> String { String(format: "#%02x%02x%02x", c.r, c.g, c.b) }

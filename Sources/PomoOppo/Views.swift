@@ -336,7 +336,7 @@ struct PalsTab: View {
         let isOpen = engine.unlocked.contains(a) || engine.devMode
         let selected = engine.animal == a
         let progress = a.unlock.progress(stats)
-        var portrait = SceneBuilder.standing(a, eyes: isOpen ? .open : .closed)
+        var portrait = SceneBuilder.inDark(theme.isDark) { SceneBuilder.standing(a, eyes: isOpen ? .open : .closed) }
         if theme.isDark { portrait = portrait.swappingInkAndPaper() }
         return Button {
             engine.choose(a)

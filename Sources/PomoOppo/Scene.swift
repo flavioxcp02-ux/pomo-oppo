@@ -33,7 +33,19 @@ enum SceneBuilder {
     static let palX = 21
     static var palY: Int { tableY - legLength - 13 }  // top of the 14-row side sprite: feet rest on the desk
 
+    /// True while a dark-palette picture is drawn: there FENN's nose takes the fur color (in ink it would vanish).
+    private static var drawingDark = false
+    static func inDark<T>(_ dark: Bool, _ draw: () -> T) -> T {
+        let was = drawingDark
+        drawingDark = dark
+        defer { drawingDark = was }
+        return draw()
+    }
+
     static func build(mood: Mood, animal: Animal, frame: Int, hour: Int, dark: Bool) -> PixelBuffer {
+        let was = drawingDark
+        drawingDark = dark
+        defer { drawingDark = was }
         var base = PixelBuffer(width: width, height: height, fill: .paper)
         base.fill(2, tableY, 60, 1, .ink)
         for x in stride(from: 6, to: 58, by: 3) { base[x, tableY + 2] = .mid }
@@ -121,6 +133,7 @@ enum SceneBuilder {
         let K = animal.eyeTone
         let ey = animal.eyeY
         if animal.hasCheeks { b[6, 9] = .mid; b[11, 9] = .mid }  // rosy cheeks
+        if animal == .fox && drawingDark { b[0, 10] = .mid }  // FENN's nose, fur-colored on dark palettes
         for ex in [6, 10] where animal == .raccoon {  // shades on: only a glint, or the mood drawn on the lenses
             switch eyes {
             case .open, .reading: b[ex, 6] = K
