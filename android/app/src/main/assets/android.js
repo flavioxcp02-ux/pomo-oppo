@@ -3,7 +3,7 @@
 "use strict";
 (() => {
   const N = window.PomoNative;
-  const { Engine } = window.module.exports;
+  const { Engine, ANIMALS, unlockProgress } = window.module.exports;
   const params = new URLSearchParams(location.search);
   const SMOKE = params.has("smoke");
 
@@ -12,14 +12,16 @@
     save: (d) => N.save(JSON.stringify(d)),
   };
 
-  // ---------- Premium (Google Play): only Oppo and the OPPO, COAL and CANDY palettes are free ----------
+  // ---------- Premium (Google Play) ----------
+  // Free: the four pals earned by studying and the OPPO, COAL, CANDY and PLUM palettes. Premium adds CAPI and
+  // MOCHI (also earned by studying) and every other palette.
 
-  const FREE_PALS = ["opossum"];
-  const FREE_PALETTES = ["auto", "oppo", "coal", "candy"];
+  const PREMIUM_PALS = ["capybara", "bunny"];
+  const FREE_PALETTES = ["auto", "oppo", "coal", "candy", "night"];
   const readPremium = () => { try { return JSON.parse(N.premium()); } catch (e) { return {}; } };
   let prem = readPremium();
   const hasPremium = () => !!(prem.owned || prem.founder);
-  const palFree = (id) => hasPremium() || FREE_PALS.includes(id);
+  const palFree = (id) => hasPremium() || !PREMIUM_PALS.includes(id);
   const paletteFree = (id) => hasPremium() || FREE_PALETTES.includes(id);
 
   const listeners = { state: [], play: [], shown: [] };
@@ -30,8 +32,7 @@
     strings: window.OPPO.strings,
     systemLang: navigator.language,
     hooks: {
-      // Without premium, reaching a pal's goal doesn't unlock it, so no "new pal" sound.
-      play: (sfx, loud) => { if (sfx !== "unlock" || hasPremium()) listeners.play.forEach((f) => f(sfx, loud)); },
+      play: (sfx, loud) => listeners.play.forEach((f) => f(sfx, loud)),
       notify: () => {},  // in the app the screens say it; when it's closed, the alarms do
       showEndPopup: () => { overlay = "end"; vibrate(); },
       closeEndPopup: () => { if (overlay === "end") overlay = null; },
@@ -49,18 +50,28 @@
     if (!paletteFree(s.paletteID)) back.paletteID = "auto";
     if (Object.keys(back).length) engine.set(back);
   }
+  /** Without premium the engine doesn't earn CAPI and MOCHI (no "new pal!" for a pal that can't be used). */
+  function syncPals() {
+    engine.pals = hasPremium() ? ANIMALS : ANIMALS.filter((a) => !PREMIUM_PALS.includes(a.id));
+  }
+  syncPals();
   enforcePremium();
 
   function snapshot() {
     const s = engine.snapshot();
     const has = hasPremium();
-    // Premium doesn't hand pals out: it lets you earn them by studying (their goals, as on Mac and Windows).
-    // Without it, every pal but Oppo is premium, whatever the progress.
-    s.pals = s.pals.map((p) => {
+    // Premium doesn't hand pals out: it lets you earn CAPI and MOCHI by studying, like the others.
+    // Without it they're premium, whatever the progress.
+    const life = engine.lifetimeStats();
+    const shown = new Set(s.pals.map((p) => p.id));
+    const forSale = ANIMALS.filter((a) => !shown.has(a.id)).map((a) => ({
+      id: a.id, name: a.name, species: engine.species(a), unlocked: false,
+      unlockText: engine.unlockText(a.unlock), progress: unlockProgress(a.unlock, life),
+    }));
+    s.pals = [...s.pals, ...forSale].map((p) => {
       const locked = !palFree(p.id);
       return { ...p, unlocked: p.unlocked && !locked, premium: locked };
     });
-    if (!has) s.hasNewPal = false;
     s.premium = {
       has, owned: !!prem.owned, founder: !!prem.founder, available: !!prem.available, price: prem.price || "",
       pending: !!prem.pending, freePalettes: FREE_PALETTES,
@@ -152,6 +163,7 @@
     hide: () => N.moveToBack(),
     open: (which) => N.open(String(which)),
     share: () => Promise.resolve(N.copyLink()),
+    reportBug: (subject, body) => N.reportBug(String(subject), String(body)),
     buyPremium: () => Promise.resolve(N.buyPremium()),
     loginItem: () => Promise.resolve(false),
     setLoginItem: () => Promise.resolve(false),
@@ -170,7 +182,14 @@
     isBackground: () => background,
     pauseCount: () => pauses,
     themeChanged: () => push(),
-    premiumChanged: () => { prem = readPremium(); enforcePremium(); push(); },
+    premiumChanged: () => {
+      const had = hasPremium();
+      prem = readPremium();
+      syncPals();
+      enforcePremium();
+      if (!had && hasPremium()) engine.checkUnlocks(true);  // goals already reached: CAPI or MOCHI arrive now
+      push();
+    },
     back: () => {
       if (overlay === "end") { engine.dismissEndPopup(false); push(); return true; }
       return window.__back ? window.__back() : false;

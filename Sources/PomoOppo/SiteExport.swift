@@ -21,7 +21,7 @@ enum SiteExport {
             add(name, .drama(kind, revealed: false), frames: 60)
             add(name + "-reveal", .drama(kind, revealed: true), frames: 60)
         }
-        for a in Animal.allCases where a != .opossum { add("pal-" + a.rawValue, .idle, a, frames: 100) }
+        for a in Animal.desktop where a != .opossum { add("pal-" + a.rawValue, .idle, a, frames: 100) }
 
         func hex(_ c: RGB) -> String { String(format: "#%02x%02x%02x", c.r, c.g, c.b) }
         let palettes: [[String: Any]] = Theme.all.map { t in
@@ -29,7 +29,7 @@ enum SiteExport {
              "p": hex(t.rgb(.paper)), "m": hex(t.rgb(.mid)), "k": hex(t.rgb(.ink)),
              "s": hex(t.rgb(.shadow)), "h": hex(t.rgb(.shine)), "j": hex(t.rgb(.solid))]
         }
-        let pals: [[String: Any]] = Animal.allCases.map { a in
+        let pals: [[String: Any]] = Animal.desktop.map { a in
             ["id": a.rawValue, "name": a.name, "species": a.species, "unlock": a.unlock.text]
         }
         var glyphs: [String: String] = [:]
@@ -86,7 +86,8 @@ enum SiteExport {
             case .goalDays(let n): rule = ["kind": "goalDays", "n": n]
             case .streak(let n): rule = ["kind": "streak", "n": n]
             }
-            return ["id": a.rawValue, "name": a.name, "species": a.species, "unlockText": a.unlock.text, "unlock": rule]
+            return ["id": a.rawValue, "name": a.name, "species": a.species, "unlockText": a.unlock.text, "unlock": rule,
+                    "androidOnly": a.androidOnly]
         }
         var glyphs: [String: String] = [:]
         for (k, v) in PixelFont.source { glyphs[String(k)] = v }

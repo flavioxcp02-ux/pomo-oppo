@@ -326,7 +326,7 @@ struct PalsTab: View {
     var body: some View {
         let stats = engine.lifetimeStats()
         LazyVGrid(columns: [GridItem(.fixed(120), spacing: 16), GridItem(.fixed(120))], spacing: 18) {
-            ForEach(Animal.allCases) { a in
+            ForEach(Animal.desktop) { a in
                 card(a, stats: stats)
             }
         }
@@ -632,7 +632,7 @@ struct DevBar: View {
     }
 
     private func cyclePal(_ step: Int) {
-        let all = Animal.allCases
+        let all = Animal.desktop
         let i = all.firstIndex(of: engine.animal) ?? 0
         engine.choose(all[(i + step + all.count) % all.count])
     }

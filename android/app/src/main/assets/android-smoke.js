@@ -80,14 +80,10 @@
     document.querySelector('[data-act="dismissDrama"]').click();
     await wait(500);
 
-    N.debugPremium("owned");  // PLUM is premium
-    await wait(600);
-    e.set({ paletteID: "night" });
+    e.set({ paletteID: "night" });  // PLUM is free
     await wait(600);
     await shot("11-plum");
     e.set({ paletteID: "auto" });
-    N.debugPremium("none");
-    await wait(600);
 
     // Languages and the month calendar.
     e.set({ language: "es" });
@@ -125,31 +121,35 @@
     document.querySelector('[data-act="tab"][data-arg="timer"]').click();
     await wait(400);
 
-    // Premium: a fresh install isn't a founder, so only Oppo and the OPPO, COAL and CANDY palettes are free.
+    // Premium: a fresh install isn't a founder. The 4 classic pals are free (earned by studying);
+    // CAPI and MOCHI need premium. OPPO, COAL, CANDY and PLUM are the free palettes.
     check(!JSON.parse(N.premium()).founder, "a new install is not a founder");
     document.querySelector('[data-act="tab"][data-arg="pals"]').click();
     await wait(700);
-    check(text().includes("PREMIUM") && !document.querySelector('[data-act="choose"][data-arg="raccoon"]'),
-      "without premium, the other pals say PREMIUM", text().slice(0, 300));
+    check(document.querySelectorAll(".card").length === 6, "PALS shows 6 pals on Android", document.querySelectorAll(".card").length);
+    check(!!document.querySelector('[data-act="buyPremium"][data-arg="capybara"]') && !!document.querySelector('[data-act="buyPremium"][data-arg="bunny"]')
+      && !document.querySelector('[data-act="buyPremium"][data-arg="raccoon"]'), "only CAPI and MOCHI are premium");
     check(/UNLOCK ALL|GOOGLE PLAY ISN'T AVAILABLE|\.\.\./.test(text()), "PALS offers premium", text().slice(0, 400));
-    window.pomo.action("choose", "raccoon");
+    check(document.documentElement.scrollWidth <= window.innerWidth + 1, "6 pals fit the screen");
+    e.unlocked.add("capybara");
+    window.pomo.action("choose", "capybara");
     await wait(300);
-    check(e.settings.animal === "opossum", "a premium pal can't be chosen without premium", e.settings.animal);
+    check(e.settings.animal === "opossum", "CAPI can't be chosen without premium", e.settings.animal);
     await shot("16-premium-pals");
     N.debugPremium("owned");
     await wait(800);
-    check(!text().includes("PREMIUM:") && text().includes("FINISH 10 POMODOROS"), "with premium, the pals show their goals", text().slice(0, 300));
-    await shot("17-premium-owned");
-    window.pomo.action("choose", "raccoon");
-    await wait(300);
-    check(e.settings.animal === "opossum", "with premium, a pal still has to be earned", e.settings.animal);
-    e.unlocked.add("raccoon");  // as if its goal were reached
-    window.pomo.action("choose", "raccoon");
+    check(!text().includes("PREMIUM:") && text().includes("HIT YOUR GOAL ON 7 DAYS"), "with premium, MOCHI shows its goal", text().slice(0, 400));
+    window.pomo.action("choose", "capybara");
     await wait(500);
-    check(e.settings.animal === "raccoon", "with premium, an earned pal can be chosen", e.settings.animal);
+    check(e.settings.animal === "capybara", "with premium, an earned CAPI can be chosen", e.settings.animal);
+    await shot("17-premium-owned");
     N.debugPremium("none");
     await wait(800);
     check(e.settings.animal === "opossum", "without premium again, it goes back to Oppo", e.settings.animal);
+    e.unlocked.delete("capybara");
+    document.querySelector('[data-act="tab"][data-arg="setup"]').click();
+    await wait(600);
+    check(text().includes("REPORT A BUG") && !text().includes("SUPPORT OPPO"), "SETUP has REPORT A BUG and no Cafecito link", text().slice(-300));
     document.querySelector('[data-act="tab"][data-arg="timer"]').click();
     await wait(400);
 

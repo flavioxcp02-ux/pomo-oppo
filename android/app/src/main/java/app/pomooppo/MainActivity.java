@@ -274,6 +274,15 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** REPORT A BUG: an email to pomooppooficial@gmail.com with the app's version and the phone filled in. */
+        @JavascriptInterface
+        public void reportBug(String subject, String question) {
+            String body = question + "\n\n\n\n---\nPomo Oppo " + version() + " (Android)\n"
+                    + Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + "\n";
+            Uri uri = Uri.parse("mailto:pomooppooficial@gmail.com?subject=" + Uri.encode(subject) + "&body=" + Uri.encode(body));
+            runOnUiThread(() -> openExternal(uri));
+        }
+
         /** Premium: what's owned, whether Google Play is there and the price, as JSON. */
         @JavascriptInterface
         public String premium() {

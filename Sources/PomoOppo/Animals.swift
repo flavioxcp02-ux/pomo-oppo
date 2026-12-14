@@ -38,6 +38,12 @@ enum Unlock {
 /// Study buddies. Oppo is there from the start; the others are earned.
 enum Animal: String, CaseIterable, Identifiable {
     case opossum, raccoon, fox, mouse
+    case capybara, bunny  // Android premium only
+
+    /// Pals that exist only on Android, with premium (Google Play). Mac and Windows don't show them.
+    var androidOnly: Bool { self == .capybara || self == .bunny }
+    /// The pals the Mac app (and the website) show.
+    static var desktop: [Animal] { allCases.filter { !$0.androidOnly } }
 
     var id: String { rawValue }
 
@@ -47,6 +53,8 @@ enum Animal: String, CaseIterable, Identifiable {
         case .raccoon: "ROCCO"
         case .fox: "FENN"
         case .mouse: "NIBBLES"
+        case .capybara: "CAPI"
+        case .bunny: "MOCHI"
         }
     }
 
@@ -58,6 +66,8 @@ enum Animal: String, CaseIterable, Identifiable {
         case .raccoon: .pomodoros(10)
         case .fox: .goalDays(3)
         case .mouse: .streak(5)
+        case .capybara: .pomodoros(25)
+        case .bunny: .goalDays(7)
         }
     }
 
@@ -68,6 +78,8 @@ enum Animal: String, CaseIterable, Identifiable {
         case .raccoon: return Sprites.raccoonSide
         case .fox: return Sprites.foxSide
         case .mouse: return Sprites.mouseSide
+        case .capybara: return Sprites.capybaraSide
+        case .bunny: return Sprites.bunnySide
         }
     }
 
@@ -85,6 +97,8 @@ enum Animal: String, CaseIterable, Identifiable {
             }
             return t
         case .mouse: return Sprites.thinTail
+        case .capybara: return nil  // capybaras have next to no tail
+        case .bunny: return Sprites.puffTail
         }
     }
 

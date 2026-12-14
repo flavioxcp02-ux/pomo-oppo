@@ -28,7 +28,7 @@ pal = {p["id"]: p for p in D["palettes"]}
 res = os.path.join(root, "android/app/src/main/res")
 os.makedirs(f"{res}/drawable-night", exist_ok=True)
 n = 0
-for animal in ["opossum", "raccoon", "fox", "mouse"]:
+for animal in [p["id"] for p in D["pals"]]:  # every pal, Android-only ones included
     for mood in ["idle", "focus", "rest"]:
         for night in (False, True):
             sc = D["scenes"][f"{animal}-{mood}" + ("-dark" if night else "")]

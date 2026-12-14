@@ -411,7 +411,7 @@ final class TimerEngine: ObservableObject {
 
     private func checkUnlocks(announce: Bool) {
         let stats = lifetimeStats()
-        let fresh = Animal.allCases.filter { !unlocked.contains($0) && $0.unlock.isMet(stats) }
+        let fresh = Animal.desktop.filter { !unlocked.contains($0) && $0.unlock.isMet(stats) }
         guard !fresh.isEmpty else { return }
         unlocked.formUnion(fresh)
         defaults.set(unlocked.map(\.rawValue), forKey: "unlocked")

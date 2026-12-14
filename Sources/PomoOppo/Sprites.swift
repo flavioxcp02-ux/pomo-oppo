@@ -98,6 +98,42 @@ enum Sprites {
         "...........KKKKKKKKKKKKKK",
     ])
 
+    /// Android premium: a capybara (carpincho). All one warm brown, small round ears, a big blunt snout.
+    static let capybaraSide = PixelBuffer(sprite: [
+        "...........KK.KK",
+        "..........KMMKMMKKKKKKKK",
+        "..KKKKKKKKMMMMMMMMMMMMMMMMKK",
+        ".KMMMMMMMMMMMMMMMMMMMMMMMMMK",
+        ".KMMMMMMMMMMMMMMMMMMMMMMMMMMK",
+        "KMMMMMMMMMMMMMMMMMMMMMMMMMMMK",
+        "KKMMMMMMMMMMMMMMMMMMMMMMMMMMK",
+        "KMMMMMMMMMMMMMMMMMMMMMMMMMMMK",
+        "KMMMMMMMMMMMMMMMMMMMMMMMMMMMK",
+        "KMKKKMMMMMMMMMMMMMMMMMMMMMMMK",
+        ".KMMMMMMMMMMMMMMMMMMMMMMMMMK",
+        "..KKKKMMMMMMMMMMMMMMMMMMMMK",
+        "....KKKKKKKKMMMMMMMMMMMMMKK",
+        "...........KKKKKKKKKKKKKK",
+    ])
+
+    /// Android premium: a white lop-eared bunny; the floppy ear hangs behind the eyes.
+    static let bunnySide = PixelBuffer(sprite: [
+        "...........KKK",
+        "..........KMMMKKKKKKKKKK",
+        "......KKKKKMMMMKLLLLLLLLLLKK",
+        ".....KLLLLKMMMMKLLLLLLLLLLLK",
+        "....KLLLLLLKMMMMKLLLLLLLLLLLK",
+        "...KLLLLLLLKMMMMMKLLLLLLLLLLK",
+        "..KLLLLLLLLLKMMMMMKLLLLLLLLLK",
+        "..KLLLLLLLLLKMMMMMKLLLLLLLLLK",
+        ".KLLLLLLLLLLLKMMMMKLLLLLLLLLK",
+        "KMMLLLLLLLLLLLKKKKLLLLLLLLLLK",
+        ".KKKLLLLLLLLLLLLLLLLLLLLLLLK",
+        "...KKLLLLLLLLLLLLLLLLLLLLLK",
+        "....KKKKKKKKLLLLLLLLLLLLLKK",
+        "...........KKKKKKKKKKKKKK",
+    ])
+
     // MARK: Tails (drawn behind the body, curving up)
 
     static let opossumTail = PixelBuffer(sprite: [
@@ -117,6 +153,14 @@ enum Sprites {
         "..........M.",
         ".........M..",
         "MMMMMMMMM...",
+    ])
+
+    /// The bunny's cotton tail.
+    static let puffTail = PixelBuffer(sprite: [
+        ".KKK.",
+        "KLLLK",
+        "KLLLK",
+        ".KKK.",
     ])
 
     static let bushyTail = PixelBuffer(sprite: [

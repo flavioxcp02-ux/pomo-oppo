@@ -480,6 +480,10 @@
         <span title="${esc(t("set.shareHelp"))}">${link("share", T(shareCopied ? t("set.copied") : t("set.share"), { scale: 1.5 }), { dim: true })}</span>
         <span class="spacer"></span>
       </div>
+      ${api.reportBug ? `<div class="row">
+        <span title="${esc(t("set.reportHelp"))}">${link("report", T(t("set.report"), { scale: 1.5 }), { dim: true })}</span>
+        <span class="spacer"></span>
+      </div>` : ""}
       ${PHONE ? "" : `<div class="row">
         <span title="${esc(t("set.supportHelp"))}">${link("open", T(t("set.support"), { scale: 1.5 }), { dim: true, arg: "support" })}</span>
         <span class="spacer"></span>
@@ -651,6 +655,7 @@
         break;
       }
       case "buyPremium": if (api.buyPremium) api.buyPremium(); break;
+      case "report": if (api.reportBug) api.reportBug(t("report.subject"), t("report.body")); break;
       case "devMode": api.action("set", { devMode: !S.settings.devMode }); break;
       case "cyclePal": {
         const ids = S.pals.map((p) => p.id);

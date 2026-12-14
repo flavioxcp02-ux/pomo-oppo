@@ -16,6 +16,9 @@ const ANIMALS = [
   { id: "raccoon", name: "ROCCO", species: "RACCOON", unlock: { kind: "pomodoros", n: 10 } },
   { id: "fox", name: "FENN", species: "FOX", unlock: { kind: "goalDays", n: 3 } },
   { id: "mouse", name: "NIBBLES", species: "MOUSE", unlock: { kind: "streak", n: 5 } },
+  // Android only (premium in Google Play): the phone engine has them, Windows doesn't show them.
+  { id: "capybara", name: "CAPI", species: "CAPYBARA", unlock: { kind: "pomodoros", n: 25 }, androidOnly: true },
+  { id: "bunny", name: "MOCHI", species: "BUNNY", unlock: { kind: "goalDays", n: 7 }, androidOnly: true },
 ];
 const animalById = (id) => ANIMALS.find((a) => a.id === id) || ANIMALS[0];
 
@@ -69,6 +72,7 @@ class Engine {
     this.systemLang = String(systemLang || "en").slice(0, 2).toLowerCase();
     this.store = store;
     this.phone = phone;
+    this.pals = phone ? ANIMALS : ANIMALS.filter((a) => !a.androidOnly);
     this.now = now;
     this.later = later;
     this.hooks = hooks;
@@ -453,7 +457,7 @@ class Engine {
 
   checkUnlocks(announce) {
     const stats = this.lifetimeStats();
-    const fresh = ANIMALS.filter((a) => !this.unlocked.has(a.id) && (() => {
+    const fresh = this.pals.filter((a) => !this.unlocked.has(a.id) && (() => {
       const p = unlockProgress(a.unlock, stats); return p.done >= p.needed;
     })());
     if (!fresh.length) return;
@@ -521,7 +525,7 @@ class Engine {
       cycleCount: this.cycleCount, drama: this.drama, justFinished: this.justFinished,
       nextBreakLen: formatMinutes(this.duration(this.nextBreak)), nextBreakTitle: this.phaseTitle(this.nextBreak),
       hasNewPal: this.hasNewPal, previewMood: this.previewMood,
-      pals: ANIMALS.map((a) => ({
+      pals: this.pals.map((a) => ({
         id: a.id, name: a.name, species: this.species(a), unlocked: this.unlocked.has(a.id),
         unlockText: this.unlockText(a.unlock), progress: unlockProgress(a.unlock, life),
       })),
@@ -530,4 +534,4 @@ class Engine {
   }
 }
 
-module.exports = { Engine, ANIMALS, DEFAULTS, LANGS, formatMinutes, dayKey };
+module.exports = { Engine, ANIMALS, DEFAULTS, LANGS, formatMinutes, dayKey, unlockProgress };
