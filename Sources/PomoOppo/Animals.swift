@@ -103,7 +103,7 @@ enum Animal: String, CaseIterable, Identifiable {
     }
 
     /// Where the legs start (columns of the side sprite).
-    var legsX: [Int] { [11, 15, 20, 24] }
+    var legsX: [Int] { self == .capybara ? [11, 15, 22, 26] : [11, 15, 20, 24] }  // CAPI is longer
 
     var hasTongue: Bool { true }
 }

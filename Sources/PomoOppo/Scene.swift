@@ -102,6 +102,7 @@ enum SceneBuilder {
 
     /// The side sprite with an eye style (eyes at columns 6 and 10).
     static func face(_ animal: Animal, eyes: EyeStyle, tongue: Bool = false, sniff: Bool = false) -> PixelBuffer {
+        let eyes = animal == .capybara && eyes == .open ? .reading : eyes  // CAPI's calm, half-closed look
         var b = animal.side
         let K = animal.eyeTone
         b[6, 9] = .mid; b[11, 9] = .mid  // rosy cheeks

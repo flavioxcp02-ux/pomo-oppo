@@ -98,39 +98,39 @@ enum Sprites {
         "...........KKKKKKKKKKKKKK",
     ])
 
-    /// Android premium: a capybara (carpincho). All one warm brown, small round ears, a big blunt snout.
+    /// Android premium: CAPI the capybara. Round and chill (half-closed eyes, see SceneBuilder.face), tiny ears.
     static let capybaraSide = PixelBuffer(sprite: [
-        "...........KK.KK",
-        "..........KMMKMMKKKKKKKK",
-        "..KKKKKKKKMMMMMMMMMMMMMMMMKK",
-        ".KMMMMMMMMMMMMMMMMMMMMMMMMMK",
-        ".KMMMMMMMMMMMMMMMMMMMMMMMMMMK",
-        "KMMMMMMMMMMMMMMMMMMMMMMMMMMMK",
-        "KKMMMMMMMMMMMMMMMMMMMMMMMMMMK",
-        "KMMMMMMMMMMMMMMMMMMMMMMMMMMMK",
-        "KMMMMMMMMMMMMMMMMMMMMMMMMMMMK",
-        "KMKKKMMMMMMMMMMMMMMMMMMMMMMMK",
-        ".KMMMMMMMMMMMMMMMMMMMMMMMMMK",
-        "..KKKKMMMMMMMMMMMMMMMMMMMMK",
-        "....KKKKKKKKMMMMMMMMMMMMMKK",
-        "...........KKKKKKKKKKKKKK",
+        "............KK.KK",
+        "...........KMMKMMKKKKKKK",
+        ".......KKKKKMMMMMMMMMMMMKK",
+        ".....KKMMMMMMMMMMMMMMMMMMMMK",
+        "....KMMMMMMMMMMMMMMMMMMMMMMMMK",
+        "...KMMMMMMMMMMMMMMMMMMMMMMMMMMK",
+        "..KMMMMMMMMMMMMMMMMMMMMMMMMMMMK",
+        ".KLLLLLLLLLLMMMMMMMMMMMMMMMMMMK",
+        "KKLLLLLLLLLLLMMMMMMMMMMMMMMMMMK",
+        "KLLLLLLLLLLLLMMMMMMMMMMMMMMMMMK",
+        "KLLLLLLLLLLLMMMMMMMMMMMMMMMMMK",
+        ".KKLLLLLLLLLMMMMMMMMMMMMMMMMK",
+        "...KKKKKKKKKMMMMMMMMMMMMMMMKK",
+        "...........KKKKKKKKKKKKKKKK",
     ])
 
-    /// Android premium: a white lop-eared bunny; the floppy ear hangs behind the eyes.
+    /// Android premium: MOCHI the bunny. White round face, tall ears with pink insides.
     static let bunnySide = PixelBuffer(sprite: [
-        "...........KKK",
-        "..........KMMMKKKKKKKKKK",
-        "......KKKKKMMMMKLLLLLLLLLLKK",
-        ".....KLLLLKMMMMKLLLLLLLLLLLK",
-        "....KLLLLLLKMMMMKLLLLLLLLLLLK",
-        "...KLLLLLLLKMMMMMKLLLLLLLLLLK",
-        "..KLLLLLLLLLKMMMMMKLLLLLLLLLK",
-        "..KLLLLLLLLLKMMMMMKLLLLLLLLLK",
-        ".KLLLLLLLLLLLKMMMMKLLLLLLLLLK",
-        "KMMLLLLLLLLLLLKKKKLLLLLLLLLLK",
-        ".KKKLLLLLLLLLLLLLLLLLLLLLLLK",
-        "...KKLLLLLLLLLLLLLLLLLLLLLK",
-        "....KKKKKKKKLLLLLLLLLLLLLKK",
+        "......KK...KK",
+        ".....KLMK.KLMK",
+        ".....KLMK.KLMKKKKKKKKK",
+        ".....KLMKKKLMKMMMMMMMMKK",
+        "....KKLLLLLLLKMMMMMMMMMMMK",
+        "...KLLLLLLLLLLMMMMMMMMMMMMK",
+        "..KLLLLLLLLLLLLMMMMMMMMMMMMK",
+        ".KLLLLLLLLLLLLLMMMMMMMMMMMMK",
+        ".KLLLLLLLLLLLLLMMMMMMMMMMMMK",
+        ".KLLLLLLLLLLLLLMMMMMMMMMMMMK",
+        "KMLLLLLLLLLLLLMMMMMMMMMMMMK",
+        ".KKLLLLLLLLLLMMMMMMMMMMMMK",
+        "...KKKKKKKKKKMMMMMMMMMMMKK",
         "...........KKKKKKKKKKKKKK",
     ])
 
