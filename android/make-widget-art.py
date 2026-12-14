@@ -10,8 +10,8 @@ LIGHT, DARK = "oppo", "coal"
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(root, "windows/app/data.js")).read()
 D = json.loads(src[src.index("=") + 1:].strip().rstrip(";"))
-codes = {".": 0, "p": 1, "m": 2, "k": 3, "s": 4, "h": 5, "j": 6}
-keys = ["", "p", "m", "k", "s", "h", "j"]
+codes = {".": 0, "p": 1, "m": 2, "k": 3, "s": 4, "h": 5, "j": 6, "n": 7}
+keys = ["", "p", "m", "k", "s", "h", "j", "n"]
 
 
 def decode(rle, n):

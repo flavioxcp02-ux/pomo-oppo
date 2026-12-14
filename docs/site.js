@@ -269,7 +269,7 @@
   }
 
   // ---------- Scenes ----------
-  const CODES = { ".": 0, p: 1, m: 2, k: 3, s: 4, h: 5, j: 6 };
+  const CODES = { ".": 0, p: 1, m: 2, k: 3, s: 4, h: 5, j: 6, n: 7 };
   const decoded = new Map();
   function decode(rle, n) {
     const out = new Uint8Array(n);
@@ -294,7 +294,7 @@
   const colorCache = new Map();
   function rgbOf(code) {
     if (!colorCache.has(code)) {
-      const hex = palette["_pmkshj"[code]];
+      const hex = palette["_pmkshjn"[code]];
       colorCache.set(code, hex ? [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) : null);
     }
     return colorCache.get(code);

@@ -27,7 +27,8 @@ enum SiteExport {
         let palettes: [[String: Any]] = Theme.all.map { t in
             ["id": t.id, "name": t.name, "dark": t.isDark,
              "p": hex(t.rgb(.paper)), "m": hex(t.rgb(.mid)), "k": hex(t.rgb(.ink)),
-             "s": hex(t.rgb(.shadow)), "h": hex(t.rgb(.shine)), "j": hex(t.rgb(.solid))]
+             "s": hex(t.rgb(.shadow)), "h": hex(t.rgb(.shine)), "j": hex(t.rgb(.solid)),
+             "n": hex(t.rgb(.snout))]
         }
         let pals: [[String: Any]] = Animal.desktop.map { a in
             ["id": a.rawValue, "name": a.name, "species": a.species, "unlock": a.unlock.text]
@@ -77,7 +78,8 @@ enum SiteExport {
         let palettes: [[String: Any]] = Theme.all.map { t in
             ["id": t.id, "name": t.name, "dark": t.isDark,
              "p": hex(t.rgb(.paper)), "m": hex(t.rgb(.mid)), "k": hex(t.rgb(.ink)),
-             "s": hex(t.rgb(.shadow)), "h": hex(t.rgb(.shine)), "j": hex(t.rgb(.solid))]
+             "s": hex(t.rgb(.shadow)), "h": hex(t.rgb(.shine)), "j": hex(t.rgb(.solid)),
+             "n": hex(t.rgb(.snout))]
         }
         let pals: [[String: Any]] = Animal.allCases.map { a in
             let rule: [String: Any]
@@ -136,7 +138,7 @@ enum SiteExport {
 
     /// Run-length encoded pixels: one letter per tone ('.' = empty), followed by a count when it repeats.
     static func rle(_ b: PixelBuffer) -> String {
-        let code: [Tone: Character] = [.paper: "p", .mid: "m", .ink: "k", .shadow: "s", .shine: "h", .solid: "j"]
+        let code: [Tone: Character] = [.paper: "p", .mid: "m", .ink: "k", .shadow: "s", .shine: "h", .solid: "j", .snout: "n"]
         var out = ""
         var last: Character? = nil, run = 0
         func flush() { if let l = last { out.append(l); if run > 1 { out += String(run) } } }

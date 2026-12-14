@@ -4,7 +4,8 @@ import AppKit
 /// Every pixel is one of three palette tones. `shadow` and `shine` are the darkest and the
 /// brightest of them, which swap places between light and dark mode (used for sky and stars).
 /// `solid` is ink that stays ink when a character is swapped for dark mode (legs, so they never vanish).
-enum Tone: UInt8 { case paper, mid, ink, shadow, shine, solid }
+/// `snout` is a 4th color, a little darker than mid: noses and snouts on dark palettes, where ink would vanish.
+enum Tone: UInt8 { case paper, mid, ink, shadow, shine, solid, snout }
 
 struct RGB: Hashable {
     let r: UInt8, g: UInt8, b: UInt8
@@ -30,6 +31,12 @@ struct RGB: Hashable {
     }
 
     var color: Color { Color(.sRGB, red: Double(r) / 255, green: Double(g) / 255, blue: Double(b) / 255) }
+
+    /// Partway to another color (0 = this one, 1 = the other).
+    func mixed(with o: RGB, _ t: Double) -> RGB {
+        func m(_ a: UInt8, _ b: UInt8) -> UInt32 { UInt32((Double(a) + (Double(b) - Double(a)) * t).rounded()) }
+        return RGB(m(r, o.r) << 16 | m(g, o.g) << 8 | m(b, o.b))
+    }
 }
 
 /// A 3-color palette. Every pixel and every bit of UI uses only these colors.
@@ -68,6 +75,7 @@ struct Theme: Equatable, Identifiable {
         case .shadow: isDark ? paper : ink
         case .shine: isDark ? ink : paper
         case .solid: ink
+        case .snout: mid.mixed(with: isDark ? paper : ink, 0.35)  // a little darker than mid
         }
     }
 

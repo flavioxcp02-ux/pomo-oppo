@@ -135,11 +135,14 @@ enum Animal: String, CaseIterable, Identifiable {
     /// The pink cheeks and the twitching nose (CAPI's snout and POMPÓN's nose are drawn in).
     var hasCheeks: Bool { self != .capybara && self != .cat }
     var sniffs: Bool { !androidOnly }
-    /// Nose pixels (template coordinates) drawn fur-colored on dark palettes, where ink would vanish into the night.
+    /// Nose and snout pixels (template coordinates) drawn in the snout color on dark palettes (Tone.snout).
     var darkNose: [(Int, Int)] {
         switch self {
         case .fox, .raccoon: [(0, 10)]
         case .dachshund: [(1, 7), (2, 7), (3, 7), (4, 7), (1, 8), (2, 8)]
+        case .capybara:  // the snout's fill; its lines stay fur-colored
+            [(1, 6), (2, 6), (3, 6), (4, 6), (2, 7), (4, 7), (1, 8), (3, 8), (4, 8), (1, 9), (3, 9), (4, 9),
+             (1, 10), (3, 10), (4, 10), (2, 11), (4, 11)]
         default: []
         }
     }

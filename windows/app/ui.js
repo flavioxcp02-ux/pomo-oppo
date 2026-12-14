@@ -32,8 +32,8 @@
 
   // ---------- Pixels ----------
 
-  const CODES = { ".": 0, p: 1, m: 2, k: 3, s: 4, h: 5, j: 6 };
-  const TONE_KEYS = ["", "p", "m", "k", "s", "h", "j"];
+  const CODES = { ".": 0, p: 1, m: 2, k: 3, s: 4, h: 5, j: 6, n: 7 };
+  const TONE_KEYS = ["", "p", "m", "k", "s", "h", "j", "n"];
   function decode(rle, n) {
     const out = new Uint8Array(n);
     let i = 0, j = 0;
@@ -79,7 +79,7 @@
         x += run;
       }
     }
-    const fills = { p: "var(--p)", m: "var(--m)", k: "var(--k)", s: "var(--s)", h: "var(--h)", j: "var(--j)", text: "currentColor" };
+    const fills = { p: "var(--p)", m: "var(--m)", k: "var(--k)", s: "var(--s)", h: "var(--h)", j: "var(--j)", n: "var(--n)", text: "currentColor" };
     const body = Object.entries(paths).map(([k, d]) => `<path fill="${fills[k]}" d="${d}"/>`).join("");
     const aria = label ? `role="img" aria-label="${esc(label)}"` : `aria-hidden="true"`;
     return `<svg class="px ${cls}" ${aria} width="${b.w * scale}" height="${b.h * scale}" viewBox="0 0 ${b.w} ${b.h}" shape-rendering="crispEdges">${body}</svg>`;
@@ -169,7 +169,7 @@
     if (p === palette && document.documentElement.style.getPropertyValue("--p")) return;
     palette = p;
     const st = document.documentElement.style;
-    for (const k of ["p", "m", "k", "s", "h", "j"]) st.setProperty("--" + k, p[k]);
+    for (const k of ["p", "m", "k", "s", "h", "j", "n"]) st.setProperty("--" + k, p[k]);
     st.setProperty("--sub", contrast(p.m, p.p) >= 4.5 ? p.m : p.k);
     const label = p.dark ? p.p : p.k;  // the primary button, as in the Mac app
     const ok = contrast(label, p.m) >= 4.5;
