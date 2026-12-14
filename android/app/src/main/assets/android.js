@@ -13,10 +13,10 @@
   };
 
   // ---------- Premium (Google Play) ----------
-  // Free: the four pals earned by studying and the OPPO, COAL, CANDY and PLUM palettes. Premium adds CAPI and
-  // POMPÓN (also earned by studying) and every other palette.
+  // Free: the four pals earned by studying and the OPPO, COAL, CANDY and PLUM palettes. Premium adds CAPI,
+  // POMPÓN and MOCHI (also earned by studying, with harder goals) and every other palette.
 
-  const PREMIUM_PALS = ["capybara", "bunny"];
+  const PREMIUM_PALS = ["capybara", "bunny", "dachshund"];
   const FREE_PALETTES = ["auto", "oppo", "coal", "candy", "night"];
   const readPremium = () => { try { return JSON.parse(N.premium()); } catch (e) { return {}; } };
   let prem = readPremium();
@@ -50,7 +50,7 @@
     if (!paletteFree(s.paletteID)) back.paletteID = "auto";
     if (Object.keys(back).length) engine.set(back);
   }
-  /** Without premium the engine doesn't earn CAPI and POMPÓN (no "new pal!" for a pal that can't be used). */
+  /** Without premium the engine doesn't earn CAPI, POMPÓN and MOCHI (no "new pal!" for a pal that can't be used). */
   function syncPals() {
     engine.pals = hasPremium() ? ANIMALS : ANIMALS.filter((a) => !PREMIUM_PALS.includes(a.id));
   }
@@ -60,7 +60,7 @@
   function snapshot() {
     const s = engine.snapshot();
     const has = hasPremium();
-    // Premium doesn't hand pals out: it lets you earn CAPI and POMPÓN by studying, like the others.
+    // Premium doesn't hand pals out: it lets you earn CAPI, POMPÓN and MOCHI by studying, like the others.
     // Without it they're premium, whatever the progress.
     const life = engine.lifetimeStats();
     const shown = new Set(s.pals.map((p) => p.id));
@@ -187,7 +187,7 @@
       prem = readPremium();
       syncPals();
       enforcePremium();
-      if (!had && hasPremium()) engine.checkUnlocks(true);  // goals already reached: CAPI or POMPÓN arrive now
+      if (!had && hasPremium()) engine.checkUnlocks(true);  // goals already reached: premium pals arrive now
       push();
     },
     back: () => {

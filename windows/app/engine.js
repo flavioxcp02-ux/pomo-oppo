@@ -17,8 +17,10 @@ const ANIMALS = [
   { id: "fox", name: "FENN", species: "FOX", unlock: { kind: "goalDays", n: 3 } },
   { id: "mouse", name: "NIBBLES", species: "MOUSE", unlock: { kind: "streak", n: 5 } },
   // Android only (premium in Google Play): the phone engine has them, Windows doesn't show them.
-  { id: "capybara", name: "CAPI", species: "CAPYBARA", unlock: { kind: "pomodoros", n: 25 }, androidOnly: true },
-  { id: "bunny", name: "POMPÓN", species: "BUNNY", unlock: { kind: "goalDays", n: 7 }, androidOnly: true },
+  // Premium pals have harder goals.
+  { id: "capybara", name: "CAPI", species: "CAPYBARA", unlock: { kind: "pomodoros", n: 50 }, androidOnly: true },
+  { id: "bunny", name: "POMPÓN", species: "BUNNY", unlock: { kind: "goalDays", n: 10 }, androidOnly: true },
+  { id: "dachshund", name: "MOCHI", species: "DACHSHUND", unlock: { kind: "streak", n: 10 }, androidOnly: true },
 ];
 const animalById = (id) => ANIMALS.find((a) => a.id === id) || ANIMALS[0];
 

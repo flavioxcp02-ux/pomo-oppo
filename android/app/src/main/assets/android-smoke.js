@@ -122,15 +122,16 @@
     await wait(400);
 
     // Premium: a fresh install isn't a founder. The 4 classic pals are free (earned by studying);
-    // CAPI and POMPÓN need premium. OPPO, COAL, CANDY and PLUM are the free palettes.
+    // CAPI, POMPÓN and MOCHI need premium. OPPO, COAL, CANDY and PLUM are the free palettes.
     check(!JSON.parse(N.premium()).founder, "a new install is not a founder");
     document.querySelector('[data-act="tab"][data-arg="pals"]').click();
     await wait(700);
-    check(document.querySelectorAll(".card").length === 6, "PALS shows 6 pals on Android", document.querySelectorAll(".card").length);
+    check(document.querySelectorAll(".card").length === 7, "PALS shows 7 pals on Android", document.querySelectorAll(".card").length);
     check(!!document.querySelector('[data-act="buyPremium"][data-arg="capybara"]') && !!document.querySelector('[data-act="buyPremium"][data-arg="bunny"]')
-      && !document.querySelector('[data-act="buyPremium"][data-arg="raccoon"]'), "only CAPI and POMPÓN are premium");
+      && !!document.querySelector('[data-act="buyPremium"][data-arg="dachshund"]')
+      && !document.querySelector('[data-act="buyPremium"][data-arg="raccoon"]'), "only CAPI, POMPÓN and MOCHI are premium");
     check(/UNLOCK ALL|GOOGLE PLAY ISN'T AVAILABLE|\.\.\./.test(text()), "PALS offers premium", text().slice(0, 400));
-    check(document.documentElement.scrollWidth <= window.innerWidth + 1, "6 pals fit the screen");
+    check(document.documentElement.scrollWidth <= window.innerWidth + 1, "7 pals fit the screen");
     e.unlocked.add("capybara");
     window.pomo.action("choose", "capybara");
     await wait(300);
@@ -138,7 +139,7 @@
     await shot("16-premium-pals");
     N.debugPremium("owned");
     await wait(800);
-    check(!text().includes("PREMIUM:") && text().includes("HIT YOUR GOAL ON 7 DAYS"), "with premium, POMPÓN shows its goal", text().slice(0, 400));
+    check(!text().includes("PREMIUM:") && text().includes("HIT YOUR GOAL ON 10 DAYS") && text().includes("REACH A 10 DAY STREAK"), "with premium, POMPÓN and MOCHI show their goals", text().slice(0, 400));
     window.pomo.action("choose", "capybara");
     await wait(500);
     check(e.settings.animal === "capybara", "with premium, an earned CAPI can be chosen", e.settings.animal);

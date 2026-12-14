@@ -136,6 +136,24 @@ enum Sprites {
         "...........KKKKKKKKKKKKK",
     ])
 
+    /// Android premium: MOCHI the dachshund, from the maker's drawing. Floppy ear, big nose, tail up.
+    static let dachshundSide = PixelBuffer(sprite: [
+        "",
+        ".............................M",
+        "........KKKKKKK...............M",
+        ".......KMMMMMMMKKKKKKKKKKK....M",
+        "......KMMMMMMMMMKMMMMMMMMMKK.MM",
+        ".....KLLMMLLMKMMMKMMMMMMMMMMKMM",
+        ".....KLLLLLLLKMMMKMMMMMMMMMMMK",
+        ".KKKKLLLLLLLLKMMMKMMMMMMMMMMMK",
+        ".KKLLLLLLLLLLKMMMKMMMMMMMMMMMK",
+        ".KLLLLLLLLLLLKMMMKMMMMMMMMMMMK",
+        "..KLLLLLLLLLMMKKKMMMMMMMMMMMMK",
+        "...KKKKKKKKMMMMMMMMMMMMMMMMMK",
+        "...........KMMMMMMMMMMMMKMMMK",
+        "...........KKKKKKKKKKKKKKKKK",
+    ])
+
     // MARK: Tails (drawn behind the body, curving up)
 
     static let opossumTail = PixelBuffer(sprite: [
