@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private FrameLayout root;
     private boolean resumed;
+    private Premium premium;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -85,6 +86,13 @@ public class MainActivity extends Activity {
         });
         setContentView(root);
 
+        // Premium (Google Play): decide who's a founder before anything is saved, then connect.
+        premium = new Premium(this, () -> runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.__android && __android.premiumChanged()", null);
+        }));
+        premium.checkFounder(dataFile());
+        premium.connect();
+
         // The automated test mode only exists in debug builds.
         boolean debuggable = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         boolean smoke = debuggable && getIntent() != null && getIntent().getBooleanExtra("smoke", false);
@@ -116,6 +124,7 @@ public class MainActivity extends Activity {
         web.onResume();
         web.resumeTimers();
         web.evaluateJavascript("window.__android && __android.resumed()", null);
+        if (premium != null) premium.connect();  // a purchase made or refunded elsewhere shows up here
     }
 
     @Override
@@ -145,6 +154,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (premium != null) premium.end();
         if (web != null) web.destroy();
         super.onDestroy();
     }
@@ -223,8 +233,8 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void open(String which) {
-            Uri uri = "support".equals(which) ? Uri.parse("https://cafecito.app/flaviocastillo")
-                    : "email".equals(which) ? Uri.parse("mailto:flavioxcp02@gmail.com?subject=Pomo%20Oppo") : null;
+            // No "support" (Cafecito) link on Android: Google Play only allows payments through Google Play.
+            Uri uri = "email".equals(which) ? Uri.parse("mailto:flavioxcp02@gmail.com?subject=Pomo%20Oppo") : null;
             if (uri != null) runOnUiThread(() -> openExternal(uri));
         }
 
@@ -262,6 +272,25 @@ public class MainActivity extends Activity {
                     c.setSystemBarsAppearance(dark ? 0 : light, light);
                 }
             });
+        }
+
+        /** Premium: what's owned, whether Google Play is there and the price, as JSON. */
+        @JavascriptInterface
+        public String premium() {
+            return premium.state();
+        }
+
+        /** UNLOCK: opens Google Play's payment sheet. */
+        @JavascriptInterface
+        public boolean buyPremium() {
+            return premium.buy();
+        }
+
+        /** Test builds only: "owned", "founder" or "none". */
+        @JavascriptInterface
+        public void debugPremium(String mode) {
+            if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) return;
+            premium.debugSet(mode);
         }
 
         @JavascriptInterface

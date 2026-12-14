@@ -76,6 +76,21 @@ enum L10n {
         "pal.label": ["{name} the {species}", "{name}, {species}", "{name}, {species}"],
         "pal.locked": ["Locked. {rule}", "Bloqueado. {rule}", "Bloqueado. {rule}"],
 
+        // Premium (Android, Google Play)
+        "prem.tag": ["PREMIUM", "PREMIUM", "PREMIUM"],
+        "prem.locked": ["Premium. Tap to unlock.", "Premium. Tocá para desbloquear.", "Premium. Toque para desbloquear."],
+        "prem.what": ["PREMIUM: EARN NEW PALS BY STUDYING, AND EVERY PALETTE. ONE PAYMENT.",
+                      "PREMIUM: GANÁ NUEVOS AMIGOS ESTUDIANDO, Y TODAS LAS PALETAS. UN SOLO PAGO.",
+                      "PREMIUM: GANHE NOVOS AMIGOS ESTUDANDO, E TODAS AS PALETAS. UM SÓ PAGAMENTO."],
+        "prem.buy": ["UNLOCK ALL {price}", "DESBLOQUEAR {price}", "DESBLOQUEAR {price}"],
+        "prem.loading": ["...", "...", "..."],
+        "prem.pending": ["PAYMENT PENDING...", "PAGO PENDIENTE...", "PAGAMENTO PENDENTE..."],
+        "prem.unavailable": ["GOOGLE PLAY ISN'T AVAILABLE ON THIS PHONE",
+                             "GOOGLE PLAY NO ESTÁ DISPONIBLE EN ESTE CELULAR",
+                             "O GOOGLE PLAY NÃO ESTÁ DISPONÍVEL NESTE CELULAR"],
+        "prem.owned": ["PREMIUM ♥ THANK YOU!", "PREMIUM ♥ ¡GRACIAS!", "PREMIUM ♥ OBRIGADO!"],
+        "prem.founder": ["FOUNDER ♥ EVERYTHING IS YOURS", "FUNDADOR ♥ TODO ES TUYO", "FUNDADOR ♥ TUDO É SEU"],
+
         // Stats
         "stats.week": ["WEEK", "SEMANA", "SEMANA"],
         "stats.month": ["MONTH", "MES", "MÊS"],

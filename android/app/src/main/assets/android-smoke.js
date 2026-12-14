@@ -80,10 +80,14 @@
     document.querySelector('[data-act="dismissDrama"]').click();
     await wait(500);
 
+    N.debugPremium("owned");  // PLUM is premium
+    await wait(600);
     e.set({ paletteID: "night" });
     await wait(600);
     await shot("11-plum");
     e.set({ paletteID: "auto" });
+    N.debugPremium("none");
+    await wait(600);
 
     // Languages and the month calendar.
     e.set({ language: "es" });
@@ -118,6 +122,34 @@
     check(!!document.querySelector('[data-act="share"]') && text().includes("SHARE POMO OPPO"), "SETUP has SHARE POMO OPPO",
       text().slice(0, 300));
     check(N.copyLink() === true, "and it copies the link");
+    document.querySelector('[data-act="tab"][data-arg="timer"]').click();
+    await wait(400);
+
+    // Premium: a fresh install isn't a founder, so only Oppo and the OPPO, COAL and CANDY palettes are free.
+    check(!JSON.parse(N.premium()).founder, "a new install is not a founder");
+    document.querySelector('[data-act="tab"][data-arg="pals"]').click();
+    await wait(700);
+    check(text().includes("PREMIUM") && !document.querySelector('[data-act="choose"][data-arg="raccoon"]'),
+      "without premium, the other pals say PREMIUM", text().slice(0, 300));
+    check(/UNLOCK ALL|GOOGLE PLAY ISN'T AVAILABLE|\.\.\./.test(text()), "PALS offers premium", text().slice(0, 400));
+    window.pomo.action("choose", "raccoon");
+    await wait(300);
+    check(e.settings.animal === "opossum", "a premium pal can't be chosen without premium", e.settings.animal);
+    await shot("16-premium-pals");
+    N.debugPremium("owned");
+    await wait(800);
+    check(!text().includes("PREMIUM:") && text().includes("FINISH 10 POMODOROS"), "with premium, the pals show their goals", text().slice(0, 300));
+    await shot("17-premium-owned");
+    window.pomo.action("choose", "raccoon");
+    await wait(300);
+    check(e.settings.animal === "opossum", "with premium, a pal still has to be earned", e.settings.animal);
+    e.unlocked.add("raccoon");  // as if its goal were reached
+    window.pomo.action("choose", "raccoon");
+    await wait(500);
+    check(e.settings.animal === "raccoon", "with premium, an earned pal can be chosen", e.settings.animal);
+    N.debugPremium("none");
+    await wait(800);
+    check(e.settings.animal === "opossum", "without premium again, it goes back to Oppo", e.settings.animal);
     document.querySelector('[data-act="tab"][data-arg="timer"]').click();
     await wait(400);
 

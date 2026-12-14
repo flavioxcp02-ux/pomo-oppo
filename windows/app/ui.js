@@ -28,6 +28,7 @@
   let draft = null;        // SETUP's unsaved settings
   let showDev = false;
   let loginOn = false;
+  let peek = null;         // Android: a premium palette being previewed in SETUP (not chosen: it isn't owned)
 
   // ---------- Pixels ----------
 
@@ -160,7 +161,7 @@
   const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   let palette = D.palettes[0];
   function resolvePalette() {
-    const id = S.settings.paletteID;
+    const id = peek || S.settings.paletteID;
     return D.palettes.find((p) => p.id === id) || D.palettes.find((p) => p.id === (S.systemDark ? "coal" : "oppo"));
   }
   function applyPalette() {
@@ -395,21 +396,35 @@
   }
 
   function palsTab() {
+    const P = S.premium;  // Android only
     const cards = S.pals.map((a) => {
       const open = a.unlocked || S.settings.devMode;
+      const forSale = !open && P && a.premium;  // a premium pal: tapping it offers premium
       const selected = S.animal === a.id;
       const key = `${a.id}-${open ? "open" : "closed"}${palette.dark ? "-dark" : ""}`;
       const portrait = svg(sprite(D.portraits[key]), 2.5, { tone: open ? null : "m" });
-      return `<button class="link card" data-act="choose" data-arg="${a.id}"${open ? "" : " disabled"}
-          aria-label="${esc(open ? t("pal.label", { name: a.name, species: a.species }) : t("pal.locked", { rule: a.unlockText }))}">
+      const label = open ? t("pal.label", { name: a.name, species: a.species }) : forSale ? t("prem.locked") : t("pal.locked", { rule: a.unlockText });
+      return `<button class="link card" data-act="${forSale ? "buyPremium" : "choose"}" data-arg="${a.id}"${open || forSale ? "" : " disabled"}
+          aria-label="${esc(label)}">
         <span class="portrait">${portrait}</span>
         ${T(open ? a.name : "???", { scale: 1.5, tone: open ? null : "mid" })}
         <span class="underline${selected ? " on" : ""}"></span>
-        ${open ? "" : T(`${a.unlockText} ${a.progress.done}/${a.progress.needed}`, { scale: 1.5, width: 116, tone: "mid" })}
+        ${open ? "" : forSale ? T(t("prem.tag"), { scale: 1.5, tone: "mid" }) : T(`${a.unlockText} ${a.progress.done}/${a.progress.needed}`, { scale: 1.5, width: 116, tone: "mid" })}
       </button>`;
     }).join("");
-    return `<div class="grid">${cards}</div>`;
+    return `<div class="grid">${cards}</div>${premiumOffer()}`;
   }
+
+  /** Android: what premium is and the button that buys it (nothing once it's owned). */
+  function premiumOffer() {
+    const P = S.premium;
+    if (!P || P.has) return "";
+    const action = P.pending ? T(t("prem.pending"), { scale: 1.5, tone: "mid" })
+      : !P.available ? T(t("prem.unavailable"), { scale: 1, width: 256, tone: "mid" })
+      : primary("buyPremium", T(P.price ? t("prem.buy", { price: P.price }) : t("prem.loading"), { scale: 1.5 }), { disabled: !P.price });
+    return `<div class="col gap8 premiumOffer">${T(t("prem.what"), { scale: 1, width: 256, tone: "mid" })}${action}</div>`;
+  }
+  const paletteLocked = (id) => !!(S.premium && !S.premium.has && !S.premium.freePalettes.includes(id));
 
   const STEPPERS = [  // [text key, setting, min, max, step, format]
     ["set.focus", "focusMinutes", 5, 120, 5, (v) => `${v}M`],
@@ -437,7 +452,7 @@
       </div>`;
     }).join("");
     const ids = ["auto", ...D.palettes.map((p) => p.id)];
-    const cur = D.palettes.find((p) => p.id === S.settings.paletteID);
+    const cur = D.palettes.find((p) => p.id === (peek || S.settings.paletteID));
     const swatches = (cur ? [cur] : [D.palettes[0], D.palettes[1]]).map((t) =>
       `<span class="swatch" style="background:${t.k}"><i style="background:${t.k}"></i><i style="background:${t.m}"></i><i style="background:${t.p}"></i></span>`).join("");
     const changed = hasChanges();
@@ -447,9 +462,10 @@
       <div class="col gap6" style="margin-bottom:6px">
         <div class="row">${T(t("set.palette"), { scale: 1.5 })}<span class="spacer"></span>
           ${link("palette", T("<", { scale: 1.5 }), { dim: true, arg: "-1", label: t("set.prev", { label: t("set.palette").toLowerCase() }) })}
-          <span class="paletteName">${T(cur ? cur.name : t("set.auto"), { scale: 1.5 })}</span>
+          <span class="paletteName">${T(cur ? cur.name + (peek ? " *" : "") : t("set.auto"), { scale: 1.5 })}</span>
           ${link("palette", T(">", { scale: 1.5 }), { dim: true, arg: "1", label: t("set.next", { label: t("set.palette").toLowerCase() }) })}</div>
         <div class="row gap4"><span class="spacer"></span>${swatches}</div>
+        ${peek ? premiumOffer() : ""}
       </div>
       ${check(t("set.autoStart"), draft.autoStartNext, "draftToggle", "autoStartNext")}
       ${check(t("set.sounds"), draft.soundsOn, "draftToggle", "soundsOn")}
@@ -459,15 +475,16 @@
       ${showDev || S.settings.devMode || info.isDev ? check(t("set.dev"), S.settings.devMode, "devMode") : ""}
       ${S.settings.devMode ? `<div class="wide">${T(t("set.devHint"), { scale: 1, width: 256, align: "leading", tone: "mid" })}</div>` : ""}
       <div class="col gap10" style="padding-top:8px">
+      ${S.premium && S.premium.has ? `<div class="row">${T(t(S.premium.owned ? "prem.owned" : "prem.founder"), { scale: 1.5, tone: "mid" })}<span class="spacer"></span></div>` : ""}
       <div class="row">
         <span title="${esc(t("set.shareHelp"))}">${link("share", T(shareCopied ? t("set.copied") : t("set.share"), { scale: 1.5 }), { dim: true })}</span>
         <span class="spacer"></span>
       </div>
-      <div class="row">
+      ${PHONE ? "" : `<div class="row">
         <span title="${esc(t("set.supportHelp"))}">${link("open", T(t("set.support"), { scale: 1.5 }), { dim: true, arg: "support" })}</span>
         <span class="spacer"></span>
-        ${PHONE ? "" : link("quit", T(t("set.quit"), { scale: 1.5 }), { dim: true })}
-      </div>
+        ${link("quit", T(t("set.quit"), { scale: 1.5 }), { dim: true })}
+      </div>`}
       </div>
       <div class="col gap4" style="padding-top:10px">
         ${T(t("sig.line", { version: `V${info.version}`, author: "FLAVIO CASTILLO" }), { scale: 1, tone: "mid" })}
@@ -602,6 +619,7 @@
       case "tab":
         if (arg === "setup" && e.shiftKey) showDev = true;  // hold Shift to reveal developer mode
         if (arg !== "setup") draft = null;
+        peek = null;
         if (arg === "stats") { statsOffset = 0; week = null; monthOffset = 0; month = null; }
         if (arg === "pals") api.seenPals();
         if (arg === "setup") loginOn = await api.loginItem();
@@ -625,10 +643,14 @@
       case "apply": await applyDraft(); break;
       case "palette": {
         const ids = ["auto", ...D.palettes.map((p) => p.id)];
-        const i = Math.max(0, ids.indexOf(S.settings.paletteID));
-        api.action("set", { paletteID: ids[(i + +arg + ids.length) % ids.length] });
+        const i = Math.max(0, ids.indexOf(peek || S.settings.paletteID));
+        const next = ids[(i + +arg + ids.length) % ids.length];
+        // Android without premium: a premium palette is only shown (with the offer), not chosen.
+        if (paletteLocked(next)) peek = next;
+        else { peek = null; api.action("set", { paletteID: next }); }
         break;
       }
+      case "buyPremium": if (api.buyPremium) api.buyPremium(); break;
       case "devMode": api.action("set", { devMode: !S.settings.devMode }); break;
       case "cyclePal": {
         const ids = S.pals.map((p) => p.id);
@@ -665,22 +687,24 @@
     S = s;
     if (settingsChanged && tab === "setup" && draft && !hasChanges()) draft = null;  // after APPLY, start fresh
     if (tab === "stats" && settingsChanged) { week = null; month = null; }
+    // Android: bought premium while previewing a palette? It becomes the chosen one.
+    if (peek && S.premium && S.premium.has) { const id = peek; peek = null; api.action("set", { paletteID: id }); }
     render();
   });
-  api.onShown(() => { tab = "timer"; draft = null; render(); });
+  api.onShown(() => { tab = "timer"; draft = null; peek = null; render(); });
   Promise.all([api.info(), api.state()]).then(([i, s]) => { info = i; S = s; render(); });
   setInterval(drawScenes, 200);
 
   /** Android's Back button: other tabs go back to TIMER; on TIMER it leaves the app (returns false). */
   window.__back = () => {
     if (!S || !S.settings.onboarded || S.overlay) return false;
-    if (tab !== "timer") { tab = "timer"; draft = null; render(); return true; }
+    if (tab !== "timer") { tab = "timer"; draft = null; peek = null; render(); return true; }
     return false;
   };
 
   // Used by the automated smoke test (tests/smoke).
   window.__smoke = {
-    setTab: (name, opts = {}) => { tab = name; draft = null; week = null; month = null; statsMonth = !!opts.month; render(); return true; },
+    setTab: (name, opts = {}) => { tab = name; draft = null; peek = null; week = null; month = null; statsMonth = !!opts.month; render(); return true; },
     summary: () => ({ view, tab, text: root.innerText.replace(/\s+/g, " ").trim().slice(0, 400), canvases: document.querySelectorAll("canvas.scene").length, height: lastHeight }),
     playTest: () => new Audio("assets/sounds/complete.wav").play().then(() => "played").catch((e) => "no audio device: " + e.message),
   };

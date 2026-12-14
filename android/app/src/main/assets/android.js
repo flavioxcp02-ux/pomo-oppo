@@ -12,6 +12,16 @@
     save: (d) => N.save(JSON.stringify(d)),
   };
 
+  // ---------- Premium (Google Play): only Oppo and the OPPO, COAL and CANDY palettes are free ----------
+
+  const FREE_PALS = ["opossum"];
+  const FREE_PALETTES = ["auto", "oppo", "coal", "candy"];
+  const readPremium = () => { try { return JSON.parse(N.premium()); } catch (e) { return {}; } };
+  let prem = readPremium();
+  const hasPremium = () => !!(prem.owned || prem.founder);
+  const palFree = (id) => hasPremium() || FREE_PALS.includes(id);
+  const paletteFree = (id) => hasPremium() || FREE_PALETTES.includes(id);
+
   const listeners = { state: [], play: [], shown: [] };
   let overlay = null;  // "end" or "drama" while that screen is up
   const engine = new Engine({
@@ -20,7 +30,8 @@
     strings: window.OPPO.strings,
     systemLang: navigator.language,
     hooks: {
-      play: (sfx, loud) => listeners.play.forEach((f) => f(sfx, loud)),
+      // Without premium, reaching a pal's goal doesn't unlock it, so no "new pal" sound.
+      play: (sfx, loud) => { if (sfx !== "unlock" || hasPremium()) listeners.play.forEach((f) => f(sfx, loud)); },
       notify: () => {},  // in the app the screens say it; when it's closed, the alarms do
       showEndPopup: () => { overlay = "end"; vibrate(); },
       closeEndPopup: () => { if (overlay === "end") overlay = null; },
@@ -31,7 +42,31 @@
   });
   const vibrate = () => { try { N.vibrate(180); } catch (e) {} };
 
-  const snapshot = () => ({ ...engine.snapshot(), systemDark: N.isDark(), overlay });
+  /** Without premium, a premium pal or palette chosen before (or in a test) goes back to a free one. */
+  function enforcePremium() {
+    const s = engine.settings, back = {};
+    if (!palFree(s.animal)) back.animal = "opossum";
+    if (!paletteFree(s.paletteID)) back.paletteID = "auto";
+    if (Object.keys(back).length) engine.set(back);
+  }
+  enforcePremium();
+
+  function snapshot() {
+    const s = engine.snapshot();
+    const has = hasPremium();
+    // Premium doesn't hand pals out: it lets you earn them by studying (their goals, as on Mac and Windows).
+    // Without it, every pal but Oppo is premium, whatever the progress.
+    s.pals = s.pals.map((p) => {
+      const locked = !palFree(p.id);
+      return { ...p, unlocked: p.unlocked && !locked, premium: locked };
+    });
+    if (!has) s.hasNewPal = false;
+    s.premium = {
+      has, owned: !!prem.owned, founder: !!prem.founder, available: !!prem.available, price: prem.price || "",
+      pending: !!prem.pending, freePalettes: FREE_PALETTES,
+    };
+    return { ...s, systemDark: N.isDark(), overlay };
+  }
   function push() {
     const s = snapshot();
     listeners.state.forEach((f) => f(s));
@@ -101,6 +136,8 @@
       if (!ACTIONS.has(name)) return;
       // Ask for notifications the first time a timer starts, when it's clear why they're needed.
       if ((name === "start" || name === "toggle") && !askedForNotifications) { askedForNotifications = true; N.askForNotifications(); }
+      if (name === "choose" && !palFree(String(args[0]))) return;  // and the engine checks the pal's goal
+      if (name === "set" && args[0] && "paletteID" in args[0] && !paletteFree(args[0].paletteID)) return;
       engine[name](...args);
       push();
     },
@@ -115,6 +152,7 @@
     hide: () => N.moveToBack(),
     open: (which) => N.open(String(which)),
     share: () => Promise.resolve(N.copyLink()),
+    buyPremium: () => Promise.resolve(N.buyPremium()),
     loginItem: () => Promise.resolve(false),
     setLoginItem: () => Promise.resolve(false),
     quit: () => N.moveToBack(),
@@ -132,6 +170,7 @@
     isBackground: () => background,
     pauseCount: () => pauses,
     themeChanged: () => push(),
+    premiumChanged: () => { prem = readPremium(); enforcePremium(); push(); },
     back: () => {
       if (overlay === "end") { engine.dismissEndPopup(false); push(); return true; }
       return window.__back ? window.__back() : false;

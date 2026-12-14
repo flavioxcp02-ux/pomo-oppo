@@ -58,3 +58,8 @@ android {
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!main.js:!preload.js:!smoke.js:!index.html:!icon.png"
     }
 }
+
+dependencies {
+    // Premium: the one purchase in Google Play (Premium.java).
+    implementation("com.android.billingclient:billing:8.0.0")
+}
