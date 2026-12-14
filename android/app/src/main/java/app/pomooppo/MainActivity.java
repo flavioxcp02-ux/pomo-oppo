@@ -234,7 +234,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void open(String which) {
             // No "support" (Cafecito) link on Android: Google Play only allows payments through Google Play.
-            Uri uri = "email".equals(which) ? Uri.parse("mailto:flavioxcp02@gmail.com?subject=Pomo%20Oppo") : null;
+            Uri uri = "email".equals(which) ? Uri.parse("mailto:pomooppooficial@gmail.com?subject=Pomo%20Oppo") : null;
             if (uri != null) runOnUiThread(() -> openExternal(uri));
         }
 

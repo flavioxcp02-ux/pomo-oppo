@@ -455,7 +455,7 @@
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-t]").forEach((el) => { el.innerHTML = t(el.dataset.t); });
     const play = document.getElementById("play-ask");
-    if (play) play.href = "mailto:flavioxcp02@gmail.com?subject=" + encodeURIComponent(t("play.subject")) + "&body=" + encodeURIComponent(t("play.body"));
+    if (play) play.href = "mailto:pomooppooficial@gmail.com?subject=" + encodeURIComponent(t("play.subject")) + "&body=" + encodeURIComponent(t("play.body"));
     document.querySelector("#lang .px").dataset.px = NEXT_LANG[lang].toUpperCase();
     document.getElementById("swatches").setAttribute("aria-label", t("palettes"));
     renderAllPx();

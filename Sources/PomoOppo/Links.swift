@@ -3,7 +3,7 @@ import AppKit
 /// The author's contact details and the donation page. Shown, very small, at the bottom of SETUP.
 enum Links {
     static let authorName = "Flavio Castillo"
-    static let authorEmail = "flavioxcp02@gmail.com"
+    static let authorEmail = "pomooppooficial@gmail.com"
 
     /// The donation page (Cafecito). Leave empty to hide the SUPPORT button.
     static let support = "https://cafecito.app/flaviocastillo"

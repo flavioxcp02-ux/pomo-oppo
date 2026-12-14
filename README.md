@@ -125,7 +125,7 @@ I built Pomo Oppo just for fun, because I really wanted a cute app to keep me co
 
 To be upfront: I vibe-coded it. The ideas, the feedback and the endless "make it cuter" requests were mine, but the code and the pixel art were written by [Claude Code](https://claude.com/claude-code), Anthropic's AI coding assistant, over a few conversations.
 
-Made by **Flavio Castillo**. Questions, ideas or work inquiries: [flavioxcp02@gmail.com](mailto:flavioxcp02@gmail.com).
+Made by **Flavio Castillo**. Questions, ideas or work inquiries: [pomooppooficial@gmail.com](mailto:pomooppooficial@gmail.com).
 
 ## Support Oppo
 

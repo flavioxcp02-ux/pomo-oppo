@@ -8,7 +8,7 @@ const { Engine } = require("./engine.js");
 const APP_ID = "app.pomooppo.PomoOppo";
 const LINKS = {
   support: "https://cafecito.app/flaviocastillo",
-  email: "mailto:flavioxcp02@gmail.com?subject=Pomo%20Oppo",
+  email: "mailto:pomooppooficial@gmail.com?subject=Pomo%20Oppo",
 };
 const smokeDir = (process.argv.find((a) => a.startsWith("--smoke-test=")) || "").split("=").slice(1).join("=") || null;
 const SMOKE = !!smokeDir;

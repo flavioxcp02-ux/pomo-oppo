@@ -501,7 +501,7 @@
       </div>
       <div class="col gap4" style="padding-top:10px">
         ${T(t("sig.line", { version: `V${info.version}`, author: "FLAVIO CASTILLO" }), { scale: 1, tone: "mid" })}
-        <button class="link" style="padding:0" data-act="open" data-arg="email" title="${esc(t("sig.write", { author: "Flavio Castillo" }))}" aria-label="${esc(t("sig.write", { author: "Flavio Castillo" }))}">${T("FLAVIOXCP02@GMAIL.COM", { scale: 1, tone: "mid" })}</button>
+        <button class="link" style="padding:0" data-act="open" data-arg="email" title="${esc(t("sig.write", { author: "Flavio Castillo" }))}" aria-label="${esc(t("sig.write", { author: "Flavio Castillo" }))}">${T("POMOOPPOOFICIAL@GMAIL.COM", { scale: 1, tone: "mid" })}</button>
       </div>
     </div>`;
   }
