@@ -28,6 +28,8 @@ enum Promo {
         baseTheme = .light
         if selectPlum(name) { return }
         if selectTecnicas(name) { return }
+        if selectDatos(name) { return }
+        if selectBrocoli(name) { return }
         if selectAd(name) { return }
         if selectWeek(name) { return }
         switch name {
