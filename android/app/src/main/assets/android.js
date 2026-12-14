@@ -14,9 +14,9 @@
 
   // ---------- Premium (Google Play) ----------
   // Free: the four pals earned by studying and the OPPO, COAL, CANDY and PLUM palettes. Premium adds CAPI,
-  // POMPÓN and MOCHI (also earned by studying, with harder goals) and every other palette.
+  // POMPÓN, MOCHI and TIMBU (also earned by studying, with harder goals) and every other palette.
 
-  const PREMIUM_PALS = ["capybara", "bunny", "dachshund"];
+  const PREMIUM_PALS = ["capybara", "bunny", "dachshund", "cat"];
   const FREE_PALETTES = ["auto", "oppo", "coal", "candy", "night"];
   const readPremium = () => { try { return JSON.parse(N.premium()); } catch (e) { return {}; } };
   let prem = readPremium();

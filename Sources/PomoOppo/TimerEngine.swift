@@ -226,6 +226,7 @@ final class TimerEngine: ObservableObject {
             let r = records[key]!
             s.pomodoros += r.pomodoros
             s.focusSeconds += r.focusSeconds
+            if r.pomodoros > 0 { s.studyDays += 1 }
             guard isGoalDay(r), let date = parser.date(from: key) else { run = 0; previous = nil; continue }
             s.goalDays += 1
             if let p = previous, Calendar.current.dateComponents([.day], from: p, to: date).day == 1 {

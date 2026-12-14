@@ -154,6 +154,27 @@ enum Sprites {
         "...........KKKKKKKKKKKKKKKKK",
     ])
 
+    /// Android premium: TIMBU the cat, from the maker's drawing. Faces you, with a white blaze and its tail up.
+    static let catSide = PixelBuffer(sprite: [
+        "...KK......KK",
+        "..KIMK....KMIK",
+        "..KIIMKKKKMIIK",
+        "..KIMMMMMMMMIK",
+        "..KMMMMLMMMMMK",
+        "..KMMMLLLMMMMMK.....K",
+        "..KMMMLLLMMMMMK....KMK",
+        "KKKMMMLLLMMMMMKK...KMMK",
+        ".KMMMLLKLLMMMMK.....KMK",
+        "K.KLLLLLLLLLMK.K....KMK",
+        "...KLLLLLLLMKKKKKK.KMMK",
+        "....KKKKKKKKMMMMMMKMMK",
+        ".....KMMMMLMMMMMMMMKK",
+        ".....KLLLLMMMMMMMMMK",
+        ".....KMLLMMMMMMMMMMK",
+        "......KLLMMMMMMKMMMK",
+        "......KKKKKKKKKKKKKK",
+    ])
+
     // MARK: Tails (drawn behind the body, curving up)
 
     static let opossumTail = PixelBuffer(sprite: [

@@ -21,6 +21,7 @@ const ANIMALS = [
   { id: "capybara", name: "CAPI", species: "CAPYBARA", unlock: { kind: "pomodoros", n: 50 }, androidOnly: true },
   { id: "bunny", name: "POMPÓN", species: "BUNNY", unlock: { kind: "goalDays", n: 10 }, androidOnly: true },
   { id: "dachshund", name: "MOCHI", species: "DACHSHUND", unlock: { kind: "streak", n: 10 }, androidOnly: true },
+  { id: "cat", name: "TIMBU", species: "CAT", unlock: { kind: "studyDays", n: 30 }, androidOnly: true },
 ];
 const animalById = (id) => ANIMALS.find((a) => a.id === id) || ANIMALS[0];
 
@@ -29,6 +30,7 @@ function unlockProgress(u, s) {
     case "free": return { done: 1, needed: 1 };
     case "pomodoros": return { done: Math.min(s.pomodoros, u.n), needed: u.n };
     case "goalDays": return { done: Math.min(s.goalDays, u.n), needed: u.n };
+    case "studyDays": return { done: Math.min(s.studyDays || 0, u.n), needed: u.n };
     default: return { done: Math.min(s.bestStreak, u.n), needed: u.n };
   }
 }
@@ -274,12 +276,13 @@ class Engine {
 
   lifetimeStats() {
     const records = { ...this.days, [this.dayKey]: this.today };
-    const s = { pomodoros: 0, focusSeconds: 0, goalDays: 0, bestStreak: 0 };
+    const s = { pomodoros: 0, focusSeconds: 0, goalDays: 0, bestStreak: 0, studyDays: 0 };
     let run = 0, previous = null;
     for (const key of Object.keys(records).sort()) {
       const r = { ...emptyDay(), ...records[key] };
       s.pomodoros += r.pomodoros;
       s.focusSeconds += r.focusSeconds;
+      if (r.pomodoros > 0) s.studyDays++;
       if (!this.isGoalDay(r)) { run = 0; previous = null; continue; }
       s.goalDays++;
       run = previous && daysBetween(previous, key) === 1 ? run + 1 : 1;

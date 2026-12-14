@@ -85,6 +85,7 @@ enum SiteExport {
             case .pomodoros(let n): rule = ["kind": "pomodoros", "n": n]
             case .goalDays(let n): rule = ["kind": "goalDays", "n": n]
             case .streak(let n): rule = ["kind": "streak", "n": n]
+            case .studyDays(let n): rule = ["kind": "studyDays", "n": n]
             }
             return ["id": a.rawValue, "name": a.name, "species": a.species, "unlockText": a.unlock.text, "unlock": rule,
                     "androidOnly": a.androidOnly]
