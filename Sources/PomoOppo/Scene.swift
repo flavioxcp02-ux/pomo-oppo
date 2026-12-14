@@ -33,7 +33,7 @@ enum SceneBuilder {
     static let palX = 21
     static var palY: Int { tableY - legLength - 13 }  // top of the 14-row side sprite: feet rest on the desk
 
-    /// True while a dark-palette picture is drawn: there FENN's nose takes the fur color (in ink it would vanish).
+    /// True while a dark-palette picture is drawn: there some noses take the fur color (in ink they'd vanish).
     private static var drawingDark = false
     static func inDark<T>(_ dark: Bool, _ draw: () -> T) -> T {
         let was = drawingDark
@@ -94,7 +94,7 @@ enum SceneBuilder {
 
         case .drama(.playDead, revealed: false):
             // Belly-up with its legs in the air: the opossum classic.
-            let body = standing(animal, eyes: .dead, tongue: true, legs: 6).flippedVertically()
+            let body = standing(animal, eyes: .dead, legs: 6).flippedVertically()
             let twitch = frame % 15 == 0 ? 1 : 0
             a.draw(body, at: palX - (animal == .mouse ? 2 : 0), tableY - body.height - twitch)
 
@@ -133,7 +133,7 @@ enum SceneBuilder {
         let K = animal.eyeTone
         let ey = animal.eyeY
         if animal.hasCheeks { b[6, 9] = .mid; b[11, 9] = .mid }  // rosy cheeks
-        if animal == .fox && drawingDark { b[0, 10] = .mid }  // FENN's nose, fur-colored on dark palettes
+        if drawingDark { for (x, y) in animal.darkNose { b[x, y] = .mid } }  // the nose, fur-colored on dark palettes
         for ex in [6, 10] where animal == .raccoon {  // shades on: only a glint, or the mood drawn on the lenses
             switch eyes {
             case .open, .reading: b[ex, 6] = K
