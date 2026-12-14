@@ -18,7 +18,7 @@ const ANIMALS = [
   { id: "mouse", name: "NIBBLES", species: "MOUSE", unlock: { kind: "streak", n: 5 } },
   // Android only (premium in Google Play): the phone engine has them, Windows doesn't show them.
   { id: "capybara", name: "CAPI", species: "CAPYBARA", unlock: { kind: "pomodoros", n: 25 }, androidOnly: true },
-  { id: "bunny", name: "MOCHI", species: "BUNNY", unlock: { kind: "goalDays", n: 7 }, androidOnly: true },
+  { id: "bunny", name: "POMPÓN", species: "BUNNY", unlock: { kind: "goalDays", n: 7 }, androidOnly: true },
 ];
 const animalById = (id) => ANIMALS.find((a) => a.id === id) || ANIMALS[0];
 

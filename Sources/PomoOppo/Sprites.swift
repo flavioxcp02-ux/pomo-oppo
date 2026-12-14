@@ -98,40 +98,42 @@ enum Sprites {
         "...........KKKKKKKKKKKKKK",
     ])
 
-    /// Android premium: CAPI the capybara. Round and chill (half-closed eyes, see SceneBuilder.face), tiny ears.
+    /// Android premium: CAPI the capybara, from the maker's drawing. One eye (Animal.eyesX), dark snout (J: solid, so it stays visible on dark palettes), short legs.
     static let capybaraSide = PixelBuffer(sprite: [
-        "............KK.KK",
-        "...........KMMKMMKKKKKKK",
-        ".......KKKKKMMMMMMMMMMMMKK",
-        ".....KKMMMMMMMMMMMMMMMMMMMMK",
-        "....KMMMMMMMMMMMMMMMMMMMMMMMMK",
-        "...KMMMMMMMMMMMMMMMMMMMMMMMMMMK",
-        "..KMMMMMMMMMMMMMMMMMMMMMMMMMMMK",
-        ".KLLLLLLLLLLMMMMMMMMMMMMMMMMMMK",
-        "KKLLLLLLLLLLLMMMMMMMMMMMMMMMMMK",
-        "KLLLLLLLLLLLLMMMMMMMMMMMMMMMMMK",
-        "KLLLLLLLLLLLMMMMMMMMMMMMMMMMMK",
-        ".KKLLLLLLLLLMMMMMMMMMMMMMMMMK",
-        "...KKKKKKKKKMMMMMMMMMMMMMMMKK",
-        "...........KKKKKKKKKKKKKKKK",
+        "",
+        ".......K..KK",
+        "......KJKKJMK.KKKKKKK",
+        ".....KMMMMKMKKMMMMMMMKK",
+        "...KKMMMMMMKJMMMMMMMMMMK",
+        ".KKMMMMMMMMMMMMMMMMMMMMMK",
+        "KJJJJMMMMMMMMMMMMMMMMMMMK",
+        "KKJKJMMMLLMMMMMMMMMMMMMMK",
+        "KJKJJMMMMMMMMMMMMMMMMMMMK",
+        "KJKJJMMMMMMMMMMMMMMMMMMMK",
+        "KJKJJMMMMMJMMMMMMMMMMMMMK",
+        ".KJKJMMMMKMMMMMMMMKMMMMK",
+        "..KKKKKKKMMMMMMMMMMMMMMK",
+        "........KKKKKKKKKKKKKKK",
     ])
 
-    /// Android premium: MOCHI the bunny. White round face, tall ears with pink insides.
+    /// Android premium: POMPÓN the bunny, from the maker's drawing. Tall ears (2 rows of headroom), cotton tail.
     static let bunnySide = PixelBuffer(sprite: [
-        "......KK...KK",
-        ".....KLMK.KLMK",
-        ".....KLMK.KLMKKKKKKKKK",
-        ".....KLMKKKLMKMMMMMMMMKK",
-        "....KKLLLLLLLKMMMMMMMMMMMK",
-        "...KLLLLLLLLLLMMMMMMMMMMMMK",
-        "..KLLLLLLLLLLLLMMMMMMMMMMMMK",
-        ".KLLLLLLLLLLLLLMMMMMMMMMMMMK",
-        ".KLLLLLLLLLLLLLMMMMMMMMMMMMK",
-        ".KLLLLLLLLLLLLLMMMMMMMMMMMMK",
-        "KMLLLLLLLLLLLLMMMMMMMMMMMMK",
-        ".KKLLLLLLLLLLMMMMMMMMMMMMK",
-        "...KKKKKKKKKKMMMMMMMMMMMKK",
-        "...........KKKKKKKKKKKKKK",
+        ".......KK...KK",
+        "......KMMK.KMMK",
+        "......KMMK.KMMK",
+        "......KMMK.KMMK",
+        "......KMMK.KMMKKKKKKKK",
+        ".......KMKKKMKMMMMMMMMKK",
+        "......KMMMMMMMMMMMMMMMMMK",
+        ".....KLLLLMMMMMMMMMMMMMMMK",
+        "....KLLLLLLLLMMMMMMMMMMMMK",
+        "...KLLLLLLLLLMMMMMMMMMMMMKKK",
+        "...KLLLLLLLLLMMMMMMMMMMMMKLLK",
+        "..KMMLLLLLLLLMMMMMMMMMMMMKLLK",
+        "..KMLLLLLLLLMMMMMMMMMMMMMKLK",
+        "...KKLLLLLLMMMMMMMMMMMMMKKK",
+        ".....KKKKKKKMMMMMMMMMMMKK",
+        "...........KKKKKKKKKKKKK",
     ])
 
     // MARK: Tails (drawn behind the body, curving up)
@@ -153,14 +155,6 @@ enum Sprites {
         "..........M.",
         ".........M..",
         "MMMMMMMMM...",
-    ])
-
-    /// The bunny's cotton tail.
-    static let puffTail = PixelBuffer(sprite: [
-        ".KKK.",
-        "KLLLK",
-        "KLLLK",
-        ".KKK.",
     ])
 
     static let bushyTail = PixelBuffer(sprite: [

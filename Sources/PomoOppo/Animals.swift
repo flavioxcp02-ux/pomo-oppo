@@ -54,7 +54,7 @@ enum Animal: String, CaseIterable, Identifiable {
         case .fox: "FENN"
         case .mouse: "NIBBLES"
         case .capybara: "CAPI"
-        case .bunny: "MOCHI"
+        case .bunny: "POMPÓN"
         }
     }
 
@@ -98,12 +98,30 @@ enum Animal: String, CaseIterable, Identifiable {
             return t
         case .mouse: return Sprites.thinTail
         case .capybara: return nil  // capybaras have next to no tail
-        case .bunny: return Sprites.puffTail
+        case .bunny: return nil  // the cotton tail is drawn into the body
         }
     }
 
     /// Where the legs start (columns of the side sprite).
-    var legsX: [Int] { self == .capybara ? [11, 15, 22, 26] : [11, 15, 20, 24] }  // CAPI is longer
+    var legsX: [Int] {
+        switch self {
+        case .capybara: [7, 11, 16, 20]
+        case .bunny: [11, 15, 19, 22]
+        default: [11, 15, 20, 24]
+        }
+    }
+
+    // Drawn from the maker's own designs, CAPI and POMPÓN don't follow the first four pals' template exactly:
+    /// Rows of the side sprite above the template's top row (POMPÓN's tall ears).
+    var headroom: Int { self == .bunny ? 2 : 0 }
+    /// Where the eyes go (left column of each 2 x 2 eye) and their top row, in template coordinates.
+    var eyesX: [Int] { self == .capybara ? [7] : [6, 10] }
+    var eyeY: Int { self == .capybara ? 5 : 6 }
+    /// Leg rows hidden under the body: short, stubby legs.
+    var legTrim: Int { androidOnly ? 1 : 0 }
+    /// The pink cheeks and the twitching nose (CAPI's snout and POMPÓN's nose are drawn in).
+    var hasCheeks: Bool { self != .capybara }
+    var sniffs: Bool { !androidOnly }
 
     var hasTongue: Bool { true }
 }

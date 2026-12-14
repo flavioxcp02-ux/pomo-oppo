@@ -100,12 +100,28 @@ enum SceneBuilder {
 
     // MARK: - Pals
 
-    /// The side sprite with an eye style (eyes at columns 6 and 10).
+    /// The side sprite with an eye style (eyes at Animal.eyesX, usually columns 6 and 10). Template coordinates
+    /// are moved down by the pal's headroom (rows above the template's top).
     static func face(_ animal: Animal, eyes: EyeStyle, tongue: Bool = false, sniff: Bool = false) -> PixelBuffer {
-        let eyes = animal == .capybara && eyes == .open ? .reading : eyes  // CAPI's calm, half-closed look
-        var b = animal.side
+        let side = animal.side
+        let h = animal.headroom
+        var t = PixelBuffer(width: side.width, height: side.height - h)  // drawn in template coordinates...
+        t.draw(side, at: 0, -h)
+        var b = drawFace(t, animal, eyes: eyes, tongue: tongue, sniff: sniff)
+        if h > 0 {  // ...then the headroom rows go back on top
+            var out = PixelBuffer(width: b.width, height: b.height + h)
+            out.draw(side, at: 0, 0)
+            out.draw(b, at: 0, h)
+            b = out
+        }
+        return b
+    }
+
+    private static func drawFace(_ base: PixelBuffer, _ animal: Animal, eyes: EyeStyle, tongue: Bool, sniff: Bool) -> PixelBuffer {
+        var b = base
         let K = animal.eyeTone
-        b[6, 9] = .mid; b[11, 9] = .mid  // rosy cheeks
+        let ey = animal.eyeY
+        if animal.hasCheeks { b[6, 9] = .mid; b[11, 9] = .mid }  // rosy cheeks
         for ex in [6, 10] where animal == .raccoon {  // shades on: only a glint, or the mood drawn on the lenses
             switch eyes {
             case .open, .reading: b[ex, 6] = K
@@ -116,16 +132,17 @@ enum SceneBuilder {
             case .wink: if ex == 6 { b[ex, 6] = K }
             }
         }
-        for ex in [6, 10] where animal != .raccoon {  // each eye is 2 x 2, left column at ex
+        let winkX = animal.eyesX.count > 1 ? animal.eyesX[0] : -1  // with one eye, the wink is the happy one
+        for ex in animal.eyesX where animal != .raccoon {  // each eye is 2 x 2, left column at ex
             switch eyes {
-            case .open: b.fill(ex, 6, 2, 2, K)
-            case .reading: b.fill(ex, 7, 2, 1, K)
-            case .closed: b.fill(ex, 7, 2, 1, K)
-            case .happy: b[ex - 1, 7] = K; b[ex, 6] = K; b[ex + 1, 6] = K; b[ex + 2, 7] = K
+            case .open: b.fill(ex, ey, 2, 2, K)
+            case .reading: b.fill(ex, ey + 1, 2, 1, K)
+            case .closed: b.fill(ex, ey + 1, 2, 1, K)
+            case .happy: b[ex - 1, ey + 1] = K; b[ex, ey] = K; b[ex + 1, ey] = K; b[ex + 2, ey + 1] = K
             case .dead:
-                for (dx, dy) in [(-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)] { b[ex + dx, 6 + dy] = K }
+                for (dx, dy) in [(-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)] { b[ex + dx, ey + dy] = K }
             case .wink:
-                if ex == 6 { b.fill(ex, 6, 2, 2, K) } else { b[ex - 1, 7] = K; b[ex, 6] = K; b[ex + 1, 6] = K; b[ex + 2, 7] = K }
+                if ex == winkX { b.fill(ex, ey, 2, 2, K) } else { b[ex - 1, ey + 1] = K; b[ex, ey] = K; b[ex + 1, ey] = K; b[ex + 2, ey + 1] = K }
             }
         }
         if tongue && animal.hasTongue {
@@ -133,14 +150,15 @@ enum SceneBuilder {
             b[3, 12] = .mid
             b[3, 13] = .mid
         }
-        if sniff { b[0, 9] = .mid }  // nose twitch
+        if sniff && animal.sniffs { b[0, 9] = .mid }  // nose twitch
         return b
     }
 
     /// Side sprite + legs + tail, for portraits and the belly-up pose.
     static func standing(_ animal: Animal, eyes: EyeStyle, tongue: Bool = false, legs: Int = legLength) -> PixelBuffer {
-        var b = PixelBuffer(width: 42, height: 14 + legs)
-        drawPal(&b, animal, at: 2, 0, eyes: eyes, legs: legs, tongue: tongue)
+        let h = animal.headroom, trim = min(animal.legTrim, max(legs - 1, 0))
+        var b = PixelBuffer(width: 42, height: 14 + legs + h - trim)
+        drawPal(&b, animal, at: 2, h - trim, eyes: eyes, legs: legs, tongue: tongue)
         return b.trimmedWidth()
     }
 
@@ -153,18 +171,21 @@ enum SceneBuilder {
     private static func drawPal(_ b: inout PixelBuffer, _ animal: Animal, at x: Int, _ y: Int, eyes: EyeStyle,
                                 legs: Int, swish: Bool = false, sniff: Bool = false, tongue: Bool = false,
                                 frontLegs: [Int]? = nil) {
+        // Short-legged pals sit lower, so their feet still reach the desk.
+        let trim = min(animal.legTrim, max(legs - 1, 0))
+        let y = y + trim
         if let tail = animal.tail {
             let t = swish ? swished(tail) : tail
             b.draw(t, at: x + 26, y + 12 - t.height)
         }
         let body = face(animal, eyes: eyes, tongue: tongue, sniff: sniff)
         for (i, lx) in animal.legsX.enumerated() {  // dark legs with pink feet
-            let len = i < (frontLegs?.count ?? 0) ? frontLegs![i] : legs
+            let len = (i < (frontLegs?.count ?? 0) ? frontLegs![i] : legs) - trim
             guard len > 0 else { continue }
             b.fill(x + lx, y + 13, 2, len, .solid)
             b.fill(x + lx - 1, y + 13 + len - 1, 2, 1, .mid)
         }
-        b.draw(body, at: x, y)
+        b.draw(body, at: x, y - animal.headroom)
         if animal == .mouse {
             for (dx, dy) in [(-1, 9), (-2, 8), (-1, 11), (-2, 12)] { b[x + dx, y + dy] = .mid }
         }
