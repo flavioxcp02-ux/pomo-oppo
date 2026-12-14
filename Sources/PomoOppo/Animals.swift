@@ -138,7 +138,7 @@ enum Animal: String, CaseIterable, Identifiable {
     /// Nose and snout pixels (template coordinates) drawn in the snout color on dark palettes (Tone.snout).
     var darkNose: [(Int, Int)] {
         switch self {
-        case .fox, .raccoon: [(0, 10), (1, 10), (2, 10)]  // the whole tip, so the nose doesn't float
+        case .fox, .raccoon: [(1, 10), (2, 10)]  // joined to the face (the tip pixel stays dark, like the outline)
         case .dachshund: [(1, 7), (2, 7), (3, 7), (4, 7), (1, 8), (2, 8)]
         default: []
         }
