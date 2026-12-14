@@ -138,6 +138,7 @@
     await wait(300);
     check(e.settings.animal === "opossum", "CAPI can't be chosen without premium", e.settings.animal);
     await shot("16-premium-pals");
+    check(!!window.pomo.testPremium && !!window.pomo.testUnlockAll, "the test build has the TEST buttons");
     N.debugPremium("owned");
     await wait(800);
     check(!text().includes("PREMIUM:") && text().includes("HIT YOUR GOAL ON 10 DAYS") && text().includes("REACH A 10 DAY STREAK") && text().includes("STUDY ON 30 DAYS"), "with premium, POMPÓN, MOCHI and TIMBU show their goals", text().slice(0, 400));

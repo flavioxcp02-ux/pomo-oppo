@@ -3,7 +3,7 @@
 # takes the screenshots it asks for, sends it to the background, checks that Android rings the
 # "Pomodoro done!" notification by itself, and brings it back. Usage: android/ci/smoke.sh <apk> <out-dir>
 set -u
-APK="$1"; OUT="$2"; PKG=app.pomooppo.PomoOppo
+APK="$1"; OUT="$2"; PKG=app.pomooppo.PomoOppo.test
 mkdir -p "$OUT"
 adb wait-for-device
 adb shell settings put global window_animation_scale 0

@@ -35,6 +35,10 @@ android {
     }
 
     buildTypes {
+        // The test build installs next to the real app ("Pomo Oppo TEST"), so trying it never touches your data.
+        debug {
+            applicationIdSuffix = ".test"
+        }
         release {
             isMinifyEnabled = false
             // Without the release key (on a developer machine or in a pull request) the APK is signed with the debug key.

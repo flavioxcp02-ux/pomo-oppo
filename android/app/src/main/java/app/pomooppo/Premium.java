@@ -54,8 +54,9 @@ final class Premium implements PurchasesUpdatedListener {
         if (!prefs.contains("founder")) prefs.edit().putBoolean("founder", savedData.exists()).apply();
     }
 
-    boolean founder() { return prefs.getBoolean("founder", false); }
-    boolean owned() { return prefs.getBoolean("owned", false); }
+    // The "test" flags are set only by the test build's buttons (debugSet); Google Play's answer never clears them.
+    boolean founder() { return prefs.getBoolean("founder", false) || prefs.getBoolean("testFounder", false); }
+    boolean owned() { return prefs.getBoolean("owned", false) || prefs.getBoolean("testOwned", false); }
 
     /** What the page needs to know, as JSON. */
     String state() {
@@ -186,7 +187,7 @@ final class Premium implements PurchasesUpdatedListener {
 
     /** Test builds only: pretend to own premium, be a founder, or neither. */
     void debugSet(String mode) {
-        prefs.edit().putBoolean("owned", "owned".equals(mode)).putBoolean("founder", "founder".equals(mode)).apply();
+        prefs.edit().putBoolean("testOwned", "owned".equals(mode)).putBoolean("testFounder", "founder".equals(mode)).apply();
         changed.run();
     }
 }

@@ -165,6 +165,15 @@
     share: () => Promise.resolve(N.copyLink()),
     reportBug: (subject, body) => N.reportBug(String(subject), String(body)),
     buyPremium: () => Promise.resolve(N.buyPremium()),
+    // Test build only (debug APK): premium on/off and every pal at once, to try the full version on a phone.
+    ...(N.isTestBuild && N.isTestBuild() ? {
+      testPremium: () => N.debugPremium(hasPremium() ? "none" : "owned"),
+      testUnlockAll: () => {
+        engine.pals.forEach((a) => engine.unlocked.add(a.id));
+        engine.saveToday();
+        push();
+      },
+    } : {}),
     loginItem: () => Promise.resolve(false),
     setLoginItem: () => Promise.resolve(false),
     quit: () => N.moveToBack(),

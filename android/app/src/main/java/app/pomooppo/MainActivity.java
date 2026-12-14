@@ -295,6 +295,12 @@ public class MainActivity extends Activity {
             return premium.buy();
         }
 
+        /** True in the test build (debug APK): SETUP then shows the TEST buttons. */
+        @JavascriptInterface
+        public boolean isTestBuild() {
+            return (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        }
+
         /** Test builds only: "owned", "founder" or "none". */
         @JavascriptInterface
         public void debugPremium(String mode) {

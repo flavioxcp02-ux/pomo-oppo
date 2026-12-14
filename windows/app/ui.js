@@ -484,6 +484,14 @@
         <span title="${esc(t("set.reportHelp"))}">${link("report", T(t("set.report"), { scale: 1.5 }), { dim: true })}</span>
         <span class="spacer"></span>
       </div>` : ""}
+      ${api.testPremium ? `<div class="row">
+        ${link("testPremium", T(S.premium && S.premium.has ? "TEST: PREMIUM ON" : "TEST: PREMIUM OFF", { scale: 1.5 }), { dim: true })}
+        <span class="spacer"></span>
+      </div>
+      <div class="row">
+        ${link("testUnlockAll", T("TEST: EARN EVERY PAL", { scale: 1.5 }), { dim: true })}
+        <span class="spacer"></span>
+      </div>` : ""}
       ${PHONE ? "" : `<div class="row">
         <span title="${esc(t("set.supportHelp"))}">${link("open", T(t("set.support"), { scale: 1.5 }), { dim: true, arg: "support" })}</span>
         <span class="spacer"></span>
@@ -655,6 +663,8 @@
         break;
       }
       case "buyPremium": if (api.buyPremium) api.buyPremium(); break;
+      case "testPremium": if (api.testPremium) api.testPremium(); break;
+      case "testUnlockAll": if (api.testUnlockAll) api.testUnlockAll(); break;
       case "report": if (api.reportBug) api.reportBug(t("report.subject"), t("report.body")); break;
       case "devMode": api.action("set", { devMode: !S.settings.devMode }); break;
       case "cyclePal": {
