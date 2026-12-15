@@ -69,11 +69,12 @@ enum SceneBuilder {
                 if i % 8 != 7 || row % 2 == 1 { a[sx + i % 8, sy + row] = .mid }  // ragged line ends
             }
             if (frame / 3) % 2 == 0 && typed < 32 { a[sx + typed % 8, sy + typed / 8] = .paper }  // cursor
-            a.draw(Sprites.keyboard, at: palX + 8, tableY - 2)
+            let keysX = palX + animal.legsX[0] - 3  // under the front paws, wherever this pal has them
+            a.draw(Sprites.keyboard, at: keysX, tableY - 2)
             let tap = typing ? (frame / 2) % 2 : -1  // which front paw is up
             drawPal(&a, animal, at: palX, palY, eyes: frame % 35 == 0 ? .closed : .open, legs: legLength,
                     swish: swish, frontLegs: [tap == 0 ? 1 : 2, tap == 1 ? 1 : 2])
-            if typing && frame % 4 < 2 { a[palX + 12 + 4 * max(tap, 0), tableY - 2] = .ink }  // key pressed
+            if typing && frame % 4 < 2 { a[keysX + 4 + 4 * max(tap, 0), tableY - 2] = .ink }  // key pressed
 
         case .rest:
             drawPal(&a, animal, at: palX, palY + legLength - 1, eyes: .closed, legs: 0)  // lying flat on the desk
