@@ -55,9 +55,9 @@ jobs:
             echo "No release key: the release APK is signed with the debug key (fine for testing, not for publishing)."
           fi
 
-      - name: Build the APKs
+      - name: Build the APKs and the Google Play bundle
         working-directory: android
-        run: gradle --no-daemon assembleDebug assembleRelease
+        run: gradle --no-daemon assembleDebug assembleRelease bundleRelease
 
       - name: Upload the APKs
         if: matrix.api-level == 35
@@ -65,6 +65,15 @@ jobs:
         with:
           name: android-apk
           path: android/app/build/outputs/apk/**/*.apk
+
+      # What Google Play takes instead of an APK. Only when it's signed with the release key: Play rejects the debug key.
+      - name: Upload the Google Play bundle
+        if: matrix.api-level == 35 && env.POMO_KEYSTORE != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: google-play-bundle
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
 
       - name: Enable KVM for the emulator
         run: |
