@@ -181,7 +181,7 @@ function broadcast() {
   const state = { ...engine.snapshot(), systemDark: nativeTheme.shouldUseDarkColors };
   for (const w of [popover, endWin, dramaWin]) if (w && !w.isDestroyed()) w.webContents.send("state", state);
   if (tray && !tray.isDestroyed()) {
-    tray.setToolTip(engine.runState === "idle" ? "Pomo Oppo" : `Pomo Oppo - ${state.phaseTitle} ${state.remainingText}${engine.runState === "paused" ? " (paused)" : ""}`);
+    tray.setToolTip(engine.runState === "idle" ? "Pomo Oppo" : `Pomo Oppo - ${state.phaseTitle} ${state.remainingText}${engine.runState === "paused" ? ` (${engine.tr("w.paused").toLowerCase()})` : ""}`);
   }
 }
 
@@ -266,7 +266,7 @@ app.whenReady().then(() => {
   tray.on("right-click", () => {
     tray.popUpContextMenu(Menu.buildFromTemplate([
       { label: engine.tr("tray.open"), click: showPopover },
-      { label: engine.tr(engine.runState === "running" ? "tray.pause" : "tray.start"), click: () => engine.toggle() },
+      { label: engine.tr(engine.runState === "running" ? "tray.pause" : engine.runState === "paused" ? "tray.resume" : "tray.start"), click: () => engine.toggle() },
       { type: "separator" },
       { label: engine.tr("tray.quit"), click: () => { engine.saveToday(); app.quit(); } },
     ]));

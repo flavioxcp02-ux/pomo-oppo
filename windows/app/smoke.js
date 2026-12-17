@@ -81,6 +81,9 @@ exports.run = async ({ dir, engine, popover, getEnd, getDrama, tray, trayImage, 
     check(s.text.includes("PAUSE") && s.text.toUpperCase().includes("HARD AT WORK"), "Oppo works while the timer runs", s.text);
     engine.pause();
     check(engine.runState === "paused", "PAUSE pauses it");
+    await wait(300);
+    s = await js(popover, "window.__smoke.summary()");
+    check(s.text.includes("RESUME") && !s.text.includes("START"), "a paused timer offers RESUME", s.text);
     engine.start();
 
     // The session ends: chime, pop-up on top of everything.

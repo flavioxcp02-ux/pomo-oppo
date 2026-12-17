@@ -35,6 +35,7 @@ enum L10n {
         // Timer
         "timer.start": ["START", "EMPEZAR", "INICIAR"],
         "timer.pause": ["PAUSE", "PAUSA", "PAUSAR"],
+        "timer.resume": ["RESUME", "CONTINUAR", "CONTINUAR"],
         "timer.reset": ["RESET", "REINICIAR", "REINICIAR"],
         "timer.skip": ["SKIP", "SALTAR", "PULAR"],
         "timer.today": ["TODAY", "HOY", "HOJE"],
@@ -48,6 +49,7 @@ enum L10n {
         // Captions under the scene
         "cap.goalDone": ["Goal done. {name} is proud of you!", "¡Meta cumplida! {name} te aplaude.", "Meta cumprida! {name} está te aplaudindo."],
         "cap.ready": ["{name} is ready when you are.", "{name} te espera para empezar.", "{name} está esperando você para começar."],
+        "cap.paused": ["Paused. {name} will wait.", "En pausa. {name} te espera.", "Em pausa. {name} espera você."],
         "cap.breakIdle": ["Break time. Start when ready.", "Hora del descanso. Empezá cuando quieras.", "Hora da pausa. Comece quando quiser."],
         "cap.focus": ["Shh... {name} is hard at work.", "Shh... {name} está trabajando duro.", "Psiu... {name} está trabalhando duro."],
         "cap.rest": ["{name} is napping.", "{name} está durmiendo la siesta.", "{name} está tirando uma soneca."],
@@ -223,12 +225,14 @@ enum L10n {
 
         // The Android home-screen widget
         "w.done": ["DONE!", "¡LISTO!", "PRONTO!"],
+        "w.paused": ["PAUSED", "EN PAUSA", "EM PAUSA"],
         "w.break": ["BREAK", "DESCANSO", "PAUSA"],
 
         // The Windows tray menu
         "tray.open": ["Open Pomo Oppo", "Abrir Pomo Oppo", "Abrir Pomo Oppo"],
         "tray.start": ["Start", "Empezar", "Iniciar"],
         "tray.pause": ["Pause", "Pausar", "Pausar"],
+        "tray.resume": ["Resume", "Continuar", "Continuar"],
         "tray.quit": ["Quit", "Salir", "Sair"],
     ]
 

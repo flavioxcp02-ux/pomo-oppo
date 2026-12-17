@@ -236,6 +236,7 @@ class Engine {
     if (m === "rest") return this.tr("cap.rest", { name });
     if (m === "celebrate") return this.tr("cap.party");
     if (this.goalReached) return this.tr("cap.goalDone", { name });
+    if (this.runState === "paused") return this.tr("cap.paused", { name });
     return this.phase === "focus" ? this.tr("cap.ready", { name }) : this.tr("cap.breakIdle");
   }
   tragedy() { return this.tr("drama.tragedy", { name: this.animal.name }); }

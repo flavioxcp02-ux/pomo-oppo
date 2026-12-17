@@ -45,7 +45,7 @@ public class OppoWidget extends AppWidgetProvider {
         String key = ended ? "done" : "focus".equals(phase) ? "focus" : "longBreak".equals(phase) ? "longBreak" : "break";
         String fallback = ended ? "DONE!" : "focus".equals(phase) ? "FOCUS" : "longBreak".equals(phase) ? "LONG BREAK" : "BREAK";
         String label = labels != null ? labels.optString(key, fallback) : fallback;
-        if (!running && !ended && p.optBoolean("paused")) label = "PAUSED";
+        if (!running && !ended && p.optBoolean("paused")) label = labels != null ? labels.optString("paused", "PAUSED") : "PAUSED";
         v.setTextViewText(R.id.widget_label, label);
 
         if (ended) {

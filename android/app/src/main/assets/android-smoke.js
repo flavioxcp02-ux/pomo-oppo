@@ -38,6 +38,17 @@
     check(e.today.focusSeconds >= 2, "focus time counts for TODAY", e.today.focusSeconds);
     check(text().toUpperCase().includes("HARD AT WORK"), "Oppo works while the timer runs");
     await shot("06-timer-running");
+    // Paused: the button offers to go on, not to start. In Spanish it's the longest word it ever holds.
+    document.querySelector('[data-act="toggle"]').click();
+    const language = e.settings.language;
+    e.set({ language: "es" });
+    await wait(400);
+    check(e.runState === "paused" && text().includes("CONTINUAR") && !text().toUpperCase().includes("EMPEZAR"), "a paused timer offers CONTINUAR", text());
+    await shot("06b-timer-paused-es");
+    e.set({ language });
+    document.querySelector('[data-act="toggle"]').click();
+    await wait(400);
+    check(e.runState === "running", "and goes on when tapped");
     window.__android.paused(); window.__android.resumed();  // send the widget a fresh plan
     const w1 = N.widgetSnapshot("12-widget-running");
     check(w1 === "ok", "the home-screen widget draws while a session runs", w1);

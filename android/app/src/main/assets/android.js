@@ -161,7 +161,7 @@
       deadlineTitle: e.tr("n.drama", { name }),
       deadlineBody: e.tr("n.dramaBody", { name }),
       lang: e.lang,
-      widgetLabels: { done: e.tr("w.done"), focus: e.phaseTitle("focus"), longBreak: e.phaseTitle("longBreak"), break: e.tr("w.break") },
+      widgetLabels: { done: e.tr("w.done"), paused: e.tr("w.paused"), focus: e.phaseTitle("focus"), longBreak: e.phaseTitle("longBreak"), break: e.tr("w.break") },
     });
     // The countdown's own changes don't matter: only send when the plan really changes.
     const key = plan.replace(/"endAt":\d+/, `"endAt":${Math.round(endAt / 1000)}`);

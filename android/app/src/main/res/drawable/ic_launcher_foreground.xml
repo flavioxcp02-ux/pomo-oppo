@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Oppo on its desk, like the Mac app icon (generated from the Mac app's art). -->
+<!-- Oppo with a tomato on its head. Drawn by android/make-icon.py. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFA44A3F" android:pathData="M59,36h6v2h-6zM57,38h10v2h-10zM41,40h12v2h-12zM57,40h10v2h-10zM37,42h20v2h-20zM59,42h8v2h-8zM35,44h36v2h-36zM33,46h36v2h-36zM71,46h4v2h-4zM33,48h48v2h-48zM33,50h44v2h-44zM33,52h38v2h-38zM31,54h36v2h-36zM29,56h2v2h-2zM35,56h4v2h-4zM45,56h4v2h-4zM55,56h4v2h-4zM63,56h4v2h-4zM27,58h2v2h-2zM35,58h4v2h-4zM45,58h4v2h-4zM55,58h4v2h-4zM63,58h4v2h-4zM27,60h2v2h-2zM27,62h2v2h-2zM35,62h2v2h-2zM29,64h6v2h-6z"/>
-    <path android:fillColor="#FFF19C79" android:pathData="M23,69h62v2h-62z"/>
+    <group android:translateX="22.55" android:translateY="22.55" android:scaleX="1.85" android:scaleY="1.85">
+        <path android:fillColor="#6B2D28" android:pathData="M16,2h2v1h-2zM13,3h8v1h-8zM12,4h10v1h-10zM11,5h12v1h-12zM11,6h12v1h-12zM4,7h5v1h-5zM11,7h12v1h-12zM25,7h5v1h-5zM3,8h7v1h-7zM11,8h12v1h-12zM24,8h7v1h-7zM2,9h9v1h-9zM12,9h10v1h-10zM23,9h9v1h-9zM1,10h11v1h-11zM13,10h8v1h-8zM22,10h11v1h-11zM1,11h32v1h-32zM1,12h32v1h-32zM1,13h32v1h-32zM1,14h32v1h-32zM2,15h30v1h-30zM3,16h28v1h-28zM3,17h28v1h-28zM2,18h30v1h-30zM2,19h30v1h-30zM2,20h30v1h-30zM2,21h30v1h-30zM2,22h30v1h-30zM2,23h30v1h-30zM2,24h30v1h-30zM3,25h28v1h-28zM3,26h28v1h-28zM4,27h26v1h-26zM5,28h24v1h-24zM6,29h22v1h-22zM7,30h20v1h-20zM9,31h16v1h-16zM13,32h8v1h-8z"/>
+        <path android:fillColor="#A44A3F" android:pathData="M5,8h3v1h-3zM26,8h3v1h-3zM3,9h7v1h-7zM24,9h7v1h-7zM3,10h7v1h-7zM24,10h7v1h-7zM2,11h3v1h-3zM13,11h8v1h-8zM29,11h3v1h-3zM2,12h2v1h-2zM10,12h14v1h-14zM30,12h2v1h-2zM2,13h2v1h-2zM11,13h12v1h-12zM30,13h2v1h-2zM3,14h2v1h-2zM13,14h8v1h-8zM29,14h2v1h-2zM3,15h1v1h-1zM14,15h6v1h-6zM30,15h1v1h-1zM15,16h4v1h-4zM16,17h2v1h-2z"/>
+        <path android:fillColor="#FFFBE8" android:pathData="M8,13h3v1h-3zM23,13h3v1h-3zM6,14h7v1h-7zM21,14h7v1h-7zM5,15h9v1h-9zM20,15h9v1h-9zM4,16h11v1h-11zM19,16h11v1h-11zM4,17h12v1h-12zM18,17h12v1h-12zM3,18h5v1h-5zM11,18h12v1h-12zM26,18h5v1h-5zM3,19h4v1h-4zM12,19h10v1h-10zM27,19h4v1h-4zM3,20h4v1h-4zM12,20h10v1h-10zM27,20h4v1h-4zM3,21h4v1h-4zM12,21h10v1h-10zM27,21h4v1h-4zM3,22h4v1h-4zM12,22h10v1h-10zM27,22h4v1h-4zM3,23h5v1h-5zM11,23h4v1h-4zM19,23h4v1h-4zM26,23h5v1h-5zM3,24h2v1h-2zM7,24h9v1h-9zM18,24h9v1h-9zM29,24h2v1h-2zM8,25h5v1h-5zM14,25h2v1h-2zM18,25h2v1h-2zM21,25h5v1h-5zM7,26h7v1h-7zM16,26h2v1h-2zM20,26h7v1h-7zM6,27h22v1h-22zM8,28h18v1h-18zM9,29h16v1h-16zM13,30h8v1h-8z"/>
+        <path android:fillColor="#F0DDB8" android:pathData="M4,26h1v1h-1zM29,26h1v1h-1zM5,27h1v1h-1zM28,27h1v1h-1zM6,28h2v1h-2zM26,28h2v1h-2zM8,29h1v1h-1zM25,29h1v1h-1zM10,30h3v1h-3zM21,30h3v1h-3zM13,31h8v1h-8z"/>
+        <path android:fillColor="#F8A79B" android:pathData="M5,11h4v1h-4zM25,11h4v1h-4zM4,12h3v1h-3zM27,12h3v1h-3zM4,13h2v1h-2zM28,13h2v1h-2zM5,24h2v1h-2zM27,24h2v1h-2zM4,25h4v1h-4zM26,25h4v1h-4zM5,26h2v1h-2zM27,26h2v1h-2z"/>
+        <path android:fillColor="#EE6F73" android:pathData="M15,23h4v1h-4zM16,24h2v1h-2z"/>
+        <path android:fillColor="#E5483F" android:pathData="M12,5h3v1h-3zM19,5h2v1h-2zM12,6h1v1h-1zM15,6h1v1h-1zM18,6h3v1h-3zM12,7h1v1h-1zM14,7h7v1h-7zM12,8h8v1h-8zM13,9h6v1h-6z"/>
+        <path android:fillColor="#BC3234" android:pathData="M21,5h1v1h-1zM21,6h1v1h-1zM21,7h1v1h-1zM20,8h2v1h-2zM19,9h2v1h-2z"/>
+        <path android:fillColor="#FFA08C" android:pathData="M13,6h2v1h-2zM13,7h1v1h-1z"/>
+        <path android:fillColor="#5F9B4C" android:pathData="M16,2h2v1h-2zM16,3h2v1h-2zM13,4h8v1h-8zM15,5h4v1h-4zM16,6h2v1h-2z"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M8,19h2v1h-2zM23,19h2v1h-2zM8,20h2v1h-2zM23,20h2v1h-2zM10,22h1v1h-1zM25,22h1v1h-1z"/>
+    </group>
 </vector>

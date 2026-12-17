@@ -13,6 +13,7 @@ func caption(for mood: Mood, engine: TimerEngine) -> String {
     switch mood {
     case .idle:
         if engine.goalReached { return tr("cap.goalDone", ["name": name]) }
+        if engine.runState == .paused { return tr("cap.paused", ["name": name]) }
         return engine.phase == .focus ? tr("cap.ready", ["name": name]) : tr("cap.breakIdle")
     case .focus: return tr("cap.focus", ["name": name])
     case .rest: return tr("cap.rest", ["name": name])
@@ -167,7 +168,9 @@ struct TimerTab: View {
                 Button(action: engine.reset) { PixelText(tr("timer.reset"), scale: 1.5) }
                     .buttonStyle(PixelLinkStyle(dimmed: true))
                 Button(action: engine.toggle) {
-                    PixelText(tr(engine.runState == .running ? "timer.pause" : "timer.start")).frame(width: 84)
+                    let label = tr(engine.runState == .running ? "timer.pause" : engine.runState == .paused ? "timer.resume" : "timer.start")
+                    // CONTINUAR only fits the button at the smaller size.
+                    PixelText(label, scale: label.count > 7 ? 1.5 : 2).frame(width: 84, height: 14)
                 }
                 .buttonStyle(PixelPrimaryStyle())
                 .keyboardShortcut(.space, modifiers: [])

@@ -247,6 +247,8 @@
     const every = Math.max(S.settings.longBreakEvery, 1);
     const dots = Array.from({ length: every }, (_, i) =>
       svg(sprite(i < S.cycleCount % every ? D.sprites.dotFull : D.sprites.dotEmpty), 1.5)).join("");
+    const action = t(S.runState === "running" ? "timer.pause" : S.runState === "paused" ? "timer.resume" : "timer.start");
+    const actionScale = action.length > 7 ? 1.5 : 2;  // CONTINUAR only fits the button at the smaller size
     return `
       ${scene(S.mood, S.animal, 4)}
       ${S.settings.devMode ? devBar() : ""}
@@ -259,7 +261,7 @@
       </div>
       <div class="row center gap6">
         ${link("reset", T(t("timer.reset"), { scale: 1.5 }), { dim: true })}
-        ${primary("toggle", `<span style="width:84px;display:flex;justify-content:center">${T(t(S.runState === "running" ? "timer.pause" : "timer.start"))}</span>`)}
+        ${primary("toggle", `<span style="width:84px;height:14px;display:flex;justify-content:center;align-items:center">${T(action, { scale: actionScale })}</span>`)}
         ${link("skip", T(t("timer.skip"), { scale: 1.5 }), { dim: true })}
       </div>
       <div class="col gap6">

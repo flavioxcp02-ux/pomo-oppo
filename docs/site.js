@@ -10,7 +10,7 @@
       skip: "Ir al contenido",
       "hero.title": "TU COMPAÑERO DE ESTUDIO 8-BIT",
       "hero.text": "Pomo Oppo es un temporizador pomodoro para tu Mac, tu PC con Windows o tu Android. Oppo, una zarigüeya pixel art, vive junto a tu reloj y trabaja a tu lado mientras estudiás o trabajás… y si no llegás a tu meta del día, algo terrible le pasa. (Tranqui: siempre está bien.)",
-      "demo.start": "EMPEZAR", "demo.pause": "PAUSAR",
+      "demo.start": "EMPEZAR", "demo.resume": "CONTINUAR", "demo.pause": "PAUSAR",
       "demo.note": "Tocá EMPEZAR y Oppo se pone a trabajar con vos.",
       "hero.cta": "DESCARGAR GRATIS PARA",
       "hero.meta": "Gratis · macOS 13+ · Windows 10 y 11 · Android 11+ · En español, inglés y portugués",
@@ -60,7 +60,7 @@
       skip: "Skip to content",
       "hero.title": "YOUR 8-BIT STUDY BUDDY",
       "hero.text": "Pomo Oppo is a Pomodoro timer for your Mac, Windows PC or Android phone. Oppo, a pixel-art opossum, lives next to your clock and works right next to you while you study or work… and if you miss your daily goal, something terrible happens to it. (Relax: it's always fine.)",
-      "demo.start": "START", "demo.pause": "PAUSE",
+      "demo.start": "START", "demo.resume": "RESUME", "demo.pause": "PAUSE",
       "demo.note": "Press START and Oppo gets to work with you.",
       "hero.cta": "DOWNLOAD FREE FOR",
       "hero.meta": "Free · macOS 13+ · Windows 10 & 11 · Android 11+ · In English, Spanish and Portuguese",
@@ -110,7 +110,7 @@
       skip: "Pular para o conteúdo",
       "hero.title": "SEU PARCEIRO DE ESTUDO 8-BIT",
       "hero.text": "Pomo Oppo é um timer pomodoro para o seu Mac, PC com Windows ou Android. O Oppo, um gambá em pixel art, mora ao lado do seu relógio e trabalha do seu lado enquanto você estuda ou trabalha… e se você não cumprir a meta do dia, algo terrível acontece com ele. (Calma: ele sempre fica bem.)",
-      "demo.start": "INICIAR", "demo.pause": "PAUSAR",
+      "demo.start": "INICIAR", "demo.resume": "CONTINUAR", "demo.pause": "PAUSAR",
       "demo.note": "Toque em INICIAR e o Oppo começa a trabalhar com você.",
       "hero.cta": "BAIXAR GRÁTIS PARA",
       "hero.meta": "Grátis · macOS 13+ · Windows 10 e 11 · Android 11+ · Em português, inglês e espanhol",
@@ -430,7 +430,7 @@
   }
   function updateDemoButton() {
     const label = document.querySelector("#demo-start .px");
-    label.dataset.k = demoRunning ? "demo.pause" : "demo.start";
+    label.dataset.k = demoRunning ? "demo.pause" : demoLeft > 0 && demoLeft < 25 * 60 ? "demo.resume" : "demo.start";
     renderPx(label);
   }
 
