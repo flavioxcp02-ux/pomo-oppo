@@ -142,7 +142,7 @@
       && !!document.querySelector('[data-act="buyPremium"][data-arg="dachshund"]')
       && !!document.querySelector('[data-act="buyPremium"][data-arg="cat"]')
       && !document.querySelector('[data-act="buyPremium"][data-arg="raccoon"]'), "only CAPI, POMPÓN, MOCHI and TIMBU are premium");
-    check(/UNLOCK ALL|GOOGLE PLAY ISN'T AVAILABLE|\.\.\./.test(text()), "PALS offers premium", text().slice(0, 400));
+    check(/GET PREMIUM|GOOGLE PLAY ISN'T AVAILABLE/.test(text()), "PALS offers premium", text().slice(0, 400));
     check(document.documentElement.scrollWidth <= window.innerWidth + 1, "8 pals fit the screen");
     e.unlocked.add("capybara");
     window.pomo.action("choose", "capybara");

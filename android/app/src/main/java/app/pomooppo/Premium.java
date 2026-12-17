@@ -149,7 +149,10 @@ final class Premium implements PurchasesUpdatedListener {
     /** BUY: opens Google Play's payment sheet. False when there's nothing to buy yet. */
     boolean buy() {
         ProductDetails d = details;
-        if (client == null || !client.isReady() || d == null) return false;
+        if (client == null || !client.isReady() || d == null) {
+            activity.runOnUiThread(this::connect);  // ask Google Play again, so the next tap can work
+            return false;
+        }
         BillingFlowParams params = BillingFlowParams.newBuilder()
                 .setProductDetailsParamsList(Collections.singletonList(
                         BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).build()))

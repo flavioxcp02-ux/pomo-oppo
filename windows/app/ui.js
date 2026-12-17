@@ -28,6 +28,7 @@
   let draft = null;        // SETUP's unsaved settings
   let showDev = false;
   let loginOn = false;
+  let premiumNotYet = false, notYetTimer = null;  // Android: GET PREMIUM was tapped before Google Play had the product
   let peek = null;         // Android: a premium palette being previewed in SETUP (not chosen: it isn't owned)
 
   // ---------- Pixels ----------
@@ -432,7 +433,9 @@
     if (!P || P.has) return "";
     const action = P.pending ? T(t("prem.pending"), { scale: 1.5, tone: "mid" })
       : !P.available ? T(t("prem.unavailable"), { scale: 1, width: 256, tone: "mid" })
-      : primary("buyPremium", T(P.price ? t("prem.buy", { price: P.price }) : t("prem.loading"), { scale: 1.5 }), { disabled: !P.price });
+      : primary("buyPremium", `<span class="getPremium">${svg(sprite(D.sprites.crown), 1.5, { tone: "text" })}<span>${
+        T(t("prem.get") + (P.price ? "\n" + P.price : ""), { scale: 1.5 })}</span></span>`)
+        + (premiumNotYet && !P.price ? T(t("prem.notYet"), { scale: 1, width: 256, tone: "mid" }) : "");
     return `<div class="col gap8 premiumOffer">${T(t("prem.what"), { scale: 1, width: 256, tone: "mid" })}${action}</div>`;
   }
   const paletteLocked = (id) => !!(S.premium && !S.premium.has && !S.premium.freePalettes.includes(id));
@@ -665,7 +668,15 @@
         else { peek = null; api.action("set", { paletteID: next }); }
         break;
       }
-      case "buyPremium": if (api.buyPremium) api.buyPremium(); break;
+      case "buyPremium":
+        if (!api.buyPremium) break;
+        api.buyPremium().then((opened) => {  // false: Google Play hasn't told us the price, so there's nothing to buy yet
+          if (opened) return;
+          premiumNotYet = true; render();
+          clearTimeout(notYetTimer);
+          notYetTimer = setTimeout(() => { premiumNotYet = false; render(); }, 5000);
+        });
+        break;
       case "test": if (api.test) api.test(arg); break;
       case "report": if (api.reportBug) api.reportBug(t("report.subject"), t("report.body")); break;
       case "devMode": api.action("set", { devMode: !S.settings.devMode }); break;

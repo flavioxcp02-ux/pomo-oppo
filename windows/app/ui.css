@@ -36,6 +36,7 @@ button:focus-visible { outline: 2px dashed var(--k); outline-offset: 2px; }
     calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
 }
 .primary:active { transform: translateY(1px); }
+.getPremium { display: flex; align-items: center; gap: 10px; }
 .primary[disabled] { opacity: .5; cursor: default; transform: none; }
 
 canvas.scene { image-rendering: pixelated; display: block; flex: none; }

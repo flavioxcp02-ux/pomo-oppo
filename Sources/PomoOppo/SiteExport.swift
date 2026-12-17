@@ -99,7 +99,7 @@ enum SiteExport {
             "scenes": scenes, "portraits": portraits, "palettes": palettes, "pals": pals, "glyphs": glyphs,
             "strings": L10n.table, "langs": Lang.allCases.map(\.rawValue),
             "langNames": Dictionary(uniqueKeysWithValues: L10n.names.map { ($0.key.rawValue, $0.value) }),
-            "sprites": ["silhouette": sprite(Sprites.silhouette), "star": sprite(Sprites.star),
+            "sprites": ["silhouette": sprite(Sprites.silhouette), "star": sprite(Sprites.star), "crown": sprite(Sprites.crown),
                         "dotFull": sprite(Sprites.dotFull), "dotEmpty": sprite(Sprites.dotEmpty),
                         "checkOn": sprite(Sprites.checkOn), "checkOff": sprite(Sprites.checkOff)],
             "dramas": DramaKind.allCases.map { k in

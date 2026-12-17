@@ -271,6 +271,18 @@ enum Sprites {
         ".K.K.",
     ])
 
+    /// On the GET PREMIUM button (Android).
+    static let crown = PixelBuffer(sprite: [
+        "K....K....K",
+        "KK..KKK..KK",
+        "KKK.KKK.KKK",
+        "KKKKKKKKKKK",
+        "KK.KK.KK.KK",
+        "KKKKKKKKKKK",
+        "...........",
+        ".KKKKKKKKK.",
+    ])
+
     static let dotFull = PixelBuffer(sprite: [
         ".KK.",
         "KKKK",
