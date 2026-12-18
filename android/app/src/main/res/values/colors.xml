@@ -9,5 +9,5 @@
     <!-- The phase label: the palette's middle color only where it's readable (as in the app). -->
     <color name="widget_label">#A44A3F</color>
     <!-- Behind Oppo in the app icon (android/make-icon.py). -->
-    <color name="icon_background">#FFC9A3</color>
+    <color name="icon_background">#FDF7EB</color>
 </resources>
